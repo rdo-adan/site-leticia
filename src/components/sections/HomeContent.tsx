@@ -1,0 +1,484 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import {
+  Activity,
+  CornerDownRight,
+  HeartHandshake,
+  Smartphone,
+  Sparkles,
+  Users,
+  UtensilsCrossed,
+} from "lucide-react";
+import { LCMonogram } from "@/components/brand/LCMonogram";
+import {
+  PillCta,
+  SectionEyebrow,
+} from "@/components/ui/EditorialElements";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import {
+  FadeIn,
+  StaggerContainer,
+  StaggerItem,
+} from "@/components/ui/MotionPrimitives";
+import { PlansSection } from "@/components/ui/PlansSection";
+import { useLanguage } from "@/lib/i18n/context";
+import { getDictionary } from "@/lib/i18n/translations";
+import { type PlanRecord } from "@/lib/plans-data";
+import { assetPath, buildWhatsAppUrl } from "@/lib/utils";
+
+const OBJECTIVE_ICONS = [
+  HeartHandshake,
+  Sparkles,
+  Activity,
+  UtensilsCrossed,
+];
+
+export function HomeContent({ plans }: { plans: PlanRecord[] }) {
+  const { locale } = useLanguage();
+  const t = getDictionary(locale).home;
+  const whatsappUrl = buildWhatsAppUrl(t.whatsappMessage);
+  const nutrilhaWhatsappUrl = buildWhatsAppUrl(t.nutrilhaWhatsappMessage);
+
+  return (
+    <>
+      {/* 1. HERO */}
+      <section
+        id="home"
+        className="bg-cream-editorial relative overflow-hidden pb-24 pt-10 sm:pb-32 sm:pt-14 lg:pt-16"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <FadeIn immediate className="lg:col-span-6">
+            <p className="fx-rise font-sans text-[11px] font-semibold tracking-[0.2em] text-wine-700 uppercase">
+              {t.heroEyebrow}
+            </p>
+
+            <h1 className="fx-rise fx-delay-1 mt-4 font-display text-[40px] font-medium leading-[1.06] tracking-tight text-wine-900 sm:text-5xl lg:text-[54px]">
+              {t.heroTitle}
+            </h1>
+
+            <p className="fx-rise fx-delay-2 mt-6 max-w-xl text-sm leading-relaxed text-ink-700 sm:text-[15.5px]">
+              {t.heroSubtitlePrefix}
+              <strong className="font-semibold text-wine-900">
+                {t.heroSubtitleBold}
+              </strong>
+              {t.heroSubtitleSuffix}
+            </p>
+
+            <div className="fx-rise fx-delay-3 mt-9 flex flex-wrap items-center gap-4">
+              <PillCta href="#planos" variant="wine">
+                {t.heroCta}
+              </PillCta>
+              <Link
+                href="/quem-sou-eu"
+                className="font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase underline decoration-wine-900/30 underline-offset-4 transition-colors hover:decoration-wine-900"
+              >
+                {t.heroAboutLink}
+              </Link>
+            </div>
+          </FadeIn>
+
+          <FadeIn immediate className="relative lg:col-span-6">
+            <LCMonogram
+              tone="wine"
+              className="pointer-events-none absolute -right-8 -top-10 h-64 w-96 opacity-[0.07] sm:-right-10 sm:h-80 sm:w-[440px]"
+              aria-hidden="true"
+            />
+
+            <div className="relative mx-auto max-w-md lg:ml-auto lg:mr-0">
+              <div className="fx-hero-img relative aspect-[4/4.6] w-full overflow-hidden rounded-[32px] border-4 border-cream-50/90 bg-cream-50 shadow-[var(--shadow-portrait)]">
+                <Image
+                  src={assetPath("/images/studio/hero-leticia.webp")}
+                  alt="Dra. Letícia Cabeça"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.02]"
+                />
+              </div>
+
+              <div className="fx-float absolute -bottom-4 left-4 rounded-2xl border border-cream-300/80 bg-white/95 px-4 py-2.5 shadow-soft backdrop-blur-xs sm:-left-5">
+                <p className="font-display text-lg font-semibold italic leading-none text-wine-900">
+                  Dra. Letícia Cabeça
+                </p>
+                <p className="mt-1 font-sans text-[10px] font-medium tracking-[0.16em] text-ink-500 uppercase">
+                  {t.heroBadgeSub}
+                </p>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 2. OBJETIVOS */}
+      <section className="relative z-10 -mt-12 px-4 sm:-mt-16 sm:px-6 lg:px-8">
+        <FadeIn
+          immediate
+          className="bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
+        >
+          <div className="mx-auto max-w-2xl text-center">
+            <SectionEyebrow
+              label={t.objectivesEyebrow}
+              align="center"
+              tone="light"
+            />
+            <h2 className="mt-5 font-display text-3xl font-medium leading-tight text-cream-50 sm:text-4xl lg:text-[44px]">
+              {t.objectivesTitle}
+            </h2>
+          </div>
+
+          <StaggerContainer className="mt-10 grid gap-4 sm:mt-12 sm:grid-cols-2 lg:gap-5">
+            {t.objectives.map((text, idx) => {
+              const Icon = OBJECTIVE_ICONS[idx % OBJECTIVE_ICONS.length];
+              return (
+                <StaggerItem key={text}>
+                  <div className="flex h-full items-center gap-5 rounded-[22px] border border-cream-200/12 bg-white/[0.06] px-6 py-6 backdrop-blur-xs transition-all duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cream-200/20 text-cream-100">
+                      <Icon className="h-5 w-5" strokeWidth={1.6} />
+                    </span>
+                    <p className="text-sm leading-relaxed text-cream-100/90">
+                      {text}
+                    </p>
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </StaggerContainer>
+        </FadeIn>
+      </section>
+
+      {/* 3. NOSSA ABORDAGEM */}
+      <section className="bg-white py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <FadeIn className="lg:col-span-5">
+            <div className="relative mx-auto max-w-sm lg:max-w-none">
+              <div
+                className="absolute -bottom-4 -left-4 right-6 top-8 rounded-[28px] bg-cream-200"
+                aria-hidden="true"
+              />
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[26px] shadow-[var(--shadow-portrait)]">
+                <Image
+                  src={assetPath("/images/studio/sobre-leticia.webp")}
+                  alt="Dra. Letícia Cabeça"
+                  fill
+                  sizes="(max-width: 1024px) 384px, 440px"
+                  className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={0.1} className="lg:col-span-7">
+            <SectionEyebrow label={t.approachEyebrow} />
+            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
+              {t.approachTitle}
+            </h2>
+
+            <div className="mt-6 space-y-4 text-sm leading-relaxed text-ink-700 sm:text-[15px]">
+              <p>{t.approachP1}</p>
+              <p>
+                {t.approachP2Prefix}
+                <strong className="font-semibold text-wine-900">
+                  {t.approachP2Bold}
+                </strong>
+                {t.approachP2Suffix}
+              </p>
+              <p>
+                {t.approachP3Prefix}
+                <strong className="font-semibold text-wine-900">
+                  Start Nutri
+                </strong>
+                {t.approachP3Mid}
+                <strong className="font-semibold text-wine-900">
+                  LC30 &amp; LC60
+                </strong>
+                {t.approachP3Suffix}
+              </p>
+            </div>
+
+            <div className="mt-8">
+              <PillCta href="/quem-sou-eu" variant="wine">
+                {t.approachCta}
+              </PillCta>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 4. RESULTADOS */}
+      <section className="bg-white pb-20 pt-4 sm:pb-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <FadeIn className="mx-auto max-w-2xl text-center">
+            <SectionEyebrow label={t.resultsEyebrow} align="center" />
+            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
+              {t.resultsTitle}
+            </h2>
+          </FadeIn>
+
+          <StaggerContainer className="mt-12 grid gap-5 sm:grid-cols-2 lg:gap-6">
+            {t.results.map((item) => (
+              <StaggerItem key={item.title}>
+                <div className="card-wine-sheen flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft transition-all duration-300 hover:-translate-y-1 sm:p-8">
+                  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
+                    <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-2xl font-medium leading-snug text-cream-50 sm:text-[26px]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-cream-200/85">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+      </section>
+
+      {/* 5. VANTAGENS */}
+      <section className="relative bg-white pt-4">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <FadeIn className="lg:sticky lg:top-24 lg:col-span-4">
+            <SectionEyebrow label={t.advantagesEyebrow} />
+            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-[44px]">
+              {t.advantagesTitle}
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-ink-500">
+              {t.advantagesSubtitle}
+            </p>
+            <div className="mt-8">
+              <PillCta href="/inscricao" variant="wine">
+                {t.advantagesCta}
+              </PillCta>
+            </div>
+          </FadeIn>
+
+          <StaggerContainer className="relative z-10 grid gap-5 sm:grid-cols-2 lg:col-span-8 lg:-mb-16">
+            {t.advantages.map((adv) => (
+              <StaggerItem key={adv.number}>
+                <div className="flex h-full flex-col rounded-[24px] bg-cream-200/95 p-7 shadow-soft transition-transform duration-300 hover:-translate-y-1 sm:p-8">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-wine-900 font-display text-xl font-medium text-cream-50">
+                    {adv.number}
+                  </span>
+                  <h3 className="mt-6 font-display text-2xl font-medium leading-snug text-wine-900 sm:text-[26px]">
+                    {adv.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-700">
+                    {adv.description}
+                  </p>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerContainer>
+        </div>
+
+        <div className="bg-wine-transition mt-12 px-4 pb-16 pt-16 text-center text-cream-50 sm:px-6 lg:mt-0 lg:pt-28">
+          <FadeIn className="mx-auto max-w-3xl">
+            <SectionEyebrow
+              label={t.quoteEyebrow}
+              align="center"
+              tone="light"
+            />
+            <p className="mt-5 font-display text-3xl font-medium italic leading-snug text-cream-50 sm:text-4xl">
+              {t.quoteText}
+            </p>
+            <p className="mt-4 font-sans text-[11px] font-medium tracking-[0.22em] text-cream-300 uppercase">
+              {t.quoteAuthor}
+            </p>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 6. PLANOS */}
+      <PlansSection plans={plans} />
+
+      {/* 7. SUA JORNADA */}
+      <section className="border-t border-cream-200/70 bg-white py-20 sm:py-28">
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+          <div className="lg:col-span-6">
+            <FadeIn>
+              <SectionEyebrow label={t.journeyEyebrow} />
+              <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
+                {t.journeyTitle}
+              </h2>
+            </FadeIn>
+
+            <StaggerContainer className="mt-8 space-y-4">
+              {t.journeySteps.map((step) => (
+                <StaggerItem key={step.title}>
+                  <div className="card-wine-sheen flex items-start gap-4 rounded-[22px] p-5 text-cream-50 shadow-soft transition-transform duration-200 hover:-translate-y-0.5 sm:p-6">
+                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
+                      <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-xl font-medium text-cream-50 sm:text-2xl">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-cream-200/85 sm:text-[13px]">
+                        {step.description}
+                      </p>
+                    </div>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
+          </div>
+
+          <FadeIn delay={0.12} className="lg:col-span-6">
+            <div className="relative mx-auto max-w-md lg:max-w-none">
+              <div
+                className="absolute -bottom-5 -right-4 left-8 top-8 rounded-[30px] bg-cream-200"
+                aria-hidden="true"
+              />
+              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-[var(--shadow-portrait)]">
+                <Image
+                  src={assetPath("/images/studio/lc30-videochamada.webp")}
+                  alt="Dra. Letícia Cabeça — consulta online"
+                  fill
+                  sizes="(max-width: 1024px) 440px, 500px"
+                  className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
+                />
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 7.5 NUTRILHA — Ecossistema / Cofundadora (Em breve) */}
+      <section className="bg-white pb-20 pt-2 sm:pb-28">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <FadeIn className="bg-wine-editorial relative overflow-hidden rounded-[32px] p-7 text-cream-50 shadow-card sm:p-11 lg:p-14">
+            <LCMonogram
+              tone="cream"
+              className="pointer-events-none absolute -bottom-6 -right-4 h-40 w-60 opacity-[0.09]"
+              aria-hidden="true"
+            />
+
+            <div className="relative grid items-center gap-10 lg:grid-cols-12">
+              <div className="lg:col-span-6">
+                <div className="flex flex-wrap items-center gap-3">
+                  <SectionEyebrow
+                    label={t.nutrilhaEyebrow}
+                    tone="light"
+                  />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/25 bg-white/10 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.16em] text-cream-200 uppercase">
+                    <Sparkles className="h-3 w-3" />
+                    {t.nutrilhaBadge}
+                  </span>
+                </div>
+
+                <h2 className="mt-5 font-display text-3xl font-medium leading-[1.1] text-cream-50 sm:text-4xl lg:text-[42px]">
+                  {t.nutrilhaTitle}
+                </h2>
+                <p className="mt-2 font-display text-xl italic text-cream-200">
+                  {t.nutrilhaSlogan}
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-cream-100/85 sm:text-[15px]">
+                  {t.nutrilhaIntro}
+                </p>
+
+                <div className="mt-7">
+                  <PillCta
+                    href={nutrilhaWhatsappUrl}
+                    variant="cream"
+                    external
+                  >
+                    {t.nutrilhaCta}
+                  </PillCta>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
+                <div className="rounded-[24px] border border-cream-200/15 bg-white/[0.07] p-6 backdrop-blur-xs">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
+                      <Smartphone className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="font-display text-2xl font-medium text-cream-50">
+                      {t.nutrilhaForPatientsTitle}
+                    </h3>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-cream-200/85 sm:text-[13.5px]">
+                    {t.nutrilhaForPatientsBody}
+                  </p>
+                </div>
+
+                <div className="rounded-[24px] border border-cream-200/15 bg-white/[0.07] p-6 backdrop-blur-xs">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
+                      <Users className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                    <h3 className="font-display text-2xl font-medium text-cream-50">
+                      {t.nutrilhaForNutrisTitle}
+                    </h3>
+                  </div>
+                  <p className="mt-3 text-xs leading-relaxed text-cream-200/85 sm:text-[13.5px]">
+                    {t.nutrilhaForNutrisBody}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 8. FAQ */}
+      <section className="bg-cream-editorial py-20 sm:py-24">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <FadeIn className="text-center">
+            <SectionEyebrow label={t.faqEyebrow} align="center" />
+            <h2 className="mt-5 font-display text-4xl font-medium text-wine-900 sm:text-5xl">
+              {t.faqTitle}
+            </h2>
+          </FadeIn>
+
+          <FadeIn delay={0.08} className="mt-10">
+            <FaqAccordion items={t.faqItems} />
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* 9. CTA FINAL */}
+      <section
+        id="vamos-comecar"
+        className="bg-cream-editorial scroll-mt-16 border-t border-wine-900/10 pb-16 pt-16 sm:pb-24 sm:pt-20"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+          <FadeIn className="lg:col-span-7">
+            <SectionEyebrow label={t.finalCtaEyebrow} />
+            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-5xl">
+              {t.finalCtaTitle}
+            </h2>
+            <p className="mt-5 max-w-xl text-sm leading-relaxed text-ink-700 sm:text-[15px]">
+              {t.finalCtaBody}
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3.5">
+              <PillCta href="/inscricao" variant="wine">
+                {t.finalCtaEnroll}
+              </PillCta>
+              <PillCta href={whatsappUrl} variant="outline" external>
+                {t.finalCtaWhatsapp}
+              </PillCta>
+            </div>
+          </FadeIn>
+
+          <FadeIn delay={0.1} className="lg:col-span-5">
+            <div className="relative mx-auto aspect-[4/4.6] w-full max-w-sm overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)] lg:ml-auto lg:mr-0">
+              <Image
+                src={assetPath("/images/studio/contato-leticia.webp")}
+                alt="Dra. Letícia Cabeça"
+                fill
+                sizes="(max-width: 1024px) 384px, 420px"
+                className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
+              />
+            </div>
+          </FadeIn>
+        </div>
+      </section>
+    </>
+  );
+}

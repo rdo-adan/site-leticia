@@ -1,0 +1,119 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+interface SectionEyebrowProps {
+  label: string;
+  align?: "left" | "center";
+  tone?: "wine" | "light";
+  className?: string;
+}
+
+/**
+ * Eyebrow minimalista com linha horizontal fina de 1px logo abaixo,
+ * assinatura visual inspirada na referência editorial.
+ */
+export function SectionEyebrow({
+  label,
+  align = "left",
+  tone = "wine",
+  className,
+}: SectionEyebrowProps) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-2.5",
+        align === "center" ? "items-center text-center" : "items-start",
+        className
+      )}
+    >
+      <span
+        className={cn(
+          "font-sans text-xs font-medium tracking-[0.14em]",
+          tone === "light" ? "text-cream-200/90" : "text-ink-500"
+        )}
+      >
+        {label}
+      </span>
+      <span
+        className={cn(
+          "block h-px w-12",
+          tone === "light" ? "bg-cream-200/50" : "bg-wine-900/35"
+        )}
+        aria-hidden="true"
+      />
+    </div>
+  );
+}
+
+interface PillCtaProps {
+  href: string;
+  children: React.ReactNode;
+  variant?: "wine" | "cream" | "outline";
+  external?: boolean;
+  className?: string;
+}
+
+/**
+ * Botão pílula (rounded-full) com círculo contrastante e seta à direita.
+ */
+export function PillCta({
+  href,
+  children,
+  variant = "wine",
+  external = false,
+  className,
+}: PillCtaProps) {
+  const styles = {
+    wine: "bg-wine-900 text-cream-50 hover:bg-wine-800 shadow-soft",
+    cream: "bg-cream-200 text-wine-900 hover:bg-cream-50 shadow-soft",
+    outline:
+      "border border-wine-900/30 bg-white/80 text-wine-900 hover:border-wine-900 hover:bg-wine-900 hover:text-cream-50",
+  }[variant];
+
+  const circleStyles = {
+    wine: "bg-cream-50 text-wine-900",
+    cream: "bg-wine-900 text-cream-50",
+    outline:
+      "bg-wine-900 text-cream-50 group-hover:bg-cream-50 group-hover:text-wine-900",
+  }[variant];
+
+  const content = (
+    <>
+      <span>{children}</span>
+      <span
+        className={cn(
+          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-transform duration-300 group-hover:translate-x-0.5",
+          circleStyles
+        )}
+      >
+        <ArrowRight className="h-3.5 w-3.5" />
+      </span>
+    </>
+  );
+
+  const sharedClasses = cn(
+    "fx-shine group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 hover:-translate-y-0.5 sm:text-xs",
+    styles,
+    className
+  );
+
+  if (external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={sharedClasses}
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return (
+    <Link href={href} className={sharedClasses}>
+      {content}
+    </Link>
+  );
+}

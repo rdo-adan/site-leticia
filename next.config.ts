@@ -1,0 +1,21 @@
+import type { NextConfig } from "next";
+
+const isGithubPages = process.env.GITHUB_PAGES === "true";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const nextConfig: NextConfig = {
+  devIndicators: false,
+  ...(isGithubPages
+    ? {
+        output: "export",
+        trailingSlash: true,
+        basePath: basePath || undefined,
+      }
+    : {}),
+  images: {
+    // Fotos pré-otimizadas em WebP leve (51–148 KB); funciona tanto no GitHub Pages quanto na Cloudflare.
+    unoptimized: true,
+  },
+};
+
+export default nextConfig;
