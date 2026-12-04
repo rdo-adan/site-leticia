@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { type AiBodyAnalysisResult } from "@/lib/anamnesis-schema";
 import { checkRateLimit, getClientIp } from "@/lib/security";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 const photoItemSchema = z.object({
   category: z.enum(["photo_front", "photo_side", "photo_back"]),
@@ -128,6 +129,21 @@ export async function POST(request: Request) {
       { ok: false, error: "Limite de análises por minuto atingido. Aguarde instantes." },
       { status: 429 }
     );
+  }
+
+  // Segurança: com Supabase ativo, só pacientes logados podem usar a análise
+  // (evita que qualquer pessoa na internet gaste a cota paga do Gemini).
+  const supabase = await createServerSupabase();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) {
+      return NextResponse.json(
+        { ok: false, error: "Faça login para usar a análise de fotos." },
+        { status: 401 }
+      );
+    }
   }
 
   let raw: unknown;

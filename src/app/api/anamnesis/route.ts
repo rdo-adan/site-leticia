@@ -18,6 +18,24 @@ const postBodySchema = z.object({
   aiAnalysis: z.unknown().nullable().optional(),
 });
 
+// Formato esperado da análise de fotos. O navegador envia esse objeto, então
+// ele é validado e limitado em tamanho antes de ir para o prontuário.
+const aiAnalysisSchema = z.object({
+  mode: z.enum(["gemini-vision", "anthropometric-fallback"]),
+  analyzedAt: z.string().max(40),
+  photosAnalyzedCount: z.number().int().min(0).max(3),
+  estimatedBodyFatMin: z.number().min(0).max(80),
+  estimatedBodyFatMax: z.number().min(0).max(80),
+  estimatedBodyFatMid: z.number().min(0).max(80),
+  fatDistributionPattern: z.string().max(300),
+  estimatedWaistCm: z.number().min(0).max(300).nullable(),
+  estimatedHipCm: z.number().min(0).max(300).nullable(),
+  postureAndSymmetryNotes: z.string().max(1500),
+  clinicalObservations: z.array(z.string().max(600)).max(6),
+  confidenceLevel: z.enum(["alta", "moderada", "preliminar"]),
+  disclaimer: z.string().max(600),
+});
+
 export async function GET(request: Request) {
   const supabase = await createServerSupabase();
   if (!supabase) {
@@ -108,7 +126,17 @@ export async function POST(request: Request) {
     ...EMPTY_ANAMNESIS_ANSWERS,
     ...parsedAnswers.data,
   };
-  const typedAi = (aiAnalysis ?? null) as AiBodyAnalysisResult | null;
+  let typedAi: AiBodyAnalysisResult | null = null;
+  if (aiAnalysis !== undefined && aiAnalysis !== null) {
+    const parsedAi = aiAnalysisSchema.safeParse(aiAnalysis);
+    if (!parsedAi.success) {
+      return NextResponse.json(
+        { ok: false, error: "Análise de fotos inválida." },
+        { status: 400 }
+      );
+    }
+    typedAi = parsedAi.data;
+  }
   const clinicalReport = buildClinicalNutritionReport(mergedAnswers, typedAi);
 
   const supabase = await createServerSupabase();
@@ -150,6 +178,17 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { ok: false, error: "Pedido não encontrado para esta conta." },
       { status: 404 }
+    );
+  }
+
+  // Mesma regra do banco (RLS): anamnese só depois do pagamento confirmado.
+  if (
+    order.payment_status !== "confirmed" &&
+    order.payment_status !== "received"
+  ) {
+    return NextResponse.json(
+      { ok: false, error: "O questionário é liberado após a confirmação do pagamento." },
+      { status: 403 }
     );
   }
 

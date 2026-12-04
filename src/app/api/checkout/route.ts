@@ -11,6 +11,7 @@ import { isValidCpf, stripDigits } from "@/lib/cpf";
 import { getDefaultPlanBySlug } from "@/lib/plans-data";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 const checkoutSchema = z.object({
   planSlug: z.enum(["start-nutri", "lc30", "lc60"]),
@@ -187,21 +188,57 @@ export async function POST(request: Request) {
         externalReference: userId,
       }));
 
-    await admin
-      .from("profiles")
-      .update({
-        full_name: input.fullName,
-        cpf: cpfDigits,
-        birth_date: input.birthDate,
-        whatsapp: phoneDigits,
-        city_state: input.cityState,
-        gender: input.gender,
-        lgpd_consent_at: new Date().toISOString(),
-        lgpd_consent_version: "v1.0",
-        lgpd_consent_ip: clientIp,
-        asaas_customer_id: asaasCustomerId,
-      })
-      .eq("id", userId);
+    const profileUpdate = {
+      full_name: input.fullName,
+      cpf: cpfDigits,
+      birth_date: input.birthDate,
+      whatsapp: phoneDigits,
+      city_state: input.cityState,
+      gender: input.gender,
+      lgpd_consent_at: new Date().toISOString(),
+      lgpd_consent_version: "v1.0",
+      lgpd_consent_ip: clientIp,
+      asaas_customer_id: asaasCustomerId,
+    };
+
+    // Segurança: o checkout é público. Só sobrescreve os dados pessoais de um
+    // perfil que JÁ existia se quem está comprando estiver logado como esse
+    // paciente; caso contrário, apenas preenche os campos ainda vazios, para
+    // que ninguém altere CPF, nascimento ou WhatsApp de outra pessoa só por
+    // saber o e-mail dela.
+    let isSameLoggedUser = false;
+    if (existingProfile?.id) {
+      const sessionClient = await createServerSupabase();
+      const sessionUser = sessionClient
+        ? (await sessionClient.auth.getUser()).data.user
+        : null;
+      isSameLoggedUser = sessionUser?.id === existingProfile.id;
+    }
+
+    if (!existingProfile?.id || isSameLoggedUser) {
+      await admin.from("profiles").update(profileUpdate).eq("id", userId);
+    } else {
+      const { data: currentProfile } = await admin
+        .from("profiles")
+        .select(
+          "full_name, cpf, birth_date, whatsapp, city_state, gender, lgpd_consent_at, asaas_customer_id"
+        )
+        .eq("id", userId)
+        .maybeSingle();
+      const current = (currentProfile ?? {}) as Record<string, unknown>;
+      const fillEmpty = Object.fromEntries(
+        Object.entries(profileUpdate).filter(([key]) => {
+          if (key === "lgpd_consent_version" || key === "lgpd_consent_ip") {
+            return !current.lgpd_consent_at;
+          }
+          const value = current[key];
+          return value === null || value === undefined || value === "";
+        })
+      );
+      if (Object.keys(fillEmpty).length > 0) {
+        await admin.from("profiles").update(fillEmpty).eq("id", userId);
+      }
+    }
 
     // 4. Registra pedido inicial em `public.orders`
     const { data: orderRow, error: orderErr } = await admin
@@ -274,10 +311,11 @@ export async function POST(request: Request) {
       { status: 200 }
     );
   } catch (err) {
-    const message =
-      err instanceof Error
-        ? err.message
-        : "Erro inesperado ao iniciar o checkout.";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    // Não devolve a mensagem interna (Supabase/Asaas) ao visitante; registra só no servidor.
+    console.error("[checkout] erro inesperado", err);
+    return NextResponse.json(
+      { ok: false, error: "Erro inesperado ao iniciar o checkout." },
+      { status: 500 }
+    );
   }
 }

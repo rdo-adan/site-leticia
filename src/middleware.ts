@@ -3,6 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 /**
  * Middleware global de segurança:
  * 1. Injeta cabeçalhos HTTP de proteção (HSTS, CSP, X-Content-Type-Options, Referrer-Policy, Permissions-Policy).
+ *    Observação: só roda em hospedagem com servidor (Vercel/Cloudflare). No GitHub Pages
+ *    (export estático) este arquivo é removido no build e nenhum cabeçalho é enviado.
  * 2. Impede indexação (X-Robots-Tag: noindex) em rotas privadas (/admin, /paciente, /api).
  * 3. Bloqueia acesso não autenticado a /admin em produção quando Supabase estiver ativo
  *    (a verificação definitiva de `role = 'admin'` ocorre no servidor/Supabase RLS).
@@ -19,6 +21,50 @@ export function middleware(request: NextRequest) {
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), interest-cohort=()"
   );
+
+  // Content-Security-Policy: limita de onde o navegador aceita carregar scripts,
+  // iframes e conexões. 'unsafe-inline' em script-src é necessário enquanto o
+  // Next.js não usar nonce; mesmo assim bloqueia scripts de domínios externos,
+  // <object>, <base> trocado e envio de formulários para fora do site.
+  const supabaseOrigin = (() => {
+    try {
+      return process.env.NEXT_PUBLIC_SUPABASE_URL
+        ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
+        : "";
+    } catch {
+      return "";
+    }
+  })();
+  const supabaseWs = supabaseOrigin.replace(/^https:/, "wss:");
+  // Domínios de agenda configurados (Cal.com próprio ou com domínio personalizado).
+  const calOrigins = [
+    process.env.NEXT_PUBLIC_CAL_LC30_URL,
+    process.env.NEXT_PUBLIC_CAL_LC60_URL,
+  ]
+    .map((raw) => {
+      try {
+        return raw && /^https:\/\//.test(raw.trim()) ? new URL(raw.trim()).origin : "";
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean)
+    .join(" ");
+  const isDev = process.env.NODE_ENV !== "production";
+  const csp = [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
+    `frame-src 'self' https://cal.com https://*.cal.com ${calOrigins}`.trim(),
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'self'",
+  ].join("; ");
+  response.headers.set("Content-Security-Policy", csp);
 
   if (process.env.NODE_ENV === "production") {
     response.headers.set(
