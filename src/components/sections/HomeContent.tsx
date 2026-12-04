@@ -48,7 +48,8 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         id="home"
         className="bg-cream-editorial relative overflow-hidden pb-24 pt-10 sm:pb-32 sm:pt-14 lg:pt-16"
       >
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="fx-aurora" aria-hidden="true" />
+        <div className="relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <FadeIn immediate className="lg:col-span-6">
             <p className="fx-rise font-sans text-[11px] font-semibold tracking-[0.2em] text-wine-700 uppercase">
               {t.heroEyebrow}
@@ -98,7 +99,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
                 />
               </div>
 
-              <div className="fx-float absolute -bottom-4 left-4 rounded-2xl border border-cream-300/80 bg-white/95 px-4 py-2.5 shadow-soft backdrop-blur-xs sm:-left-5">
+              <div className="fx-float absolute -bottom-4 left-4 fx-glass rounded-2xl px-4 py-2.5 sm:-left-5">
                 <p className="font-display text-lg font-semibold italic leading-none text-wine-900">
                   Dra. Letícia Cabeça
                 </p>
@@ -133,7 +134,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               const Icon = OBJECTIVE_ICONS[idx % OBJECTIVE_ICONS.length];
               return (
                 <StaggerItem key={text}>
-                  <div className="flex h-full items-center gap-5 rounded-[22px] border border-cream-200/12 bg-white/[0.06] px-6 py-6 backdrop-blur-xs transition duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
+                  <div className="fx-glass-dark fx-spotlight flex h-full items-center gap-5 rounded-[22px] px-6 py-6 transition duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cream-200/20 text-cream-100">
                       <Icon className="h-5 w-5" strokeWidth={1.6} />
                     </span>
@@ -154,10 +155,10 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <FadeIn className="lg:col-span-5">
             <div className="relative mx-auto max-w-sm lg:max-w-none">
               <div
-                className="absolute -bottom-4 -left-4 right-6 top-8 rounded-[28px] bg-cream-200"
+                className="fx-parallax absolute -bottom-4 -left-4 right-6 top-8 rounded-[28px] bg-cream-200"
                 aria-hidden="true"
               />
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[26px] shadow-[var(--shadow-portrait)]">
+              <div className="fx-photo-settle relative aspect-[4/5] w-full overflow-hidden rounded-[26px] shadow-[var(--shadow-portrait)]">
                 <Image
                   src={assetPath("/images/studio/sobre-leticia.webp")}
                   alt="Dra. Letícia Cabeça"
@@ -219,7 +220,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <StaggerContainer className="mt-12 grid gap-5 sm:grid-cols-2 lg:gap-6">
             {t.results.map((item) => (
               <StaggerItem key={item.title}>
-                <div className="card-wine-sheen flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft transition duration-300 hover:-translate-y-1 sm:p-8">
+                <div className="card-wine-sheen fx-sheen fx-spotlight flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft sm:p-8">
                   <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
                     <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
                   </span>
@@ -259,7 +260,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <StaggerContainer className="relative z-10 grid gap-5 sm:grid-cols-2 lg:col-span-8 lg:-mb-16">
             {t.advantages.map((adv) => (
               <StaggerItem key={adv.number}>
-                <div className="flex h-full flex-col rounded-[24px] bg-cream-200/95 p-7 shadow-soft transition-transform duration-300 hover:-translate-y-1 sm:p-8">
+                <div className="fx-spotlight fx-spotlight--light flex h-full flex-col rounded-[24px] bg-cream-200/95 p-7 shadow-soft transition-transform duration-300 hover:-translate-y-1 sm:p-8">
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-wine-900 font-display text-xl font-medium text-cream-50">
                     {adv.number}
                   </span>
@@ -275,8 +276,9 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           </StaggerContainer>
         </div>
 
-        <div className="bg-wine-transition mt-12 px-4 pb-16 pt-16 text-center text-cream-50 sm:px-6 lg:mt-0 lg:pt-28">
-          <FadeIn className="mx-auto max-w-3xl">
+        <div className="bg-wine-transition relative mt-12 overflow-hidden px-4 pb-16 pt-16 text-center text-cream-50 sm:px-6 lg:mt-0 lg:pt-28">
+          <div className="fx-aurora fx-aurora--dark" aria-hidden="true" />
+          <FadeIn className="relative mx-auto max-w-3xl">
             <SectionEyebrow
               label={t.quoteEyebrow}
               align="center"
@@ -309,7 +311,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
             <StaggerContainer className="mt-8 space-y-4">
               {t.journeySteps.map((step) => (
                 <StaggerItem key={step.title}>
-                  <div className="card-wine-sheen flex items-start gap-4 rounded-[22px] p-5 text-cream-50 shadow-soft transition-transform duration-200 hover:-translate-y-0.5 sm:p-6">
+                  <div className="card-wine-sheen fx-sheen fx-spotlight flex items-start gap-4 rounded-[22px] p-5 text-cream-50 shadow-soft sm:p-6">
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
                       <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
                     </span>
@@ -330,10 +332,10 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <FadeIn delay={0.12} className="lg:col-span-6">
             <div className="relative mx-auto max-w-md lg:max-w-none">
               <div
-                className="absolute -bottom-5 -right-4 left-8 top-8 rounded-[30px] bg-cream-200"
+                className="fx-parallax absolute -bottom-5 -right-4 left-8 top-8 rounded-[30px] bg-cream-200"
                 aria-hidden="true"
               />
-              <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-[var(--shadow-portrait)]">
+              <div className="fx-photo-settle relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-[var(--shadow-portrait)]">
                 <Image
                   src={assetPath("/images/studio/jornada-leticia.webp")}
                   alt="Dra. Letícia Cabeça — sua jornada nutricional"
@@ -392,7 +394,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
-                <div className="rounded-[24px] border border-cream-200/15 bg-white/[0.07] p-6 backdrop-blur-xs">
+                <div className="fx-glass-dark fx-spotlight rounded-[24px] p-6">
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
                       <Smartphone className="h-5 w-5" strokeWidth={1.7} />
@@ -406,7 +408,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
                   </p>
                 </div>
 
-                <div className="rounded-[24px] border border-cream-200/15 bg-white/[0.07] p-6 backdrop-blur-xs">
+                <div className="fx-glass-dark fx-spotlight rounded-[24px] p-6">
                   <div className="flex items-center gap-3">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
                       <Users className="h-5 w-5" strokeWidth={1.7} />
@@ -467,7 +469,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           </FadeIn>
 
           <FadeIn delay={0.1} className="lg:col-span-5">
-            <div className="relative mx-auto aspect-[4/4.6] w-full max-w-sm overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)] lg:ml-auto lg:mr-0">
+            <div className="fx-photo-settle relative mx-auto aspect-[4/4.6] w-full max-w-sm overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)] lg:ml-auto lg:mr-0">
               <Image
                 src={assetPath("/images/studio/cta-final-leticia.webp")}
                 alt="Dra. Letícia Cabeça"

@@ -82,10 +82,10 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                 <article
                   id={plan.slug}
                   className={cn(
-                    "scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-300 hover:-translate-y-1 hover:shadow-card",
+                    "fx-spotlight scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-card",
                     isFeatured
                       ? "card-wine-sheen text-cream-50 shadow-card"
-                      : "border border-cream-300/70 bg-cream-50 text-ink-900 shadow-soft"
+                      : "fx-spotlight--light border border-cream-300/70 bg-cream-50 text-ink-900 shadow-soft"
                   )}
                 >
                   <div className="relative aspect-[4/3.6] w-full overflow-hidden">
@@ -97,7 +97,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                       className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
                     />
                     {isFeatured && (
-                      <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/95 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-wine-900 uppercase shadow-xs">
+                      <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 fx-glass rounded-full px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-wine-900 uppercase">
                         <Sparkles className="h-3 w-3" />
                         {t.mostCompleteBadge}
                       </span>

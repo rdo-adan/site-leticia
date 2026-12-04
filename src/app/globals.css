@@ -261,3 +261,259 @@ h3 {
 .skip-link:focus {
   top: 1rem;
 }
+
+/* =============================================================================
+   Camada "vidro e movimento" — efeitos visuais da marca
+   - Quase tudo em CSS; o único JavaScript é o brilho que segue o mouse
+     (SpotlightTracker), que só liga em aparelhos com mouse.
+   - Rolagem com animation-timeline só é aplicada onde o navegador suporta;
+     nos demais, a página fica exatamente como antes.
+   - Tudo é desligado com "reduzir movimento" (bloco no fim do arquivo).
+   - Fica em @layer components para que as classes utilitárias (hover:…) ainda
+     possam sobrescrever estes estilos.
+   ============================================================================= */
+
+@layer components {
+@keyframes fx-aurora-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, 8%, 0) scale(1.12); }
+}
+@keyframes fx-aurora-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-8%, -5%, 0) scale(0.95); }
+}
+@keyframes fx-drift {
+  0%, 100% { transform: translate3d(-10%, 0, 0); }
+  50% { transform: translate3d(10%, 0, 0); }
+}
+
+/* Luzes suaves que "respiram" atrás do conteúdo (topo da Home e citação). */
+.fx-aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.fx-aurora::before,
+.fx-aurora::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  will-change: transform;
+}
+.fx-aurora::before {
+  width: 46vmax;
+  height: 46vmax;
+  left: -12vmax;
+  top: -16vmax;
+  background: radial-gradient(circle, rgba(236, 196, 206, 0.75), rgba(236, 196, 206, 0) 68%);
+  animation: fx-aurora-a 22s ease-in-out infinite;
+}
+.fx-aurora::after {
+  width: 40vmax;
+  height: 40vmax;
+  right: -10vmax;
+  bottom: -18vmax;
+  background: radial-gradient(circle, rgba(156, 42, 73, 0.2), rgba(156, 42, 73, 0) 70%);
+  animation: fx-aurora-b 26s ease-in-out infinite;
+}
+.fx-aurora--dark::before {
+  background: radial-gradient(circle, rgba(196, 84, 116, 0.32), rgba(196, 84, 116, 0) 70%);
+}
+.fx-aurora--dark::after {
+  background: radial-gradient(circle, rgba(242, 229, 211, 0.1), rgba(242, 229, 211, 0) 70%);
+}
+
+/* Vidro claro: fundo translúcido com desfoque. A opacidade mínima de 78%
+   mantém o contraste AA do texto mesmo sobre fotos e áreas bordô. */
+.fx-glass {
+  background-color: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 18px 40px -22px rgba(58, 2, 17, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* Vidro escuro (sobre bordô): borda com reflexo de luz no topo. */
+.fx-glass-dark {
+  background-color: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  backdrop-filter: blur(10px) saturate(140%);
+  border: 1px solid rgba(242, 229, 211, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Cabeçalho: vidro desfocado; ganha sombra quando a página rola. */
+.fx-header {
+  background-color: rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+}
+
+/* Linha de progresso da leitura, colada no cabeçalho. */
+.fx-progress {
+  display: none;
+}
+
+/* Brilho que acompanha o mouse (variáveis --mx/--my vêm do SpotlightTracker). */
+.fx-spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.fx-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 236, 228, 0.16),
+    transparent 65%
+  );
+  transition: opacity 0.4s ease;
+}
+.fx-spotlight--light::before {
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(156, 42, 73, 0.1),
+    transparent 65%
+  );
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Cartões bordô: reflexo de luz atravessa ao passar o mouse + sombra mais funda. */
+.fx-sheen {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-sheen::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.1) 50%,
+    transparent 65%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .fx-sheen:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 30px 60px -30px rgba(45, 2, 14, 0.55);
+  }
+  .fx-sheen:hover::after {
+    transform: translateX(110%);
+  }
+}
+
+/* Linha do "eyebrow" cresce quando o título aparece. */
+@keyframes fx-line-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* --- Efeitos ligados à rolagem: só onde há suporte e movimento permitido --- */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes fx-header-shadow {
+      from {
+        box-shadow: 0 0 0 rgba(58, 2, 17, 0);
+        border-bottom-color: rgba(90, 5, 29, 0.06);
+      }
+      to {
+        box-shadow: 0 12px 32px -22px rgba(58, 2, 17, 0.35);
+        border-bottom-color: rgba(90, 5, 29, 0.12);
+      }
+    }
+    .fx-header {
+      animation: fx-header-shadow linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 120px;
+    }
+
+    @keyframes fx-progress-grow {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .fx-progress {
+      display: block;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      transform-origin: 0 50%;
+      background: linear-gradient(90deg, #9C2A49, #5A051D);
+      animation: fx-progress-grow linear both;
+      animation-timeline: scroll(root);
+    }
+
+    /* Parallax leve: o bloco creme atrás das fotos anda mais devagar. */
+    @keyframes fx-parallax {
+      from { transform: translate3d(0, 28px, 0); }
+      to { transform: translate3d(0, -28px, 0); }
+    }
+    .fx-parallax {
+      animation: fx-parallax linear both;
+      animation-timeline: view();
+    }
+
+    /* Foto que "assenta" na moldura ao entrar na tela. */
+    @keyframes fx-photo-settle {
+      from { transform: scale(1.12); }
+      to { transform: scale(1); }
+    }
+    .fx-photo-settle img {
+      animation: fx-photo-settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+
+    .fx-line {
+      transform-origin: 0 50%;
+      animation: fx-line-grow linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 30%;
+    }
+    .fx-line--center {
+      transform-origin: 50% 50%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-aurora::before,
+  .fx-aurora::after {
+    animation: none;
+  }
+  .fx-sheen,
+  .fx-sheen::after,
+  .fx-spotlight::before {
+    transition: none;
+  }
+  .fx-sheen:hover {
+    transform: none;
+  }
+  .fx-sheen::after {
+    display: none;
+  }
+}
+} /* fim @layer components */

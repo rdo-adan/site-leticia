@@ -1,6 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
 
 interface FadeInProps {
@@ -62,12 +71,17 @@ export function FadeIn({
     <div
       ref={ref}
       className={cn(
-        transitionReady && "transition-[opacity,transform] duration-500 ease-out",
+        transitionReady &&
+          "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
         className
       )}
       style={
         hidden
-          ? { opacity: 0, transform: `translateY(${y}px)` }
+          ? {
+              opacity: 0,
+              transform: `translateY(${y}px) scale(0.985)`,
+              filter: "blur(6px)",
+            }
           : transitionReady && delay > 0
             ? { transitionDelay: `${Math.round(delay * 1000)}ms` }
             : undefined
@@ -84,22 +98,37 @@ interface StaggerProps {
   staggerDelay?: number;
 }
 
+/** Atraso entre um item e o próximo ao aparecerem juntos (máx. 4 passos). */
+const STAGGER_STEP = 0.08;
+const STAGGER_MAX_STEPS = 4;
+
 export function StaggerContainer({
   children,
   className,
+  staggerDelay = STAGGER_STEP,
 }: StaggerProps) {
-  return <div className={className}>{children}</div>;
+  let index = 0;
+  return (
+    <div className={className}>
+      {Children.map(children, (child) => {
+        if (!isValidElement(child) || child.type !== StaggerItem) return child;
+        const delay = Math.min(index++, STAGGER_MAX_STEPS) * staggerDelay;
+        return cloneElement(child as ReactElement<StaggerItemProps>, { delay });
+      })}
+    </div>
+  );
 }
 
-export function StaggerItem({
-  children,
-  className,
-}: {
+interface StaggerItemProps {
   children: ReactNode;
   className?: string;
-}) {
+  /** Preenchido pelo StaggerContainer. */
+  delay?: number;
+}
+
+export function StaggerItem({ children, className, delay = 0 }: StaggerItemProps) {
   return (
-    <FadeIn y={12} className={className}>
+    <FadeIn y={16} delay={delay} className={className}>
       {children}
     </FadeIn>
   );
