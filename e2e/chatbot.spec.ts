@@ -22,7 +22,7 @@ test.describe("Chatbot de ajuda", () => {
 
     // O rodapé leva ao WhatsApp em nova aba, com segurança.
     const whatsapp = chat.getByRole("link", { name: /WhatsApp Business/ });
-    await expect(whatsapp).toHaveAttribute("href", /wa\.me|whatsapp/);
+    await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
     await expect(whatsapp).toHaveAttribute("target", "_blank");
     await expect(whatsapp).toHaveAttribute("rel", /noopener/);
 

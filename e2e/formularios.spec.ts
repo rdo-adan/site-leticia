@@ -38,7 +38,7 @@ test.describe("Formulário de contato (captura de lead)", () => {
 
     await expect(page.getByText("Mensagem registrada com sucesso!")).toBeVisible();
     const whatsapp = page.getByRole("link", { name: /Enviar também pelo WhatsApp/ });
-    await expect(whatsapp).toHaveAttribute("href", /wa\.me|whatsapp/);
+    await expect(whatsapp).toHaveAttribute("href", /^https:\/\/wa\.me\/\d+\?text=/);
     await expect(whatsapp).toHaveAttribute("href", /Paciente(%20|\+)Teste/);
   });
 });

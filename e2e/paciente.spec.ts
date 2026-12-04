@@ -62,7 +62,7 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
 
     await expect(page.getByText("Confirmada").first()).toBeVisible();
     const meet = page.getByRole("link", { name: "Abrir sala Google Meet" }).first();
-    await expect(meet).toHaveAttribute("href", /meet\.google\.com/);
+    await expect(meet).toHaveAttribute("href", /^https:\/\/meet\.google\.com\//);
 
     await page.getByRole("button", { name: "Cancelar reserva" }).first().click();
     await expect(page.getByText("Confirmada")).toHaveCount(0);
