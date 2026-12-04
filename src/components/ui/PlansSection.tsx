@@ -23,7 +23,7 @@ const PLAN_IMAGES: Record<string, { src: string; alt: string }> = {
     alt: "Dra. Letícia Cabeça — Start Nutri",
   },
   lc30: {
-    src: "/images/studio/lc30-videochamada.webp",
+    src: "/images/studio/lc30-plano.webp",
     alt: "Dra. Letícia Cabeça — LC30",
   },
   lc60: {

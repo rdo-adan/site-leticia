@@ -335,8 +335,8 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               />
               <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-[var(--shadow-portrait)]">
                 <Image
-                  src={assetPath("/images/studio/lc30-videochamada.webp")}
-                  alt="Dra. Letícia Cabeça — consulta online"
+                  src={assetPath("/images/studio/jornada-leticia.webp")}
+                  alt="Dra. Letícia Cabeça — sua jornada nutricional"
                   fill
                   sizes="(max-width: 1024px) 440px, 500px"
                   className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
@@ -469,7 +469,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <FadeIn delay={0.1} className="lg:col-span-5">
             <div className="relative mx-auto aspect-[4/4.6] w-full max-w-sm overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)] lg:ml-auto lg:mr-0">
               <Image
-                src={assetPath("/images/studio/contato-leticia.webp")}
+                src={assetPath("/images/studio/cta-final-leticia.webp")}
                 alt="Dra. Letícia Cabeça"
                 fill
                 sizes="(max-width: 1024px) 384px, 420px"

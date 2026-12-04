@@ -51,16 +51,16 @@ export function MateriaisContent() {
               </div>
             </div>
 
-            <div className="mx-auto w-full max-w-md lg:col-span-6 lg:max-w-none">
+            <div className="mx-auto w-full max-w-md lg:col-span-6 lg:ml-auto lg:mr-0">
               <div className="relative overflow-hidden rounded-[28px] border-4 border-cream-50 shadow-[var(--shadow-portrait)]">
-                <div className="relative aspect-[6/5] w-full overflow-hidden">
+                <div className="relative aspect-[4/4.8] w-full overflow-hidden">
                   <Image
                     src={assetPath("/images/studio/materiais-tablet.webp")}
                     alt="Dra. Letícia Cabeça"
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 520px"
-                    className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                    sizes="(max-width: 1024px) 100vw, 460px"
+                    className="object-cover object-[center_12%] transition-transform duration-700 hover:scale-[1.03]"
                   />
                 </div>
               </div>
