@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Alice, Cormorant_Garamond, Lora, Montserrat } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { HelpChatbot } from "@/components/ui/HelpChatbot";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { absoluteUrl, SITE_CONFIG } from "@/lib/site-config";
 import "./globals.css";
@@ -100,6 +101,7 @@ export default function RootLayout({
           <Navbar />
           <main className="flex-1">{children}</main>
           <Footer />
+          <HelpChatbot />
         </LanguageProvider>
       </body>
     </html>

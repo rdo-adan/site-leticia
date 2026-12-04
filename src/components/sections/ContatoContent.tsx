@@ -1,16 +1,20 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  CheckCircle2,
   GraduationCap,
   Instagram,
   Linkedin,
   Mail,
   MessageCircle,
   Microscope,
+  Send,
+  ShieldCheck,
 } from "lucide-react";
 import {
   PillCta,
@@ -21,15 +25,201 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "@/components/ui/MotionPrimitives";
-import { useLanguage } from "@/lib/i18n/context";
+import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
+import { submitLead } from "@/lib/leads-service";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { assetPath, buildWhatsAppUrl } from "@/lib/utils";
+
+const FORM_COPY: Record<
+  Locale,
+  {
+    eyebrow: string;
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    whatsappLabel: string;
+    whatsappPlaceholder: string;
+    topicLabel: string;
+    topics: string[];
+    messageLabel: string;
+    messagePlaceholder: string;
+    lgpdLabel: string;
+    submitBtn: string;
+    submittingBtn: string;
+    errorInvalid: string;
+    successTitle: string;
+    successBody: string;
+    sendWhatsappBtn: string;
+    sendAnotherBtn: string;
+  }
+> = {
+  "pt-BR": {
+    eyebrow: "Envie sua mensagem",
+    title: "Formulário de contato",
+    subtitle:
+      "Conte brevemente seu objetivo ou dúvida — respondo por e-mail ou pelo WhatsApp Business.",
+    nameLabel: "Nome completo *",
+    namePlaceholder: "Como prefere ser chamada(o)?",
+    emailLabel: "E-mail *",
+    emailPlaceholder: "voce@email.com",
+    whatsappLabel: "WhatsApp com DDD",
+    whatsappPlaceholder: "(91) 99999-9999",
+    topicLabel: "Assunto / Plano de interesse",
+    topics: [
+      "Dúvida geral sobre atendimento",
+      "Start Nutri — Consultoria Assíncrona (R$ 100)",
+      "LC30 — Acompanhamento Mensal (R$ 200)",
+      "LC60 — Acompanhamento Bimestral (R$ 360)",
+      "Dúvida sobre exames, sintomas ou objetivo clínico",
+      "Atendimento Internacional / Outro fuso horário",
+      "Cupom de desconto / Parceria corporativa",
+      "Plataforma Nutrilha (Sou nutricionista / interesse)",
+      "Palestras, convites acadêmicos ou imprensa",
+    ],
+    messageLabel: "Mensagem *",
+    messagePlaceholder: "Escreva sua dúvida ou objetivo nutricional...",
+    lgpdLabel:
+      "Autorizo o uso destes dados para retorno do meu contato conforme a LGPD.",
+    submitBtn: "Enviar mensagem",
+    submittingBtn: "Enviando...",
+    errorInvalid:
+      "Preencha nome, e-mail válido, sua mensagem e aceite o consentimento LGPD.",
+    successTitle: "Mensagem registrada com sucesso!",
+    successBody:
+      "Obrigada pelo contato! Se quiser agilizar o atendimento agora mesmo, você também pode enviar esse resumo direto para o meu WhatsApp Business.",
+    sendWhatsappBtn: "Enviar também pelo WhatsApp Business",
+    sendAnotherBtn: "Enviar outra mensagem",
+  },
+  "en-US": {
+    eyebrow: "Send a message",
+    title: "Contact form",
+    subtitle:
+      "Briefly share your goal or question — I reply via email or WhatsApp Business.",
+    nameLabel: "Full name *",
+    namePlaceholder: "Your name",
+    emailLabel: "Email *",
+    emailPlaceholder: "you@email.com",
+    whatsappLabel: "WhatsApp (with country code)",
+    whatsappPlaceholder: "+1 / +55 ...",
+    topicLabel: "Topic / Plan of interest",
+    topics: [
+      "General question about online care",
+      "Start Nutri — Async Consulting (R$ 100)",
+      "LC30 — Monthly Care (R$ 200)",
+      "LC60 — Bimonthly Care (R$ 360)",
+      "Questions about lab work or clinical goals",
+      "International care / Time zone coordination",
+      "Promo codes / Corporate partnerships",
+      "Nutrilha Platform (I am a dietitian / early access)",
+      "Speaking, academic invitations or press",
+    ],
+    messageLabel: "Message *",
+    messagePlaceholder: "Share your question or nutrition goal...",
+    lgpdLabel:
+      "I consent to my details being used to reply to this inquiry under LGPD.",
+    submitBtn: "Send message",
+    submittingBtn: "Sending...",
+    errorInvalid:
+      "Please enter your name, a valid email, a message, and accept the privacy consent.",
+    successTitle: "Message received!",
+    successBody:
+      "Thank you for reaching out! If you’d like a faster response right now, you can also send this summary directly to my WhatsApp Business.",
+    sendWhatsappBtn: "Also send via WhatsApp Business",
+    sendAnotherBtn: "Send another message",
+  },
+  "es-ES": {
+    eyebrow: "Envía tu mensaje",
+    title: "Formulario de contacto",
+    subtitle:
+      "Cuéntame brevemente tu objetivo o consulta — te responderé por correo o WhatsApp Business.",
+    nameLabel: "Nombre completo *",
+    namePlaceholder: "Tu nombre",
+    emailLabel: "Correo electrónico *",
+    emailPlaceholder: "tu@correo.com",
+    whatsappLabel: "WhatsApp (con prefijo)",
+    whatsappPlaceholder: "+34 / +55 ...",
+    topicLabel: "Asunto / Plan de interés",
+    topics: [
+      "Consulta general sobre el servicio",
+      "Start Nutri — Asesoría Asíncrona (R$ 100)",
+      "LC30 — Seguimiento Mensual (R$ 200)",
+      "LC60 — Seguimiento Bimestral (R$ 360)",
+      "Dudas sobre analíticas u objetivo clínico",
+      "Atención desde España / Otro huso horario",
+      "Cupones de descuento / Acuerdos de empresa",
+      "Plataforma Nutrilha (Soy nutricionista / novedades)",
+      "Conferencias, docencia o prensa",
+    ],
+    messageLabel: "Mensaje *",
+    messagePlaceholder: "Escribe tu consulta u objetivo nutricional...",
+    lgpdLabel:
+      "Autorizo el uso de estos datos para responder a mi consulta conforme a la LGPD.",
+    submitBtn: "Enviar mensaje",
+    submittingBtn: "Enviando...",
+    errorInvalid:
+      "Completa tu nombre, un correo válido, el mensaje y acepta el consentimiento de privacidad.",
+    successTitle: "¡Mensaje registrado con éxito!",
+    successBody:
+      "¡Gracias por escribir! Si deseas agilizar la respuesta ahora mismo, también puedes enviar este resumen directo a mi WhatsApp Business.",
+    sendWhatsappBtn: "Enviar también por WhatsApp Business",
+    sendAnotherBtn: "Enviar otro mensaje",
+  },
+};
 
 export function ContatoContent() {
   const { locale } = useLanguage();
   const t = getDictionary(locale).contact;
+  const f = FORM_COPY[locale];
   const whatsappUrl = buildWhatsAppUrl(t.whatsappMessage);
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [topicIdx, setTopicIdx] = useState(0);
+  const [message, setMessage] = useState("");
+  const [lgpdConsent, setLgpdConsent] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const selectedTopic = f.topics[topicIdx] ?? f.topics[0];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!lgpdConsent || message.trim().length < 5) {
+      setErrorMsg(f.errorInvalid);
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    const res = await submitLead({
+      fullName,
+      email,
+      whatsapp,
+      source: "contact",
+      message: `[${selectedTopic}] ${message.trim()}`,
+      lgpdConsent: true,
+    });
+
+    setSubmitting(false);
+
+    if (!res.ok) {
+      setErrorMsg(f.errorInvalid);
+      return;
+    }
+
+    setSubmitted(true);
+  };
+
+  const formattedWhatsappSummary = buildWhatsAppUrl(
+    `Olá, Dra. Letícia! Sou ${fullName}. Assunto: ${selectedTopic}. Mensagem: ${message}`
+  );
 
   const channels = [
     {
@@ -129,6 +319,159 @@ export function ContatoContent() {
                 />
               </div>
             </div>
+          </FadeIn>
+        </div>
+      </section>
+
+      {/* Formulário real de contato (Supabase leads + resumo WhatsApp) */}
+      <section className="bg-white pb-6 pt-16 sm:pt-24">
+        <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+          <FadeIn className="rounded-[30px] border border-cream-300/80 bg-cream-50/75 p-7 shadow-soft sm:p-10">
+            <SectionEyebrow label={f.eyebrow} />
+            <h2 className="mt-4 font-display text-3xl font-medium text-wine-900 sm:text-4xl">
+              {f.title}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-700">
+              {f.subtitle}
+            </p>
+
+            {submitted ? (
+              <div className="mt-7 rounded-[24px] border border-emerald-200 bg-white p-6 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
+                <h3 className="mt-3 font-display text-3xl font-medium text-wine-900">
+                  {f.successTitle}
+                </h3>
+                <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-700">
+                  {f.successBody}
+                </p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <PillCta
+                    href={formattedWhatsappSummary}
+                    variant="wine"
+                    external
+                  >
+                    {f.sendWhatsappBtn}
+                  </PillCta>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setMessage("");
+                    }}
+                    className="rounded-full border border-wine-900/25 px-5 py-2.5 font-sans text-xs font-semibold tracking-[0.1em] text-wine-900 uppercase transition-colors hover:bg-cream-100"
+                  >
+                    {f.sendAnotherBtn}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="mt-7 space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                      {f.nameLabel}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder={f.namePlaceholder}
+                      className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                      {f.emailLabel}
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={f.emailPlaceholder}
+                      className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                      {f.whatsappLabel}
+                    </label>
+                    <input
+                      type="tel"
+                      value={whatsapp}
+                      onChange={(e) => setWhatsapp(e.target.value)}
+                      placeholder={f.whatsappPlaceholder}
+                      className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                      {f.topicLabel}
+                    </label>
+                    <select
+                      value={topicIdx}
+                      onChange={(e) => setTopicIdx(Number(e.target.value))}
+                      className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
+                    >
+                      {f.topics.map((topic, idx) => (
+                        <option key={topic} value={idx}>
+                          {topic}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-sans text-xs font-semibold text-wine-900">
+                    {f.messageLabel}
+                  </label>
+                  <textarea
+                    required
+                    rows={4}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder={f.messagePlaceholder}
+                    className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2.5 text-xs leading-relaxed text-ink-700">
+                  <input
+                    type="checkbox"
+                    checked={lgpdConsent}
+                    onChange={(e) => setLgpdConsent(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-cream-400 accent-wine-900"
+                  />
+                  <span>{f.lgpdLabel}</span>
+                </label>
+
+                {errorMsg && (
+                  <p className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
+                    {errorMsg}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                  <span className="inline-flex items-center gap-1.5 text-xs text-ink-500">
+                    <ShieldCheck className="h-4 w-4 text-wine-900" />
+                    LGPD
+                  </span>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 rounded-full bg-wine-900 px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] text-cream-50 uppercase shadow-soft transition-all hover:-translate-y-0.5 hover:bg-wine-800 disabled:opacity-60"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {submitting ? f.submittingBtn : f.submitBtn}
+                  </button>
+                </div>
+              </form>
+            )}
           </FadeIn>
         </div>
       </section>

@@ -56,7 +56,7 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 ## Fases do Projeto
 
 - [x] **Fase 1:** Identidade visual editorial, curadoria/otimização das fotos (WebP leve), estrutura Next.js + exportação GitHub Pages, Home + **Quem Sou Eu** (Lattes, ORCID, LinkedIn, CRN-7 20308 e Cofundadora da Nutrilha), canais oficiais conectados, tradução completa (**PT-BR**, **EN-US**, **ES-ES**) + schema SQL/RLS completo.
-- [ ] **Fase 2:** Páginas dinâmicas de Materiais (captura de leads + downloads), formulário real de Contato gravando no Supabase + **Botão flutuante "Tire suas dúvidas" (Chatbot com respostas automáticas guiadas, links integrados para contratação dos planos e transbordo para o WhatsApp Business, em PT-BR/EN-US/ES-ES)**.
+- [x] **Fase 2:** Páginas dinâmicas de Materiais (filtros, modal de captura de leads com LGPD + guia formatado para download/PDF), formulário real de Contato gravando em `public.leads` (+ envio para WhatsApp) e **Botão flutuante "Tire suas dúvidas" (Chatbot guiado trilíngue com links integrados)** + migration `0002_fase2_leads_and_materials.sql`.
 - [ ] **Fase 3:** Autenticação, Inscrição + LGPD, Cupons dinâmicos (`GB`, `EXPONT`), Checkout Asaas (Pix/Cartão + Webhook) e Área do Paciente.
 - [ ] **Fase 4:** Questionário de Saúde multi-etapas + Agendamento Cal.com integrado (LC30 / LC60).
 - [ ] **Fase 5:** Painel Admin da Dra. Letícia + E-mails (Resend) + Deploy na Cloudflare.
