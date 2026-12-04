@@ -372,7 +372,7 @@ export function SchedulePanel({
             <div
               key={appt.id}
               className={cn(
-                "flex flex-col justify-between rounded-[24px] border p-5 transition-all",
+                "flex flex-col justify-between rounded-[24px] border p-5 transition",
                 isScheduled
                   ? "border-emerald-200 bg-emerald-50/50"
                   : isOpen
@@ -574,7 +574,7 @@ export function SchedulePanel({
                         if (firstFree) setSelectedTime(firstFree);
                       }}
                       className={cn(
-                        "rounded-2xl border px-3 py-3 text-center transition-all",
+                        "rounded-2xl border px-3 py-3 text-center transition",
                         selected
                           ? "border-wine-900 bg-wine-900 text-cream-50 shadow-soft"
                           : "border-cream-300 bg-white text-ink-800 hover:border-wine-900/40"
@@ -624,7 +624,7 @@ export function SchedulePanel({
                         disabled={isBusy}
                         onClick={() => setSelectedTime(slot)}
                         className={cn(
-                          "flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 font-sans transition-all",
+                          "flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 font-sans transition",
                           isBusy
                             ? "cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400 line-through"
                             : isSelected

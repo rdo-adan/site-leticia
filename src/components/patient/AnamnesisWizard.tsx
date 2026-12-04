@@ -1789,7 +1789,7 @@ export function AnamnesisWizard({
       <div className="mt-6">
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-cream-200">
           <div
-            className="h-full rounded-full bg-wine-900 transition-all duration-300"
+            className="h-full rounded-full bg-wine-900 transition duration-300"
             style={{ width: `${((step + 1) / 6) * 100}%` }}
           />
         </div>
@@ -1810,7 +1810,7 @@ export function AnamnesisWizard({
                   }
                 }}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2.5 text-center transition-all lg:flex-row lg:gap-1.5",
+                  "flex flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2.5 text-center transition lg:flex-row lg:gap-1.5",
                   active
                     ? "border-wine-900 bg-wine-900 text-cream-50 shadow-xs"
                     : passed
@@ -1866,7 +1866,7 @@ export function AnamnesisWizard({
                     type="button"
                     onClick={() => updateField("biologicalSex", s.value)}
                     className={cn(
-                      "rounded-2xl border py-2.5 text-xs font-semibold transition-all",
+                      "rounded-2xl border py-2.5 text-xs font-semibold transition",
                       answers.biologicalSex === s.value
                         ? "border-wine-900 bg-wine-900 text-cream-50"
                         : "border-cream-300 bg-cream-50/50 text-ink-800"
@@ -2087,7 +2087,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => updateField("primaryGoal", g.value)}
                   className={cn(
-                    "flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-xs font-medium transition-all",
+                    "flex items-center justify-between rounded-2xl border px-4 py-3 text-left text-xs font-medium transition",
                     answers.primaryGoal === g.value
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"
@@ -2120,7 +2120,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => updateField("dietHistory", val)}
                   className={cn(
-                    "rounded-2xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all",
+                    "rounded-2xl border px-3.5 py-2.5 text-left text-xs font-medium transition",
                     answers.dietHistory === val
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"
@@ -2221,7 +2221,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => updateField("sleepQuality", opt.value)}
                   className={cn(
-                    "rounded-2xl border px-4 py-3 text-left text-xs font-medium transition-all",
+                    "rounded-2xl border px-4 py-3 text-left text-xs font-medium transition",
                     answers.sleepQuality === opt.value
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"
@@ -2264,7 +2264,7 @@ export function AnamnesisWizard({
                     type="button"
                     onClick={() => updateField("stressLevel", lvl.value)}
                     className={cn(
-                      "rounded-2xl border py-3 text-xs font-semibold transition-all",
+                      "rounded-2xl border py-3 text-xs font-semibold transition",
                       answers.stressLevel === lvl.value
                         ? "border-wine-900 bg-wine-900 text-cream-50"
                         : "border-cream-300 bg-cream-50/50 text-ink-800"
@@ -2351,7 +2351,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => updateField("activityFactor", opt.value)}
                   className={cn(
-                    "rounded-2xl border p-3.5 text-left transition-all",
+                    "rounded-2xl border p-3.5 text-left transition",
                     answers.activityFactor === opt.value
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"
@@ -2377,7 +2377,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => updateField("trainsRegularly", opt.value)}
                   className={cn(
-                    "rounded-2xl border px-4 py-3 text-xs font-medium transition-all",
+                    "rounded-2xl border px-4 py-3 text-xs font-medium transition",
                     answers.trainsRegularly === opt.value
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800"
@@ -2506,7 +2506,7 @@ export function AnamnesisWizard({
                     type="button"
                     onClick={() => toggleCondition(cond)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
+                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition",
                       selected
                         ? "border-wine-900 bg-wine-900 text-cream-50"
                         : "border-cream-300 bg-cream-50 text-ink-800 hover:border-wine-900/40"
@@ -2549,7 +2549,7 @@ export function AnamnesisWizard({
                     type="button"
                     onClick={() => toggleSymptom(sym)}
                     className={cn(
-                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all",
+                      "rounded-full border px-3.5 py-1.5 text-xs font-medium transition",
                       selected
                         ? "border-wine-900 bg-wine-900 text-cream-50"
                         : "border-cream-300 bg-cream-50 text-ink-800 hover:border-wine-900/40"
@@ -2721,7 +2721,7 @@ export function AnamnesisWizard({
                   type="button"
                   onClick={() => handleMealsPerDayChange(m)}
                   className={cn(
-                    "rounded-2xl border py-2.5 text-xs font-semibold transition-all",
+                    "rounded-2xl border py-2.5 text-xs font-semibold transition",
                     answers.mealsPerDay === m
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"
@@ -2750,7 +2750,7 @@ export function AnamnesisWizard({
                     )
                   }
                   className={cn(
-                    "flex items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-left text-xs font-medium leading-snug transition-all",
+                    "flex items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-left text-xs font-medium leading-snug transition",
                     answers.cookingAvailability === c.value
                       ? "border-wine-900 bg-wine-900 text-cream-50"
                       : "border-cream-300 bg-cream-50/50 text-ink-800 hover:border-wine-900/40"

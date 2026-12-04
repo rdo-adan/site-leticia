@@ -907,7 +907,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setAuthMode("magic")}
                 className={cn(
-                  "flex-1 rounded-full py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                  "flex-1 rounded-full py-2 font-sans text-[11px] font-semibold uppercase transition",
                   authMode === "magic"
                     ? "bg-wine-900 text-cream-50"
                     : "text-ink-700"
@@ -919,7 +919,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setAuthMode("password")}
                 className={cn(
-                  "flex-1 rounded-full py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                  "flex-1 rounded-full py-2 font-sans text-[11px] font-semibold uppercase transition",
                   authMode === "password"
                     ? "bg-wine-900 text-cream-50"
                     : "text-ink-700"
@@ -937,10 +937,12 @@ export function PacienteContent() {
             ) : (
               <form onSubmit={handleLogin} className="mt-6 space-y-4">
                 <div>
-                  <label className="block font-sans text-xs font-semibold text-wine-900">
+                  <label htmlFor="paciente-email" className="block font-sans text-xs font-semibold text-wine-900">
                     {ui.emailLabel}
                   </label>
                   <input
+                    id="paciente-email"
+                    name="email" autoComplete="email" spellCheck={false}
                     type="email"
                     required
                     value={loginEmail}
@@ -952,10 +954,12 @@ export function PacienteContent() {
 
                 {authMode === "password" && (
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="paciente-password" className="block font-sans text-xs font-semibold text-wine-900">
                       {ui.passwordLabel}
                     </label>
                     <input
+                      id="paciente-password"
+                      name="password" autoComplete="current-password"
                       type="password"
                       required
                       value={loginPassword}
@@ -1108,7 +1112,7 @@ export function PacienteContent() {
                     type="button"
                     onClick={() => handleSwitchDemoPlan(slug)}
                     className={cn(
-                      "rounded-full px-3.5 py-1.5 font-sans text-[10px] font-semibold tracking-[0.1em] uppercase transition-all",
+                      "rounded-full px-3.5 py-1.5 font-sans text-[10px] font-semibold tracking-[0.1em] uppercase transition",
                       demoSlug === slug
                         ? "bg-wine-900 text-cream-50"
                         : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -1149,7 +1153,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setActiveView("overview")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-all",
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
                   activeView === "overview"
                     ? "bg-wine-900 text-cream-50"
                     : "text-wine-900 hover:bg-cream-100"
@@ -1163,7 +1167,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setActiveView("anamnesis")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-all",
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
                   activeView === "anamnesis"
                     ? "bg-wine-900 text-cream-50"
                     : "text-wine-900 hover:bg-cream-100"
@@ -1180,7 +1184,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setActiveView("diet")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-all",
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
                   activeView === "diet"
                     ? "bg-wine-900 text-cream-50"
                     : "text-wine-900 hover:bg-cream-100"
@@ -1194,7 +1198,7 @@ export function PacienteContent() {
                 type="button"
                 onClick={() => setActiveView("invoices")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-all",
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
                   activeView === "invoices"
                     ? "bg-wine-900 text-cream-50"
                     : "text-wine-900 hover:bg-cream-100"
@@ -1209,7 +1213,7 @@ export function PacienteContent() {
                   type="button"
                   onClick={() => setActiveView("schedule")}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-all",
+                    "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
                     activeView === "schedule"
                       ? "bg-wine-900 text-cream-50"
                       : "text-wine-900 hover:bg-cream-100"
@@ -1327,7 +1331,7 @@ export function PacienteContent() {
                         <div
                           key={step.label}
                           className={cn(
-                            "rounded-[22px] border p-4 transition-all",
+                            "rounded-[22px] border p-4 transition",
                             step.state === "done"
                               ? "border-emerald-200 bg-emerald-50/70"
                               : step.state === "next"

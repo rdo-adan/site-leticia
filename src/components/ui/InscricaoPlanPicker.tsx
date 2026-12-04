@@ -20,7 +20,7 @@ export function InscricaoPlanPicker({ plans }: { plans: PlanRecord[] }) {
             type="button"
             onClick={() => setSelectedSlug(p.slug)}
             className={cn(
-              "rounded-[22px] p-4.5 text-left transition-all duration-200",
+              "rounded-[22px] p-4.5 text-left transition duration-200",
               selected
                 ? "card-wine-sheen text-cream-50 shadow-soft"
                 : "border border-cream-300 bg-cream-50 text-wine-900 hover:border-wine-900/40"

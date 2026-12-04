@@ -1,6 +1,8 @@
+import { absoluteUrl } from "@/lib/site-config";
 import { QuemSouEuContent } from "@/components/sections/QuemSouEuContent";
 
 export const metadata = {
+  alternates: { canonical: absoluteUrl("/quem-sou-eu/") },
   title:
     "Quem Sou Eu | Dra. Letícia Cabeça — Nutricionista e Doutora em Bioquímica",
   description:

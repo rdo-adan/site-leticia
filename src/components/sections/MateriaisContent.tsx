@@ -33,8 +33,7 @@ import {
 } from "@/components/ui/MotionPrimitives";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
-import { submitLead } from "@/lib/leads-service";
-import { downloadMaterialPdf } from "@/lib/material-pdf";
+
 import {
   DEFAULT_MATERIALS,
   type MaterialIconKey,
@@ -213,7 +212,8 @@ export function MateriaisContent() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [lgpdConsent, setLgpdConsent] = useState(true);
+  // LGPD: o consentimento precisa ser marcado pela pessoa (caixa pré-marcada não vale).
+  const [lgpdConsent, setLgpdConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -228,6 +228,21 @@ export function MateriaisContent() {
       // noop
     }
   }, []);
+
+  // Fecha o modal com a tecla Esc e trava a rolagem da página por trás dele.
+  useEffect(() => {
+    if (!activeMaterial) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveMaterial(null);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [activeMaterial]);
 
   const filteredMaterials = DEFAULT_MATERIALS.filter((item) => {
     if (filter === "free") return item.isFree;
@@ -245,6 +260,7 @@ export function MateriaisContent() {
   const handleDownloadPdf = async (item: MaterialItem) => {
     setGeneratingPdf(true);
     try {
+      const { downloadMaterialPdf } = await import("@/lib/material-pdf");
       await downloadMaterialPdf(item, locale);
     } finally {
       setGeneratingPdf(false);
@@ -262,6 +278,8 @@ export function MateriaisContent() {
     setSubmitting(true);
     setErrorMsg(null);
 
+    // Supabase + zod só são baixados quando a pessoa envia o formulário.
+    const { submitLead } = await import("@/lib/leads-service");
     const res = await submitLead({
       fullName,
       email,
@@ -371,7 +389,7 @@ export function MateriaisContent() {
                   aria-selected={filter === tab.id}
                   onClick={() => setFilter(tab.id)}
                   className={cn(
-                    "rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-all",
+                    "rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition",
                     filter === tab.id
                       ? "bg-wine-900 text-cream-50 shadow-xs"
                       : "text-ink-700 hover:text-wine-900"
@@ -391,7 +409,7 @@ export function MateriaisContent() {
                 <StaggerItem key={item.slug}>
                   <article
                     className={cn(
-                      "flex h-full flex-col justify-between rounded-[26px] p-7 transition-all duration-300 hover:-translate-y-1",
+                      "flex h-full flex-col justify-between rounded-[26px] p-7 transition duration-300 hover:-translate-y-1",
                       item.isFree
                         ? "border border-cream-300/80 bg-cream-50/90 text-ink-900 shadow-soft"
                         : "card-wine-sheen text-cream-50 shadow-card"
@@ -516,7 +534,7 @@ export function MateriaisContent() {
                         <button
                           type="button"
                           onClick={() => openModal(item)}
-                          className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-wine-900 py-2.5 pl-5 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-soft transition-all hover:bg-wine-800"
+                          className="group inline-flex w-full items-center justify-between gap-3 rounded-full bg-wine-900 py-2.5 pl-5 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-soft transition hover:bg-wine-800"
                         >
                           <span>
                             {unlocked ? ui.unlockedBtn : ui.unlockBtn}
@@ -570,12 +588,12 @@ export function MateriaisContent() {
           role="dialog"
           aria-modal="true"
           aria-label={activeMaterial.title[locale]}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-wine-950/65 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center overscroll-contain bg-wine-950/65 p-4 backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) setActiveMaterial(null);
           }}
         >
-          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[28px] bg-white p-6 shadow-2xl sm:p-8">
+          <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-[28px] bg-white p-6 shadow-2xl sm:p-8">
             <button
               type="button"
               onClick={() => setActiveMaterial(null)}
@@ -604,7 +622,7 @@ export function MateriaisContent() {
                     type="button"
                     disabled={generatingPdf}
                     onClick={() => handleDownloadPdf(activeMaterial)}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-6 py-3.5 font-sans text-xs font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-soft transition-all hover:bg-wine-800 disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-6 py-3.5 font-sans text-xs font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-soft transition hover:bg-wine-800 disabled:opacity-60"
                   >
                     <Download className="h-4 w-4" />
                     {generatingPdf ? ui.generatingPdfBtn : ui.downloadPdfBtn}
@@ -706,10 +724,12 @@ export function MateriaisContent() {
 
                 <form onSubmit={handleSubmitLead} className="mt-6 space-y-4">
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="material-name" className="block font-sans text-xs font-semibold text-wine-900">
                       {ui.nameLabel}
                     </label>
                     <input
+                      id="material-name"
+                      name="name" autoComplete="name"
                       type="text"
                       required
                       value={fullName}
@@ -720,10 +740,12 @@ export function MateriaisContent() {
                   </div>
 
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="material-email" className="block font-sans text-xs font-semibold text-wine-900">
                       {ui.emailLabel}
                     </label>
                     <input
+                      id="material-email"
+                      name="email" autoComplete="email" spellCheck={false}
                       type="email"
                       required
                       value={email}
@@ -734,10 +756,12 @@ export function MateriaisContent() {
                   </div>
 
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="material-whatsapp" className="block font-sans text-xs font-semibold text-wine-900">
                       {ui.whatsappLabel}
                     </label>
                     <input
+                      id="material-whatsapp"
+                      name="tel" autoComplete="tel" inputMode="tel"
                       type="tel"
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
@@ -757,7 +781,7 @@ export function MateriaisContent() {
                   </label>
 
                   {errorMsg && (
-                    <p className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
+                    <p role="alert" className="rounded-xl bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-800">
                       {errorMsg}
                     </p>
                   )}
@@ -765,7 +789,7 @@ export function MateriaisContent() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-6 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] text-cream-50 uppercase shadow-soft transition-all hover:bg-wine-800 disabled:opacity-60"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-6 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] text-cream-50 uppercase shadow-soft transition hover:bg-wine-800 disabled:opacity-60"
                   >
                     <ShieldCheck className="h-4 w-4" />
                     {submitting ? ui.submittingBtn : ui.submitBtn}

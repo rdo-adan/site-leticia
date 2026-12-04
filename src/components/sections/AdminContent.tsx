@@ -460,7 +460,7 @@ export function AdminContent() {
               type="button"
               onClick={() => setActiveTab("invoices")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
                 activeTab === "invoices"
                   ? "bg-wine-900 text-cream-50"
                   : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -479,7 +479,7 @@ export function AdminContent() {
               type="button"
               onClick={() => setActiveTab("diet")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
                 activeTab === "diet"
                   ? "bg-wine-900 text-cream-50"
                   : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -498,7 +498,7 @@ export function AdminContent() {
               type="button"
               onClick={() => setActiveTab("agenda")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
                 activeTab === "agenda"
                   ? "bg-wine-900 text-cream-50"
                   : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -512,7 +512,7 @@ export function AdminContent() {
               type="button"
               onClick={() => setActiveTab("folders")}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
                 activeTab === "folders"
                   ? "bg-wine-900 text-cream-50"
                   : "bg-cream-100 text-wine-900 hover:bg-cream-200"

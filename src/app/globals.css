@@ -17,7 +17,7 @@
 
   --color-ink-900: #2A0812;
   --color-ink-700: #4F363D;
-  --color-ink-500: #7B636A;
+  --color-ink-500: #735B62; /* levemente mais escuro: contraste AA também sobre o creme */
 
   /* Tipografia — contraste alto entre Display Serif e Sans limpa */
   --font-display: var(--font-cormorant), "Georgia", serif;
@@ -203,4 +203,61 @@ body {
   .fx-collapse {
     transition: none;
   }
+}
+
+/* =============================================================================
+   Acessibilidade e toque
+   ============================================================================= */
+
+/* Anel de foco visível em todos os campos, mesmo quando a classe usa
+   focus:outline-none (quem navega pelo teclado precisa ver onde está). */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid #871636;
+  outline-offset: 2px;
+}
+
+/* Remove o atraso do toque duplo no celular em links e botões. */
+a,
+button,
+[role="button"],
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+/* Títulos sem palavra solitária na última linha. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Âncoras não ficam escondidas atrás do menu fixo. */
+[id] {
+  scroll-margin-top: 6rem;
+}
+
+/* Link "Pular para o conteúdo": invisível até receber foco pelo teclado. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  border-radius: 9999px;
+  background-color: #5A051D;
+  color: #FBF2EB;
+  padding: 0.75rem 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 1rem;
 }

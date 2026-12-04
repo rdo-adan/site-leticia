@@ -39,7 +39,7 @@ function LanguageSwitcher({
           onClick={() => setLocale(opt.value)}
           aria-pressed={locale === opt.value}
           className={cn(
-            "rounded-full px-1.5 py-1 font-sans text-[10px] sm:px-2 font-semibold tracking-[0.06em] uppercase transition-all",
+            "rounded-full px-1.5 py-1 font-sans text-[10px] sm:px-2 font-semibold tracking-[0.06em] uppercase transition",
             locale === opt.value
               ? "bg-wine-900 text-cream-50 shadow-xs"
               : "text-ink-500 hover:text-wine-900"
@@ -125,14 +125,14 @@ export function Navbar() {
             />
             <Link
               href="/paciente"
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-wine-900/20 bg-cream-50 px-3.5 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition-all hover:border-wine-900 hover:bg-cream-200"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-wine-900/20 bg-cream-50 px-3.5 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition hover:border-wine-900 hover:bg-cream-200"
             >
               <User className="h-3.5 w-3.5" />
               {t.patientShort}
             </Link>
             <Link
               href="/inscricao"
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition-all hover:-translate-y-0.5 hover:bg-wine-800"
+              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition hover:-translate-y-0.5 hover:bg-wine-800"
             >
               {t.enroll}
             </Link>
