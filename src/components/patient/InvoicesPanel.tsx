@@ -246,9 +246,9 @@ export function InvoicesPanel({
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-sans text-[10px] font-bold uppercase",
                               isOk
-                                ? "bg-emerald-600 text-white"
+                                ? "bg-emerald-700 text-white"
                                 : isVerifying
-                                  ? "bg-amber-500 text-white"
+                                  ? "bg-amber-700 text-white"
                                   : "bg-red-600 text-white"
                             )}
                           >

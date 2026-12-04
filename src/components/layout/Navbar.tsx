@@ -72,9 +72,8 @@ export function Navbar() {
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-85 sm:gap-2.5"
-          aria-label="Dra. Letícia Cabeça"
         >
-          <span className="hidden h-10 w-13 shrink-0 items-center justify-center rounded-xl min-[400px]:flex bg-cream-50 px-1 ring-1 ring-cream-200">
+          <span aria-hidden="true" className="hidden h-10 w-13 shrink-0 items-center justify-center rounded-xl min-[400px]:flex bg-cream-50 px-1 ring-1 ring-cream-200">
             <LCMonogram tone="wine" className="h-8 w-11" />
           </span>
           <span className="flex min-w-0 flex-col">

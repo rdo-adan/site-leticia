@@ -1336,7 +1336,7 @@ export function PacienteContent() {
                               ? "border-emerald-200 bg-emerald-50/70"
                               : step.state === "next"
                                 ? "border-wine-900 bg-cream-50 ring-1 ring-wine-900/20"
-                                : "border-cream-200 bg-white opacity-75"
+                                : "border-dashed border-cream-300 bg-white"
                           )}
                         >
                           <div className="flex items-center justify-between">
@@ -1359,7 +1359,7 @@ export function PacienteContent() {
                                   ? "text-emerald-800"
                                   : step.state === "next"
                                     ? "text-wine-900"
-                                    : "text-ink-500"
+                                    : "text-ink-700"
                               )}
                             >
                               {step.state === "done"
