@@ -39,6 +39,29 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 3. No GitHub, abra **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.
 4. O workflow `.github/workflows/deploy-gh-pages.yml` roda automaticamente e publica o site com todas as imagens e rotas funcionando. A cada novo `git push`, o preview da Dra. Letícia atualiza sozinho em ~1 minuto!
 
+## Testes automáticos (Playwright + acessibilidade)
+
+Os testes ponta a ponta ficam em `e2e/` e simulam uma pessoa usando o site:
+
+| Arquivo | O que verifica |
+| --- | --- |
+| `menu.spec.ts` | Menu do computador e do celular, logo, troca de idioma (PT/EN/ES) |
+| `formularios.spec.ts` | Contato (LGPD, e-mail inválido, envio e WhatsApp) e Inscrição (CPF, cupons) |
+| `chatbot.spec.ts` | Assistente "Tire suas dúvidas": temas, reiniciar, WhatsApp, link para Materiais |
+| `materiais.spec.ts` | Cadastro para liberar o material, download de um PDF válido, filtros |
+| `paciente.spec.ts` | Área do Paciente em Modo Demonstração: abas, planos, PDF da dieta, agendar/cancelar consulta |
+| `acessibilidade.spec.ts` | axe-core (WCAG 2.1 A/AA) em todas as páginas e nos estados abertos (menu, chatbot, janela de material, abas do paciente) |
+
+Tudo roda em Chrome de computador e em um celular (Pixel 7), contra o build de produção sem chaves, então nenhum dado real é gravado.
+
+```bash
+npx playwright install chromium   # só na primeira vez
+npm run test:e2e                  # constrói o site e roda todos os testes
+npm run test:e2e:ui               # modo visual, para ver cada passo
+```
+
+No GitHub, o workflow `.github/workflows/e2e.yml` roda os testes a cada commit e em cada pull request. Se algo falhar, o relatório com capturas de tela fica em **Actions → (execução) → Artifacts → playwright-report**.
+
 ## Banco de Dados (Supabase)
 
 1. Crie um projeto gratuito exclusivo para a Dra. Letícia em [supabase.com](https://supabase.com).
