@@ -54,7 +54,8 @@ export async function POST(request: Request) {
     if (dupError.code === "23505") {
       return NextResponse.json({ ok: true, duplicate: true }, { status: 200 });
     }
-    return NextResponse.json({ error: dupError.message }, { status: 500 });
+    console.error("[asaas-webhook] falha ao registrar evento", dupError);
+    return NextResponse.json({ error: "Internal error" }, { status: 500 });
   }
 
   // Localiza pedido correspondente

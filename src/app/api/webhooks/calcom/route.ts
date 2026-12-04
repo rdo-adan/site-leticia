@@ -122,15 +122,24 @@ export async function POST(request: Request) {
     targetAppointmentId = byUid.id;
     targetOrderId = byUid.order_id;
   } else if (metaOrderId) {
+    // Segurança: o orderId vem da URL de agendamento (editável por qualquer pessoa).
+    // Só vincula se o e-mail de quem agendou for o mesmo do dono do pedido.
     const { data: byOrder } = await admin
       .from("appointments")
-      .select("id, order_id")
+      .select("id, order_id, user_id")
       .eq("order_id", metaOrderId)
       .eq("consultation_number", metaConsultationNum)
       .maybeSingle();
-    if (byOrder) {
-      targetAppointmentId = byOrder.id;
-      targetOrderId = byOrder.order_id;
+    if (byOrder && attendeeEmail) {
+      const { data: owner } = await admin
+        .from("profiles")
+        .select("email")
+        .eq("id", byOrder.user_id)
+        .maybeSingle();
+      if (owner?.email?.trim().toLowerCase() === attendeeEmail) {
+        targetAppointmentId = byOrder.id;
+        targetOrderId = byOrder.order_id;
+      }
     }
   } else if (attendeeEmail) {
     const { data: profile } = await admin

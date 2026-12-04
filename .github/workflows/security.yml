@@ -1,0 +1,59 @@
+name: Segurança (Semgrep + npm audit)
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Rodar Semgrep
+        run: >
+          semgrep scan
+          --config p/default
+          --config p/typescript
+          --config p/nextjs
+          --config p/secrets
+          --sarif-output=semgrep.sarif
+          --error
+          || echo "SEMGREP_FAILED=1" >> "$GITHUB_ENV"
+      - name: Enviar resultados para a aba Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+      - name: Falhar se houver achados
+        if: env.SEMGREP_FAILED == '1'
+        run: exit 1
+
+  npm-audit:
+    name: npm audit (dependências de produção)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: "22"
+      # Hoje já existem alertas conhecidos (next/postcss, zod, sharp) cuja correção
+      # exige atualização maior. Por enquanto vira aviso no resumo do job; depois
+      # dessas atualizações, troque por "run: npm audit ..." puro para bloquear PRs.
+      - name: Auditar dependências
+        run: |
+          if ! npm audit --omit=dev --audit-level=high --package-lock-only; then
+            echo "::warning title=npm audit::Dependências com alertas de severidade alta. Veja o log deste job."
+          fi
