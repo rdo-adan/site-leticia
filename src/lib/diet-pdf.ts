@@ -1,0 +1,386 @@
+import {
+  BRAND_RGB,
+  drawLeticiaPdfFooter,
+  drawLeticiaPdfHeader,
+} from "@/lib/pdf-brand";
+import { SITE_CONFIG } from "@/lib/site-config";
+import { formatBRL } from "@/lib/utils";
+
+export interface MealItemRecord {
+  id: string;
+  food: string;
+  quantity: string;
+  substitutions: string;
+}
+
+export interface MealBlockRecord {
+  id: string;
+  time: string;
+  name: string;
+  kcal: number;
+  items: MealItemRecord[];
+}
+
+export interface ShoppingItemRecord {
+  id: string;
+  category: string;
+  item: string;
+  quantity: string;
+}
+
+export interface MealPlanRecord {
+  id: string;
+  orderId: string;
+  title: string;
+  subtitle: string;
+  dailyKcalTarget: number;
+  proteinTargetG: number;
+  carbsTargetG: number;
+  fatTargetG: number;
+  waterTargetLiters: number;
+  generalNotes: string;
+  meals: MealBlockRecord[];
+  shoppingList: ShoppingItemRecord[];
+  version: number;
+  updatedAt: string;
+}
+
+export interface InvoiceRecord {
+  id: string;
+  orderId: string;
+  referenceYear: number;
+  referenceMonth: number;
+  planName: string;
+  amountCents: number;
+  dueDate: string;
+  asaasInvoiceUrl?: string | null;
+  gatewayStatus: "pending" | "paid_gateway" | "receipt_submitted" | "overdue";
+  receiptFileName?: string | null;
+  receiptDataUrl?: string | null;
+  receiptUploadedAt?: string | null;
+  nutritionistVerified: boolean;
+  nutritionistVerifiedAt?: string | null;
+  nutritionistNotes?: string | null;
+}
+
+const MONTH_NAMES_PT = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
+
+function triggerDownload(bytes: Uint8Array, filename: string) {
+  const blob = new Blob([bytes.buffer as ArrayBuffer], {
+    type: "application/pdf",
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/** Gera PDF oficial estilizado da Dieta / Plano Alimentar com Logo LC */
+export async function downloadMealPlanPdf(params: {
+  patientName: string;
+  planName: string;
+  mealPlan: MealPlanRecord;
+}): Promise<void> {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { patientName, planName, mealPlan } = params;
+  const marginX = 16;
+  const maxWidth = 178;
+
+  let y = drawLeticiaPdfHeader(
+    doc,
+    mealPlan.title || "Plano Alimentar Individualizado",
+    `${patientName} · Plano ${planName} · Versão ${mealPlan.version}`
+  );
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > 274) {
+      doc.addPage();
+      y = 18;
+    }
+  };
+
+  // Faixa de Metas Diárias
+  const goals = [
+    { label: "META CALÓRICA", val: `${mealPlan.dailyKcalTarget} kcal` },
+    { label: "PROTEÍNAS", val: `${mealPlan.proteinTargetG} g/dia` },
+    { label: "CARBOIDRATOS", val: `${mealPlan.carbsTargetG} g/dia` },
+    { label: "GORDURAS", val: `${mealPlan.fatTargetG} g/dia` },
+    { label: "HIDRATAÇÃO", val: `${mealPlan.waterTargetLiters} L/dia` },
+  ];
+  const gw = (maxWidth - 12) / 5;
+  goals.forEach((g, idx) => {
+    const gx = marginX + idx * (gw + 3);
+    doc.setFillColor(...BRAND_RGB.cream);
+    doc.roundedRect(gx, y, gw, 15, 2.2, 2.2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.5);
+    doc.setTextColor(...BRAND_RGB.wine);
+    doc.text(g.label, gx + gw / 2, y + 5, { align: "center" });
+    doc.setFontSize(9.8);
+    doc.text(g.val, gx + gw / 2, y + 11.4, { align: "center" });
+  });
+  y += 21;
+
+  // Blocos de Refeição
+  for (const meal of mealPlan.meals) {
+    ensureSpace(28);
+    doc.setFillColor(...BRAND_RGB.wine);
+    doc.roundedRect(marginX, y, maxWidth, 8, 2, 2, "F");
+    doc.setTextColor(...BRAND_RGB.offWhite);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.4);
+    doc.text(`${meal.time}  ·  ${meal.name}`, marginX + 4, y + 5.3);
+    doc.setFontSize(8.2);
+    doc.text(`~${meal.kcal} kcal`, marginX + maxWidth - 4, y + 5.3, {
+      align: "right",
+    });
+    y += 11;
+
+    for (const item of meal.items) {
+      const subLines = item.substitutions
+        ? doc.splitTextToSize(`Substituições: ${item.substitutions}`, maxWidth - 10)
+        : [];
+      const blockH = 6.5 + subLines.length * 3.8 + 2.5;
+      ensureSpace(blockH);
+
+      doc.setFillColor(...BRAND_RGB.offWhite);
+      doc.roundedRect(marginX, y - 3.6, maxWidth, blockH, 1.8, 1.8, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.8);
+      doc.setTextColor(...BRAND_RGB.wineDark);
+      doc.text(`• ${item.food}`, marginX + 3.5, y + 0.5);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.4);
+      doc.setTextColor(...BRAND_RGB.wine);
+      doc.text(item.quantity, marginX + maxWidth - 3.5, y + 0.5, {
+        align: "right",
+      });
+
+      if (subLines.length > 0) {
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(7.6);
+        doc.setTextColor(...BRAND_RGB.muted);
+        doc.text(subLines, marginX + 6.5, y + 4.8);
+      }
+
+      y += blockH + 1.8;
+    }
+    y += 3;
+  }
+
+  // Orientações Gerais da Dra. Letícia
+  if (mealPlan.generalNotes.trim()) {
+    const noteLines = doc.splitTextToSize(mealPlan.generalNotes, maxWidth - 8);
+    ensureSpace(14 + noteLines.length * 4.2);
+    doc.setFillColor(...BRAND_RGB.cream);
+    doc.roundedRect(
+      marginX,
+      y,
+      maxWidth,
+      10 + noteLines.length * 4.2,
+      2.5,
+      2.5,
+      "F"
+    );
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.6);
+    doc.setTextColor(...BRAND_RGB.wine);
+    doc.text("ORIENTAÇÕES DA DRA. LETÍCIA CABEÇA", marginX + 4, y + 5.5);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.2);
+    doc.setTextColor(...BRAND_RGB.ink);
+    doc.text(noteLines, marginX + 4, y + 10.2);
+  }
+
+  drawLeticiaPdfFooter(doc);
+  triggerDownload(
+    new Uint8Array(doc.output("arraybuffer")),
+    `dieta-dra-leticia-v${mealPlan.version}.pdf`
+  );
+}
+
+/** Gera PDF oficial imprimível da Lista de Compras da Dieta com Logo LC */
+export async function downloadShoppingListPdf(params: {
+  patientName: string;
+  mealPlan: MealPlanRecord;
+}): Promise<void> {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { patientName, mealPlan } = params;
+  const marginX = 16;
+  const maxWidth = 178;
+
+  let y = drawLeticiaPdfHeader(
+    doc,
+    "Lista de Compras da Dieta",
+    `Organizada por seção de mercado · Paciente: ${patientName} · Versão ${mealPlan.version}`
+  );
+
+  const ensureSpace = (needed: number) => {
+    if (y + needed > 274) {
+      doc.addPage();
+      y = 18;
+    }
+  };
+
+  // Agrupa por categoria
+  const grouped = new Map<string, ShoppingItemRecord[]>();
+  for (const row of mealPlan.shoppingList) {
+    const list = grouped.get(row.category) ?? [];
+    list.push(row);
+    grouped.set(row.category, list);
+  }
+
+  for (const [category, items] of grouped.entries()) {
+    ensureSpace(16);
+    doc.setFillColor(...BRAND_RGB.cream);
+    doc.roundedRect(marginX, y, maxWidth, 7.5, 2, 2, "F");
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(...BRAND_RGB.wine);
+    doc.text(category.toUpperCase(), marginX + 4, y + 5);
+    y += 11;
+
+    for (const item of items) {
+      ensureSpace(7);
+      // Quadradinho imprimível de checklist
+      doc.setDrawColor(...BRAND_RGB.wine);
+      doc.setLineWidth(0.35);
+      doc.rect(marginX + 3, y - 3.2, 3.6, 3.6, "S");
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(...BRAND_RGB.ink);
+      doc.text(item.item, marginX + 10, y - 0.2);
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.setTextColor(...BRAND_RGB.wine);
+      doc.text(item.quantity, marginX + maxWidth - 3, y - 0.2, {
+        align: "right",
+      });
+
+      doc.setDrawColor(238, 228, 218);
+      doc.line(marginX + 3, y + 1.8, marginX + maxWidth - 3, y + 1.8);
+      y += 6.8;
+    }
+    y += 4;
+  }
+
+  drawLeticiaPdfFooter(doc);
+  triggerDownload(
+    new Uint8Array(doc.output("arraybuffer")),
+    `lista-de-compras-dra-leticia-v${mealPlan.version}.pdf`
+  );
+}
+
+/** Gera Comprovante Oficial de Pagamento / Fatura (.PDF) com Logo LC */
+export async function downloadPaymentReceiptPdf(params: {
+  patientName: string;
+  patientEmail: string;
+  invoice: InvoiceRecord;
+}): Promise<void> {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { patientName, patientEmail, invoice } = params;
+  const marginX = 16;
+  const maxWidth = 178;
+
+  const monthLabel = `${MONTH_NAMES_PT[invoice.referenceMonth - 1] ?? invoice.referenceMonth}/${invoice.referenceYear}`;
+
+  let y = drawLeticiaPdfHeader(
+    doc,
+    "Comprovante de Pagamento",
+    `Referência ${monthLabel} · Fatura #${invoice.id.slice(0, 10).toUpperCase()}`
+  );
+
+  // Selo de Status (Verificação em 2 Etapas)
+  const isOk = invoice.nutritionistVerified;
+  doc.setFillColor(isOk ? 232 : 254, isOk ? 248 : 243, isOk ? 239 : 225);
+  doc.roundedRect(marginX, y, maxWidth, 16, 3, 3, "F");
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(10.5);
+  doc.setTextColor(isOk ? 16 : 160, isOk ? 118 : 95, isOk ? 78 : 10);
+  doc.text(
+    isOk
+      ? "✓ PAGAMENTO CONFIRMADO EM 2 ETAPAS (OK — VERIFICADO PELA DRA. LETÍCIA)"
+      : "⏳ ETAPA 1/2 CONCLUÍDA — AGUARDANDO CONFERÊNCIA FINAL DA DRA. LETÍCIA",
+    marginX + 5,
+    y + 7
+  );
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8.2);
+  doc.text(
+    isOk && invoice.nutritionistVerifiedAt
+      ? `Conferido e aprovado em ${new Date(invoice.nutritionistVerifiedAt).toLocaleString("pt-BR")}`
+      : "Comprovante armazenado com segurança na Área do Paciente e enviado à Área da Nutricionista.",
+    marginX + 5,
+    y + 12.5
+  );
+
+  y += 24;
+
+  const rows: Array<[string, string]> = [
+    ["Profissional", `${SITE_CONFIG.brandName} — ${SITE_CONFIG.crn}`],
+    ["Paciente", `${patientName} (${patientEmail})`],
+    ["Plano / Serviço", invoice.planName],
+    ["Competência (Mês/Ano)", monthLabel],
+    ["Valor", formatBRL(invoice.amountCents)],
+    ["Vencimento", new Date(`${invoice.dueDate}T12:00:00`).toLocaleDateString("pt-BR")],
+    [
+      "Etapa 1 (Asaas / Comprovante)",
+      invoice.gatewayStatus === "paid_gateway"
+        ? "Confirmado via Asaas"
+        : invoice.gatewayStatus === "receipt_submitted"
+          ? `Comprovante anexado (${invoice.receiptFileName || "arquivo"})`
+          : "Pendente",
+    ],
+    [
+      "Etapa 2 (OK Dra. Letícia)",
+      invoice.nutritionistVerified
+        ? `OK Confirmado em ${invoice.nutritionistVerifiedAt ? new Date(invoice.nutritionistVerifiedAt).toLocaleString("pt-BR") : "—"}`
+        : "Pendente de conferência",
+    ],
+  ];
+
+  rows.forEach(([k, v], i) => {
+    if (i % 2 === 0) {
+      doc.setFillColor(251, 247, 243);
+      doc.rect(marginX, y - 4, maxWidth, 8, "F");
+    }
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.8);
+    doc.setTextColor(...BRAND_RGB.wine);
+    doc.text(k, marginX + 4, y + 1);
+    doc.setFont("helvetica", "normal");
+    doc.setTextColor(...BRAND_RGB.ink);
+    doc.text(v, marginX + 62, y + 1);
+    y += 8;
+  });
+
+  drawLeticiaPdfFooter(doc);
+  triggerDownload(
+    new Uint8Array(doc.output("arraybuffer")),
+    `comprovante-${invoice.referenceYear}-${String(invoice.referenceMonth).padStart(2, "0")}.pdf`
+  );
+}

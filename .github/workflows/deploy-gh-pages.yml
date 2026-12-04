@@ -34,6 +34,11 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # GitHub Pages serve apenas arquivos estáticos (output: "export").
+      # Removemos src/app/api apenas dentro do runner de preview; no repositório e no deploy final (Cloudflare), as rotas de API permanecem intactas.
+      - name: Remove dynamic API routes and middleware for static preview
+        run: rm -rf src/app/api src/middleware.ts
+
       - name: Build static export for GitHub Pages
         env:
           GITHUB_PAGES: "true"

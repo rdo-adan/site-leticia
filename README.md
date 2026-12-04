@@ -42,9 +42,28 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 ## Banco de Dados (Supabase)
 
 1. Crie um projeto gratuito exclusivo para a Dra. Letícia em [supabase.com](https://supabase.com).
-2. No **SQL Editor** do Supabase, execute o arquivo:
+2. No **SQL Editor** do Supabase, execute os arquivos na ordem:
    - `supabase/migrations/0001_initial_schema.sql`
+   - `supabase/migrations/0002_fase2_leads_and_materials.sql`
+   - `supabase/migrations/0003_fase3_checkout_and_coupons.sql`
+   - `supabase/migrations/0004_fase4_anamnesis_and_calcom.sql`
+   - `supabase/migrations/0005_fase4b_dossier_and_storage.sql`
+   - `supabase/migrations/0006_fase5_invoices_diet_calendar_security.sql`
 3. Copie `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` para o `.env.local`.
+
+## Pagamentos e Webhook (Asaas API v3)
+
+1. No painel da **Asaas** (Sandbox para testes ou Produção), gere uma chave de API e coloque em `ASAAS_API_KEY` no `.env.local` (com `ASAAS_ENVIRONMENT=sandbox` ou `production`).
+2. Defina uma senha longa aleatória em `ASAAS_WEBHOOK_TOKEN`.
+3. Em **Integrações → Webhooks** na Asaas, cadastre a URL `https://SEU_DOMINIO/api/webhooks/asaas`, selecione os eventos `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_REFUNDED` e `PAYMENT_DELETED`, e configure o token de autenticação (`asaas-access-token`) com o mesmo valor de `ASAAS_WEBHOOK_TOKEN`.
+4. Sem essas chaves preenchidas, o `/inscricao` e a `/paciente` operam automaticamente em **Modo Demonstração** (com validação real de CPF, cupons `GB` e `EXPONT`, e pré-visualização completa da Área do Paciente).
+
+## Agendamento de Consultas e Webhook (Cal.com + Google Meet)
+
+1. Crie uma conta gratuita em [cal.com](https://cal.com) conectada ao Google Calendar / Google Meet da Dra. Letícia.
+2. Crie dois tipos de evento (50–60 min) e coloque as URLs em `NEXT_PUBLIC_CAL_LC30_URL` e `NEXT_PUBLIC_CAL_LC60_URL` no `.env.local`.
+3. Em **Settings → Developer → Webhooks** no Cal.com, cadastre `https://SEU_DOMINIO/api/webhooks/calcom`, selecione `BOOKING_CREATED`, `BOOKING_RESCHEDULED`, `BOOKING_CANCELLED` e `MEETING_ENDED`, e configure o **Secret** com o mesmo valor de `CAL_WEBHOOK_SECRET`.
+4. Sem essas URLs preenchidas, a aba **Agendar Consulta** em `/paciente` funciona com um simulador interativo de datas/horários para testes locais e preview.
 
 ## Identidade Visual Extraída do PDF Oficial
 
@@ -57,6 +76,17 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 
 - [x] **Fase 1:** Identidade visual editorial, curadoria/otimização das fotos (WebP leve), estrutura Next.js + exportação GitHub Pages, Home + **Quem Sou Eu** (Lattes, ORCID, LinkedIn, CRN-7 20308 e Cofundadora da Nutrilha), canais oficiais conectados, tradução completa (**PT-BR**, **EN-US**, **ES-ES**) + schema SQL/RLS completo.
 - [x] **Fase 2:** Páginas dinâmicas de Materiais (filtros, modal de captura de leads com LGPD + guia formatado para download/PDF), formulário real de Contato gravando em `public.leads` (+ envio para WhatsApp) e **Botão flutuante "Tire suas dúvidas" (Chatbot guiado trilíngue com links integrados)** + migration `0002_fase2_leads_and_materials.sql`.
-- [ ] **Fase 3:** Autenticação, Inscrição + LGPD, Cupons dinâmicos (`GB`, `EXPONT`), Checkout Asaas (Pix/Cartão + Webhook) e Área do Paciente.
-- [ ] **Fase 4:** Questionário de Saúde multi-etapas + Agendamento Cal.com integrado (LC30 / LC60).
-- [ ] **Fase 5:** Painel Admin da Dra. Letícia + E-mails (Resend) + Deploy na Cloudflare.
+- [x] **Fase 3:** Formulário completo de inscrição (`/inscricao`) com validação matemática de CPF, termo LGPD, cupons dinâmicos (`GB`, `EXPONT`), APIs de Checkout Asaas (Pix QR Code / Cartão + Webhook idempotente `/api/webhooks/asaas`), Supabase Auth (Magic Link e Senha) e Área do Paciente (`/paciente`) + migration `0003_fase3_checkout_and_coupons.sql`.
+- [x] **Fase 4:** Questionário de Saúde / Anamnese clínica em 6 etapas obrigatórias + upload de **Fotos Corporais (Frente/Lateral/Costas) para análise assistida por IA (Gemini Vision)** e **Exames**, motor completo de cálculos estilo **DietSystem** (IMC, TMB Mifflin/Harris/Katch, GET/TDEE, Macros, Hidratação, % Gordura US Navy/Deurenberg, Massa Magra/Gorda, RCQ, RCE, Idade Metabólica, Score de Hábitos), exportação da **Pasta Completa do Paciente (.ZIP)** + Relatório PDF + Agendamento **Cal.com** (`/api/webhooks/calcom`) + migrations `0004` e `0005`.
+- [x] **Fase 5:** Portal Seguro da Nutricionista (`/admin` protegido por middleware + RLS `role = 'admin'`), Faturas organizadas por Ano/Mês com **Verificação em 2 Etapas** (Asaas/Comprovante + OK verdinho da Dra. Letícia), **Minha Dieta + Lista de Compras + Comentários/Troca de Ingredientes em Tempo Real**, PDFs oficiais com **Logo LC + Gráficos + Fotos + Lista Numerada Chave:Valor**, Agenda Visual Privada (zero paciente × paciente) integrada ao Google Calendar/Meet, E-mails Resend (`src/lib/email-resend.ts`), Rate Limiting + Security Headers (`src/middleware.ts`) + migration `0006_fase5_invoices_diet_calendar_security.sql`.
+
+## Segurança & Deploy Final na Cloudflare (Produção R$ 0/mês)
+
+1. **Segredos sempre no servidor:** nunca coloque `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `CAL_WEBHOOK_SECRET`, `GEMINI_API_KEY` ou `RESEND_API_KEY` com prefixo `NEXT_PUBLIC_` nem no Git. Cadastre-os apenas em **Cloudflare Pages / Workers → Settings → Environment Variables (Encrypted)**.
+2. **Isolamento Paciente × Paciente:** garantido diretamente no PostgreSQL via RLS (`auth.uid() = user_id OR public.is_admin()`) em `profiles`, `orders`, `anamnesis_forms`, `patient_files`, `appointments`, `invoices`, `meal_plans` e `meal_plan_comments`. A agenda pública de disponibilidade usa a RPC `get_busy_calendar_slots`, que devolve somente horários ocupados sem nenhum dado pessoal.
+3. **Promover apenas a Dra. Letícia a `admin`:** após ela criar sua conta no Supabase Auth, execute uma única vez no SQL Editor do Supabase:
+   ```sql
+   UPDATE public.profiles SET role = 'admin' WHERE email = 'draleticiacabeca@gmail.com';
+   ```
+   (Nenhum usuário comum consegue alterar a própria `role` graças ao trigger `prevent_role_escalation` da migration `0001`).
+4. **Acesso protegido:** `/admin`, `/paciente` e `/api` estão bloqueados em `robots.txt`, fora do `sitemap.xml`, recebem `X-Robots-Tag: noindex, nofollow` + cabeçalhos OWASP (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`) via `src/middleware.ts`, e todas as APIs críticas possuem rate limiting por IP.
