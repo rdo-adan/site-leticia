@@ -28,12 +28,12 @@ jobs:
           --config p/typescript
           --config p/nextjs
           --config p/secrets
-          --sarif --output semgrep.sarif
+          --sarif-output=semgrep.sarif
           --error
           || echo "SEMGREP_FAILED=1" >> "$GITHUB_ENV"
       - name: Enviar resultados para a aba Security
         if: always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         with:
           sarif_file: semgrep.sarif
           category: semgrep
