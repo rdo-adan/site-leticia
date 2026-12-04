@@ -133,7 +133,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               const Icon = OBJECTIVE_ICONS[idx % OBJECTIVE_ICONS.length];
               return (
                 <StaggerItem key={text}>
-                  <div className="flex h-full items-center gap-5 rounded-[22px] border border-cream-200/12 bg-white/[0.06] px-6 py-6 backdrop-blur-xs transition-all duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
+                  <div className="flex h-full items-center gap-5 rounded-[22px] border border-cream-200/12 bg-white/[0.06] px-6 py-6 backdrop-blur-xs transition duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cream-200/20 text-cream-100">
                       <Icon className="h-5 w-5" strokeWidth={1.6} />
                     </span>
@@ -219,7 +219,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <StaggerContainer className="mt-12 grid gap-5 sm:grid-cols-2 lg:gap-6">
             {t.results.map((item) => (
               <StaggerItem key={item.title}>
-                <div className="card-wine-sheen flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft transition-all duration-300 hover:-translate-y-1 sm:p-8">
+                <div className="card-wine-sheen flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft transition duration-300 hover:-translate-y-1 sm:p-8">
                   <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
                     <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
                   </span>

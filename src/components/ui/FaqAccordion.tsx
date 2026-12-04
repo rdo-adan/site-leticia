@@ -23,7 +23,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
               onClick={() => setOpenIndex(isOpen ? null : idx)}
               aria-expanded={isOpen}
               className={cn(
-                "flex w-full items-center justify-between gap-4 rounded-full bg-wine-900 px-6 py-4 text-left font-sans text-sm font-medium text-cream-50 shadow-soft transition-all duration-200 hover:bg-wine-800 sm:px-8 sm:py-4.5 sm:text-[15px]",
+                "flex w-full items-center justify-between gap-4 rounded-full bg-wine-900 px-6 py-4 text-left font-sans text-sm font-medium text-cream-50 shadow-soft transition duration-200 hover:bg-wine-800 sm:px-8 sm:py-4.5 sm:text-[15px]",
                 isOpen && "bg-wine-800"
               )}
             >

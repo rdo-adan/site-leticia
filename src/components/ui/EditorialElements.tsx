@@ -93,7 +93,7 @@ export function PillCta({
   );
 
   const sharedClasses = cn(
-    "fx-shine group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition-all duration-300 hover:-translate-y-0.5 sm:text-xs",
+    "fx-shine group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-300 hover:-translate-y-0.5 sm:text-xs",
     styles,
     className
   );

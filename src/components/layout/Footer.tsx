@@ -40,14 +40,14 @@ export function Footer() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             <MessageCircle className="h-3.5 w-3.5" />
             WhatsApp
           </a>
           <a
             href={`mailto:${SITE_CONFIG.email}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             <Mail className="h-3.5 w-3.5" />
             {SITE_CONFIG.email}
@@ -56,7 +56,7 @@ export function Footer() {
             href={SITE_CONFIG.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             <Instagram className="h-3.5 w-3.5" />
             {SITE_CONFIG.instagramHandle}
@@ -65,7 +65,7 @@ export function Footer() {
             href={SITE_CONFIG.linkedinUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             <Linkedin className="h-3.5 w-3.5" />
             LinkedIn
@@ -74,7 +74,7 @@ export function Footer() {
             href={SITE_CONFIG.orcidUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             ORCID
             <ExternalLink className="h-3 w-3 opacity-80" />
@@ -83,7 +83,7 @@ export function Footer() {
             href={SITE_CONFIG.lattesUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition-all hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
+            className="inline-flex items-center gap-1.5 rounded-full border border-cream-200/20 bg-white/[0.06] px-4 py-2 font-sans text-[11px] font-medium text-cream-50 transition hover:-translate-y-0.5 hover:bg-cream-200 hover:text-wine-900"
           >
             Lattes
             <ExternalLink className="h-3 w-3 opacity-80" />

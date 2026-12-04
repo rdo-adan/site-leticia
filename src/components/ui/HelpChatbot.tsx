@@ -988,7 +988,7 @@ export function HelpChatbot() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] font-semibold transition-all",
+                            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] font-semibold transition",
                             link.primary
                               ? "bg-wine-900 text-cream-50 hover:bg-wine-800"
                               : "border border-wine-900/25 bg-white text-wine-900 hover:bg-cream-200"
@@ -1003,7 +1003,7 @@ export function HelpChatbot() {
                           href={link.href}
                           onClick={() => setOpen(false)}
                           className={cn(
-                            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] font-semibold transition-all",
+                            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-sans text-[11px] font-semibold transition",
                             link.primary
                               ? "bg-wine-900 text-cream-50 hover:bg-wine-800"
                               : "border border-wine-900/25 bg-white text-wine-900 hover:bg-cream-200"
@@ -1025,7 +1025,7 @@ export function HelpChatbot() {
                   key={opt.label}
                   type="button"
                   onClick={() => handleSelectOption(opt)}
-                  className="w-full rounded-2xl border border-wine-900/18 bg-white px-3.5 py-2.5 text-left font-sans text-xs font-medium text-wine-900 transition-all hover:border-wine-900 hover:bg-cream-200/70"
+                  className="w-full rounded-2xl border border-wine-900/18 bg-white px-3.5 py-2.5 text-left font-sans text-xs font-medium text-wine-900 transition hover:border-wine-900 hover:bg-cream-200/70"
                 >
                   {opt.label}
                 </button>
@@ -1052,7 +1052,7 @@ export function HelpChatbot() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? ui.closeLabel : ui.fabLabel}
-        className="group ml-auto flex items-center gap-2.5 rounded-full bg-wine-900 py-3 pl-4 pr-5 font-sans text-xs font-semibold tracking-[0.06em] text-cream-50 shadow-[0_14px_34px_-10px_rgba(90,5,29,0.65)] ring-2 ring-cream-50/85 transition-all duration-300 hover:-translate-y-0.5 hover:bg-wine-800"
+        className="group ml-auto flex items-center gap-2.5 rounded-full bg-wine-900 py-3 pl-4 pr-5 font-sans text-xs font-semibold tracking-[0.06em] text-cream-50 shadow-[0_14px_34px_-10px_rgba(90,5,29,0.65)] ring-2 ring-cream-50/85 transition duration-300 hover:-translate-y-0.5 hover:bg-wine-800"
       >
         {open ? (
           <X className="h-4.5 w-4.5" />

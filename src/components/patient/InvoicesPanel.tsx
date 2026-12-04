@@ -228,7 +228,7 @@ export function InvoicesPanel({
                   <div
                     key={inv.id}
                     className={cn(
-                      "rounded-[24px] border p-5 transition-all",
+                      "rounded-[24px] border p-5 transition",
                       isOk
                         ? "border-emerald-200 bg-emerald-50/40"
                         : isVerifying

@@ -631,6 +631,8 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               <img
                 src={`data:image/png;base64,${result.pix.encodedImage}`}
                 alt="QR Code Pix Asaas"
+                width={208}
+                height={208}
                 className="h-52 w-52 rounded-2xl border border-cream-300 bg-white p-2 shadow-xs"
               />
               <button
@@ -730,7 +732,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                   type="button"
                   onClick={() => setSelectedSlug(p.slug)}
                   className={cn(
-                    "relative rounded-[22px] p-4.5 text-left transition-all duration-200",
+                    "relative rounded-[22px] p-4.5 text-left transition duration-200",
                     selected
                       ? "card-wine-sheen text-cream-50 shadow-soft"
                       : "border border-cream-300 bg-cream-50 text-wine-900 hover:border-wine-900/40"
@@ -764,10 +766,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
 
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-fullName" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.fullNameLabel}
               </label>
               <input
+                id="inscricao-fullName"
+                name="name" autoComplete="name"
                 type="text"
                 required
                 value={fullName}
@@ -777,10 +781,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </div>
 
             <div>
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-email" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.emailLabel}
               </label>
               <input
+                id="inscricao-email"
+                name="email" autoComplete="email" spellCheck={false}
                 type="email"
                 required
                 value={email}
@@ -791,10 +797,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </div>
 
             <div>
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-cpf" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.cpfLabel}
               </label>
               <input
+                id="inscricao-cpf"
+                name="cpf" autoComplete="off"
                 type="text"
                 inputMode="numeric"
                 required
@@ -816,10 +824,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </div>
 
             <div>
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-birthDate" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.birthDateLabel}
               </label>
               <input
+                id="inscricao-birthDate"
+                name="bday" autoComplete="bday"
                 type="date"
                 required
                 value={birthDate}
@@ -829,10 +839,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </div>
 
             <div>
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-whatsapp" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.whatsappLabel}
               </label>
               <input
+                id="inscricao-whatsapp"
+                name="tel" autoComplete="tel" inputMode="tel"
                 type="tel"
                 required
                 value={whatsapp}
@@ -843,10 +855,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block font-sans text-xs font-semibold text-wine-900">
+              <label htmlFor="inscricao-cityState" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.cityStateLabel}
               </label>
               <input
+                id="inscricao-cityState"
+                name="city" autoComplete="address-level2"
                 type="text"
                 required
                 value={cityState}
@@ -867,7 +881,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                     type="button"
                     onClick={() => setGenderChoice(key)}
                     className={cn(
-                      "rounded-full border px-4 py-2 font-sans text-xs font-medium transition-all",
+                      "rounded-full border px-4 py-2 font-sans text-xs font-medium transition",
                       genderChoice === key
                         ? "border-wine-900 bg-wine-900 text-cream-50"
                         : "border-cream-300 bg-cream-50/60 text-ink-700 hover:border-wine-900/40"
@@ -880,6 +894,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               {genderChoice === "other" && (
                 <input
                   type="text"
+                  aria-label={ui.genderOtherPlaceholder}
                   value={genderOther}
                   onChange={(e) => setGenderOther(e.target.value)}
                   placeholder={ui.genderOtherPlaceholder}
@@ -900,7 +915,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               type="button"
               onClick={() => setBillingType("PIX")}
               className={cn(
-                "flex items-start gap-3.5 rounded-[22px] border p-4 text-left transition-all",
+                "flex items-start gap-3.5 rounded-[22px] border p-4 text-left transition",
                 billingType === "PIX"
                   ? "border-wine-900 bg-cream-50 ring-1 ring-wine-900"
                   : "border-cream-300 bg-white hover:border-wine-900/40"
@@ -923,7 +938,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               type="button"
               onClick={() => setBillingType("CREDIT_CARD")}
               className={cn(
-                "flex items-start gap-3.5 rounded-[22px] border p-4 text-left transition-all",
+                "flex items-start gap-3.5 rounded-[22px] border p-4 text-left transition",
                 billingType === "CREDIT_CARD"
                   ? "border-wine-900 bg-cream-50 ring-1 ring-wine-900"
                   : "border-cream-300 bg-white hover:border-wine-900/40"
@@ -966,7 +981,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         </div>
 
         {formError && (
-          <p className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+          <p role="alert" className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
             {formError}
           </p>
         )}
@@ -974,7 +989,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-7 py-4 font-sans text-xs font-bold tracking-[0.14em] text-cream-50 uppercase shadow-card transition-all hover:-translate-y-0.5 hover:bg-wine-800 disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 px-7 py-4 font-sans text-xs font-bold tracking-[0.14em] text-cream-50 uppercase shadow-card transition hover:-translate-y-0.5 hover:bg-wine-800 disabled:opacity-60"
         >
           <ShieldCheck className="h-4.5 w-4.5" />
           {submitting ? ui.submittingBtn : ui.submitBtn}
@@ -1022,6 +1037,10 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               <div className="mt-2 flex gap-2">
                 <input
                   type="text"
+                  name="coupon"
+                  aria-label={ui.couponLabel}
+                  autoComplete="off"
+                  spellCheck={false}
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                   placeholder={ui.couponPlaceholder}

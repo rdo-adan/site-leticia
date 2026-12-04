@@ -96,7 +96,7 @@ export function QuemSouEuContent() {
                   href={SITE_CONFIG.orcidUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition-all hover:bg-wine-900 hover:text-cream-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition hover:bg-wine-900 hover:text-cream-50"
                 >
                   ORCID · {SITE_CONFIG.orcidId}
                   <ExternalLink className="h-3 w-3 opacity-75" />
@@ -105,7 +105,7 @@ export function QuemSouEuContent() {
                   href={SITE_CONFIG.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition-all hover:bg-wine-900 hover:text-cream-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition hover:bg-wine-900 hover:text-cream-50"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
                   LinkedIn
@@ -114,7 +114,7 @@ export function QuemSouEuContent() {
                   href={SITE_CONFIG.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition-all hover:bg-wine-900 hover:text-cream-50"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white/85 px-3.5 py-1.5 font-sans text-[11px] font-semibold text-wine-900 transition hover:bg-wine-900 hover:text-cream-50"
                 >
                   <Instagram className="h-3.5 w-3.5" />
                   {SITE_CONFIG.instagramHandle}
@@ -229,7 +229,7 @@ export function QuemSouEuContent() {
               const Icon = CLINICAL_ICONS[idx % CLINICAL_ICONS.length];
               return (
                 <StaggerItem key={area.title}>
-                  <div className="flex h-full flex-col rounded-[24px] bg-cream-200/85 p-6 shadow-soft transition-all duration-300 hover:-translate-y-1">
+                  <div className="flex h-full flex-col rounded-[24px] bg-cream-200/85 p-6 shadow-soft transition duration-300 hover:-translate-y-1">
                     <div className="flex items-center justify-between">
                       <span className="flex h-10 w-10 items-center justify-center rounded-full bg-wine-900 font-display text-lg font-medium text-cream-50">
                         {area.number}
@@ -275,7 +275,7 @@ export function QuemSouEuContent() {
               const Icon = SCIENCE_ICONS[idx % SCIENCE_ICONS.length];
               return (
                 <StaggerItem key={pillar.title}>
-                  <div className="flex h-full flex-col rounded-[26px] border border-cream-200/15 bg-white/[0.06] p-7 backdrop-blur-xs transition-all duration-300 hover:-translate-y-1 hover:border-cream-200/30 hover:bg-white/[0.1]">
+                  <div className="flex h-full flex-col rounded-[26px] border border-cream-200/15 bg-white/[0.06] p-7 backdrop-blur-xs transition duration-300 hover:-translate-y-1 hover:border-cream-200/30 hover:bg-white/[0.1]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
                         <Icon className="h-5 w-5" strokeWidth={1.7} />
@@ -311,7 +311,7 @@ export function QuemSouEuContent() {
           <StaggerContainer className="mt-12 space-y-4">
             {t.timeline.map((item) => (
               <StaggerItem key={item.title}>
-                <div className="rounded-[24px] border border-cream-300/70 bg-cream-50/75 p-6 transition-all duration-300 hover:border-wine-900/25 hover:bg-cream-50 sm:p-7">
+                <div className="rounded-[24px] border border-cream-300/70 bg-cream-50/75 p-6 transition duration-300 hover:border-wine-900/25 hover:bg-cream-50 sm:p-7">
                   <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
                     <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-wine-900 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-cream-50 uppercase">
                       <BookOpenCheck className="h-3.5 w-3.5" />
@@ -340,7 +340,7 @@ export function QuemSouEuContent() {
               href={SITE_CONFIG.lattesUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-wine-900/25 bg-white px-6 py-3 font-sans text-xs font-semibold tracking-[0.14em] text-wine-900 uppercase transition-all hover:-translate-y-0.5 hover:bg-wine-900 hover:text-cream-50"
+              className="inline-flex items-center gap-2 rounded-full border border-wine-900/25 bg-white px-6 py-3 font-sans text-xs font-semibold tracking-[0.14em] text-wine-900 uppercase transition hover:-translate-y-0.5 hover:bg-wine-900 hover:text-cream-50"
             >
               <GraduationCap className="h-4 w-4" />
               {t.ctaLattesFull}
@@ -350,7 +350,7 @@ export function QuemSouEuContent() {
               href={SITE_CONFIG.orcidUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-wine-900/25 bg-cream-50 px-6 py-3 font-sans text-xs font-semibold tracking-[0.14em] text-wine-900 uppercase transition-all hover:-translate-y-0.5 hover:bg-wine-900 hover:text-cream-50"
+              className="inline-flex items-center gap-2 rounded-full border border-wine-900/25 bg-cream-50 px-6 py-3 font-sans text-xs font-semibold tracking-[0.14em] text-wine-900 uppercase transition hover:-translate-y-0.5 hover:bg-wine-900 hover:text-cream-50"
             >
               ORCID ({SITE_CONFIG.orcidId})
               <ExternalLink className="h-3.5 w-3.5" />

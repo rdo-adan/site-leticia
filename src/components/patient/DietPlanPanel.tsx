@@ -253,7 +253,7 @@ export function DietPlanPanel({
           type="button"
           onClick={() => setSubTab("diet")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
             subTab === "diet"
               ? "bg-wine-900 text-cream-50"
               : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -267,7 +267,7 @@ export function DietPlanPanel({
           type="button"
           onClick={() => setSubTab("shopping")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
             subTab === "shopping"
               ? "bg-wine-900 text-cream-50"
               : "bg-cream-100 text-wine-900 hover:bg-cream-200"
@@ -281,7 +281,7 @@ export function DietPlanPanel({
           type="button"
           onClick={() => setSubTab("comments")}
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition-all",
+            "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold uppercase transition",
             subTab === "comments"
               ? "bg-wine-900 text-cream-50"
               : "bg-cream-100 text-wine-900 hover:bg-cream-200"

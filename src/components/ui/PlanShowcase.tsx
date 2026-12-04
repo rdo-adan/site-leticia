@@ -118,7 +118,7 @@ export function PlanShowcase({
               <Link
                 href={`/inscricao?plano=${plan.slug}`}
                 className={cn(
-                  "group inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 font-sans text-xs font-bold tracking-[0.14em] uppercase transition-all duration-200 hover:-translate-y-0.5",
+                  "group inline-flex items-center gap-2 rounded-2xl px-7 py-3.5 font-sans text-xs font-bold tracking-[0.14em] uppercase transition duration-200 hover:-translate-y-0.5",
                   isWineTop
                     ? "bg-cream-200 text-wine-900 shadow-lg hover:bg-cream-50"
                     : "bg-wine-900 text-cream-50 shadow-lg hover:bg-wine-800"

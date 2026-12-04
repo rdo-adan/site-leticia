@@ -27,7 +27,6 @@ import {
 } from "@/components/ui/MotionPrimitives";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
-import { submitLead } from "@/lib/leads-service";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { assetPath, buildWhatsAppUrl } from "@/lib/utils";
 
@@ -181,7 +180,8 @@ export function ContatoContent() {
   const [whatsapp, setWhatsapp] = useState("");
   const [topicIdx, setTopicIdx] = useState(0);
   const [message, setMessage] = useState("");
-  const [lgpdConsent, setLgpdConsent] = useState(true);
+  // LGPD: o consentimento precisa ser marcado pela pessoa (caixa pré-marcada não vale).
+  const [lgpdConsent, setLgpdConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -198,6 +198,8 @@ export function ContatoContent() {
     setSubmitting(true);
     setErrorMsg(null);
 
+    // Supabase + zod só são baixados quando a pessoa envia o formulário.
+    const { submitLead } = await import("@/lib/leads-service");
     const res = await submitLead({
       fullName,
       email,
@@ -368,10 +370,12 @@ export function ContatoContent() {
               <form onSubmit={handleSubmit} className="mt-7 space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="contato-name" className="block font-sans text-xs font-semibold text-wine-900">
                       {f.nameLabel}
                     </label>
                     <input
+                      id="contato-name"
+                      name="name" autoComplete="name"
                       type="text"
                       required
                       value={fullName}
@@ -381,10 +385,12 @@ export function ContatoContent() {
                     />
                   </div>
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="contato-email" className="block font-sans text-xs font-semibold text-wine-900">
                       {f.emailLabel}
                     </label>
                     <input
+                      id="contato-email"
+                      name="email" autoComplete="email" spellCheck={false}
                       type="email"
                       required
                       value={email}
@@ -397,10 +403,12 @@ export function ContatoContent() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="contato-whatsapp" className="block font-sans text-xs font-semibold text-wine-900">
                       {f.whatsappLabel}
                     </label>
                     <input
+                      id="contato-whatsapp"
+                      name="tel" autoComplete="tel" inputMode="tel"
                       type="tel"
                       value={whatsapp}
                       onChange={(e) => setWhatsapp(e.target.value)}
@@ -409,10 +417,12 @@ export function ContatoContent() {
                     />
                   </div>
                   <div>
-                    <label className="block font-sans text-xs font-semibold text-wine-900">
+                    <label htmlFor="contato-topic" className="block font-sans text-xs font-semibold text-wine-900">
                       {f.topicLabel}
                     </label>
                     <select
+                      id="contato-topic"
+                      name="topic"
                       value={topicIdx}
                       onChange={(e) => setTopicIdx(Number(e.target.value))}
                       className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:outline-none"
@@ -427,10 +437,12 @@ export function ContatoContent() {
                 </div>
 
                 <div>
-                  <label className="block font-sans text-xs font-semibold text-wine-900">
+                  <label htmlFor="contato-message" className="block font-sans text-xs font-semibold text-wine-900">
                     {f.messageLabel}
                   </label>
                   <textarea
+                    id="contato-message"
+                    name="message"
                     required
                     rows={4}
                     value={message}
@@ -451,7 +463,7 @@ export function ContatoContent() {
                 </label>
 
                 {errorMsg && (
-                  <p className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
+                  <p role="alert" className="rounded-xl bg-red-50 px-4 py-2.5 text-xs font-medium text-red-800">
                     {errorMsg}
                   </p>
                 )}
@@ -464,7 +476,7 @@ export function ContatoContent() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-full bg-wine-900 px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] text-cream-50 uppercase shadow-soft transition-all hover:-translate-y-0.5 hover:bg-wine-800 disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-full bg-wine-900 px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.14em] text-cream-50 uppercase shadow-soft transition hover:-translate-y-0.5 hover:bg-wine-800 disabled:opacity-60"
                   >
                     <Send className="h-3.5 w-3.5" />
                     {submitting ? f.submittingBtn : f.submitBtn}
@@ -498,8 +510,8 @@ export function ContatoContent() {
                     rel={isMail ? undefined : "noopener noreferrer"}
                     className={
                       ch.featured
-                        ? "card-wine-sheen group flex h-full flex-col justify-between rounded-[24px] p-6 text-cream-50 shadow-card transition-all duration-300 hover:-translate-y-1"
-                        : "group flex h-full flex-col justify-between rounded-[24px] border border-cream-300/70 bg-cream-50/75 p-6 text-wine-900 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-wine-900/30 hover:bg-cream-50"
+                        ? "card-wine-sheen group flex h-full flex-col justify-between rounded-[24px] p-6 text-cream-50 shadow-card transition duration-300 hover:-translate-y-1"
+                        : "group flex h-full flex-col justify-between rounded-[24px] border border-cream-300/70 bg-cream-50/75 p-6 text-wine-900 shadow-soft transition duration-300 hover:-translate-y-1 hover:border-wine-900/30 hover:bg-cream-50"
                     }
                   >
                     <div className="flex items-start justify-between gap-3">

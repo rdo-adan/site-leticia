@@ -82,7 +82,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                 <article
                   id={plan.slug}
                   className={cn(
-                    "scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition-all duration-300 hover:-translate-y-1 hover:shadow-card",
+                    "scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-300 hover:-translate-y-1 hover:shadow-card",
                     isFeatured
                       ? "card-wine-sheen text-cream-50 shadow-card"
                       : "border border-cream-300/70 bg-cream-50 text-ink-900 shadow-soft"
@@ -252,7 +252,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                       aria-selected={isActive}
                       onClick={() => setSelectedSlug(p.slug)}
                       className={cn(
-                        "rounded-full px-5 py-2 font-sans text-xs font-semibold tracking-[0.12em] uppercase transition-all",
+                        "rounded-full px-5 py-2 font-sans text-xs font-semibold tracking-[0.12em] uppercase transition",
                         isActive
                           ? "bg-wine-900 text-cream-50 shadow-xs"
                           : "text-ink-700 hover:text-wine-900"
