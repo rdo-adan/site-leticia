@@ -124,15 +124,15 @@ export function QuemSouEuContent() {
           </FadeIn>
 
           <FadeIn immediate className="lg:col-span-6">
-            <div className="relative overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)]">
-              <div className="relative aspect-[3/2] w-full overflow-hidden">
+            <div className="relative mx-auto max-w-md overflow-hidden rounded-[30px] border-4 border-cream-50 shadow-[var(--shadow-portrait)] lg:ml-auto lg:mr-0">
+              <div className="relative aspect-[4/4.8] w-full overflow-hidden">
                 <Image
                   src={assetPath("/images/studio/quem-sou-eu-editorial.webp")}
                   alt="Dra. Letícia Cabeça"
                   fill
                   priority
-                  sizes="(max-width: 1024px) 100vw, 560px"
-                  className="object-cover object-center transition-transform duration-700 hover:scale-[1.03]"
+                  sizes="(max-width: 1024px) 100vw, 460px"
+                  className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
                 />
               </div>
             </div>
