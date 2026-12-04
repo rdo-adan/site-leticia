@@ -275,7 +275,7 @@ export function QuemSouEuContent() {
               const Icon = SCIENCE_ICONS[idx % SCIENCE_ICONS.length];
               return (
                 <StaggerItem key={pillar.title}>
-                  <div className="flex h-full flex-col rounded-[26px] border border-cream-200/15 bg-white/[0.06] p-7 backdrop-blur-xs transition duration-300 hover:-translate-y-1 hover:border-cream-200/30 hover:bg-white/[0.1]">
+                  <div className="fx-glass-dark fx-spotlight flex h-full flex-col rounded-[26px] p-7 transition duration-300 hover:-translate-y-1 hover:border-cream-200/30 hover:bg-white/[0.1]">
                     <div className="flex items-center justify-between gap-2">
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
                         <Icon className="h-5 w-5" strokeWidth={1.7} />

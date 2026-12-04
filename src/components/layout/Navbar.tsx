@@ -67,7 +67,8 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-wine-900/8 bg-white/92 backdrop-blur-md">
+    <header className="fx-header sticky top-0 z-50 border-b border-wine-900/8">
+      <span className="fx-progress" aria-hidden="true" />
       <div className="mx-auto flex h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -165,7 +166,7 @@ export function Navbar() {
       >
           <div
             className={cn(
-              "overflow-hidden bg-white",
+              "overflow-hidden bg-white/95 backdrop-blur-xl",
               open && "border-t border-cream-200 shadow-lg"
             )}
           >

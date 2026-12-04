@@ -37,7 +37,8 @@ export function SectionEyebrow({
       </span>
       <span
         className={cn(
-          "block h-px w-12",
+          "fx-line block h-px w-12",
+          align === "center" && "fx-line--center",
           tone === "light" ? "bg-cream-200/50" : "bg-wine-900/35"
         )}
         aria-hidden="true"
