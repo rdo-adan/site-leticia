@@ -44,14 +44,16 @@ jobs:
   npm-audit:
     name: npm audit (dependências de produção)
     runs-on: ubuntu-latest
-    # Hoje já existem alertas conhecidos (next/postcss, zod, sharp) cuja correção
-    # exige atualização maior. Fica como aviso até essas atualizações entrarem;
-    # depois, remova esta linha para o job bloquear PRs.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      # Hoje já existem alertas conhecidos (next/postcss, zod, sharp) cuja correção
+      # exige atualização maior. Por enquanto vira aviso no resumo do job; depois
+      # dessas atualizações, troque por "run: npm audit ..." puro para bloquear PRs.
       - name: Auditar dependências
-        run: npm audit --omit=dev --audit-level=high --package-lock-only
+        run: |
+          if ! npm audit --omit=dev --audit-level=high --package-lock-only; then
+            echo "::warning title=npm audit::Dependências com alertas de severidade alta. Veja o log deste job."
+          fi
