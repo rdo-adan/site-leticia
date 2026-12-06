@@ -4,10 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Activity,
-  CornerDownRight,
+  Compass,
+  Dumbbell,
   HeartHandshake,
+  HeartPulse,
   Smartphone,
   Sparkles,
+  TrendingDown,
   Users,
   UtensilsCrossed,
 } from "lucide-react";
@@ -15,6 +18,7 @@ import { LCMonogram } from "@/components/brand/LCMonogram";
 import {
   PillCta,
   SectionEyebrow,
+  SplitWords,
 } from "@/components/ui/EditorialElements";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import {
@@ -35,6 +39,9 @@ const OBJECTIVE_ICONS = [
   UtensilsCrossed,
 ];
 
+// Mesma ordem de t.results: emagrecimento, hipertrofia, saúde da mulher, autonomia.
+const RESULT_ICONS = [TrendingDown, Dumbbell, HeartPulse, Compass];
+
 export function HomeContent({ plans }: { plans: PlanRecord[] }) {
   const { locale } = useLanguage();
   const t = getDictionary(locale).home;
@@ -50,13 +57,13 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       >
         <div className="fx-aurora" aria-hidden="true" />
         <div className="relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
-          <FadeIn immediate className="lg:col-span-6">
+          <FadeIn immediate className="lg:col-span-7">
             <p className="fx-rise font-sans text-[11px] font-semibold tracking-[0.2em] text-wine-700 uppercase">
               {t.heroEyebrow}
             </p>
 
-            <h1 className="fx-rise fx-delay-1 mt-4 font-display text-[40px] font-medium leading-[1.06] tracking-tight text-wine-900 sm:text-5xl lg:text-[54px]">
-              {t.heroTitle}
+            <h1 className="mt-4 font-display text-[38px] font-medium leading-[1.08] tracking-tight text-wine-900 sm:text-5xl lg:text-[52px]">
+              <SplitWords text={t.heroTitle} effect="rise" />
             </h1>
 
             <p className="fx-rise fx-delay-2 mt-6 max-w-xl text-sm leading-relaxed text-ink-700 sm:text-[15.5px]">
@@ -80,14 +87,14 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
             </div>
           </FadeIn>
 
-          <FadeIn immediate className="relative lg:col-span-6">
+          <FadeIn immediate className="relative lg:col-span-5">
             <LCMonogram
               tone="wine"
               className="pointer-events-none absolute -right-8 -top-10 h-64 w-96 opacity-[0.07] sm:-right-10 sm:h-80 sm:w-[440px]"
               aria-hidden="true"
             />
 
-            <div className="relative mx-auto max-w-md lg:ml-auto lg:mr-0">
+            <div className="fx-tilt relative mx-auto max-w-md lg:ml-auto lg:mr-0">
               <div className="fx-hero-img relative aspect-[4/4.6] w-full overflow-hidden rounded-[32px] border-4 border-cream-50/90 bg-cream-50 shadow-[var(--shadow-portrait)]">
                 <Image
                   src={assetPath("/images/studio/hero-leticia.webp")}
@@ -119,12 +126,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           className="bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
         >
           <div className="mx-auto max-w-2xl text-center">
-            <SectionEyebrow
-              label={t.objectivesEyebrow}
-              align="center"
-              tone="light"
-            />
-            <h2 className="mt-5 font-display text-3xl font-medium leading-tight text-cream-50 sm:text-4xl lg:text-[44px]">
+            <h2 className="font-display text-3xl font-medium leading-tight text-cream-50 sm:text-4xl lg:text-[44px]">
               {t.objectivesTitle}
             </h2>
           </div>
@@ -207,34 +209,36 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         </div>
       </section>
 
-      {/* 4. RESULTADOS */}
+      {/* 4. RESULTADOS: lista editorial clara (sem cartões), linhas que se desenham */}
       <section className="bg-white pb-20 pt-4 sm:pb-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <FadeIn className="mx-auto max-w-2xl text-center">
-            <SectionEyebrow label={t.resultsEyebrow} align="center" />
-            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
+          <FadeIn className="max-w-2xl">
+            <h2 className="font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
               {t.resultsTitle}
             </h2>
           </FadeIn>
 
-          <StaggerContainer className="mt-12 grid gap-5 sm:grid-cols-2 lg:gap-6">
-            {t.results.map((item) => (
-              <StaggerItem key={item.title}>
-                <div className="card-wine-sheen fx-sheen fx-spotlight flex h-full items-start gap-5 rounded-[24px] p-7 text-cream-50 shadow-soft sm:p-8">
-                  <span className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
-                    <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
-                  </span>
-                  <div>
-                    <h3 className="font-display text-2xl font-medium leading-snug text-cream-50 sm:text-[26px]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2.5 text-sm leading-relaxed text-cream-200/85">
-                      {item.description}
-                    </p>
+          <StaggerContainer className="mt-10 grid gap-x-12 sm:mt-14 sm:grid-cols-2 lg:gap-x-16">
+            {t.results.map((item, idx) => {
+              const Icon = RESULT_ICONS[idx % RESULT_ICONS.length];
+              return (
+                <StaggerItem key={item.title} className="h-full">
+                  <div className="fx-rule fx-spotlight fx-spotlight--light group flex h-full items-start gap-5 rounded-b-[22px] px-1 pb-9 pt-7 sm:px-3">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-cream-200/80 text-wine-900 transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-rotate-6 group-hover:bg-wine-900 group-hover:text-cream-50">
+                      <Icon className="h-5 w-5" strokeWidth={1.6} />
+                    </span>
+                    <div>
+                      <h3 className="font-display text-2xl font-medium leading-snug text-wine-900 sm:text-[28px]">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 max-w-[46ch] text-sm leading-relaxed text-ink-700">
+                        {item.description}
+                      </p>
+                    </div>
                   </div>
-                </div>
-              </StaggerItem>
-            ))}
+                </StaggerItem>
+              );
+            })}
           </StaggerContainer>
         </div>
       </section>
@@ -243,8 +247,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       <section className="relative bg-white pt-4">
         <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <FadeIn className="lg:sticky lg:top-24 lg:col-span-4">
-            <SectionEyebrow label={t.advantagesEyebrow} />
-            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-[44px]">
+            <h2 className="font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-[44px]">
               {t.advantagesTitle}
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-ink-500">
@@ -279,13 +282,8 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         <div className="bg-wine-transition relative mt-12 overflow-hidden px-4 pb-16 pt-16 text-center text-cream-50 sm:px-6 lg:mt-0 lg:pt-28">
           <div className="fx-aurora fx-aurora--dark" aria-hidden="true" />
           <FadeIn className="relative mx-auto max-w-3xl">
-            <SectionEyebrow
-              label={t.quoteEyebrow}
-              align="center"
-              tone="light"
-            />
-            <p className="mt-5 font-display text-3xl font-medium italic leading-snug text-cream-50 sm:text-4xl">
-              {t.quoteText}
+            <p className="fx-ink font-display text-3xl font-medium italic leading-snug text-cream-50 sm:text-4xl">
+              <SplitWords text={t.quoteText} effect="ink" />
             </p>
             <p className="mt-4 font-sans text-[11px] font-medium tracking-[0.22em] text-cream-300 uppercase">
               {t.quoteAuthor}
@@ -302,31 +300,32 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <div className="lg:col-span-6">
             <FadeIn>
-              <SectionEyebrow label={t.journeyEyebrow} />
-              <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
+              <h2 className="font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
                 {t.journeyTitle}
               </h2>
             </FadeIn>
 
-            <StaggerContainer className="mt-8 space-y-4">
-              {t.journeySteps.map((step) => (
-                <StaggerItem key={step.title}>
-                  <div className="card-wine-sheen fx-sheen fx-spotlight flex items-start gap-4 rounded-[22px] p-5 text-cream-50 shadow-soft sm:p-6">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
-                      <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
+            {/* Linha do tempo: o traço se preenche conforme a leitura avança. */}
+            <FadeIn delay={0.08} className="fx-timeline mt-10">
+              <span className="fx-timeline-fill" aria-hidden="true" />
+              <ol className="relative space-y-8">
+                {t.journeySteps.map((step, idx) => (
+                  <li key={step.title} className="flex items-start gap-5">
+                    <span className="fx-step-dot flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-wine-900/20 bg-white font-display text-lg font-semibold">
+                      {idx + 1}
                     </span>
-                    <div>
-                      <h3 className="font-display text-xl font-medium text-cream-50 sm:text-2xl">
+                    <div className="pt-1">
+                      <h3 className="font-display text-2xl font-medium leading-snug text-wine-900">
                         {step.title}
                       </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-cream-200/85 sm:text-[13px]">
+                      <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-ink-700">
                         {step.description}
                       </p>
                     </div>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+                  </li>
+                ))}
+              </ol>
+            </FadeIn>
           </div>
 
           <FadeIn delay={0.12} className="lg:col-span-6">
@@ -338,7 +337,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               <div className="fx-photo-settle relative aspect-[4/5] w-full overflow-hidden rounded-[28px] shadow-[var(--shadow-portrait)]">
                 <Image
                   src={assetPath("/images/studio/jornada-leticia.webp")}
-                  alt="Dra. Letícia Cabeça — sua jornada nutricional"
+                  alt="Dra. Letícia Cabeça, sua jornada nutricional"
                   fill
                   sizes="(max-width: 1024px) 440px, 500px"
                   className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
@@ -431,8 +430,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       <section className="bg-cream-editorial py-20 sm:py-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="text-center">
-            <SectionEyebrow label={t.faqEyebrow} align="center" />
-            <h2 className="mt-5 font-display text-4xl font-medium text-wine-900 sm:text-5xl">
+            <h2 className="font-display text-4xl font-medium text-wine-900 sm:text-5xl">
               {t.faqTitle}
             </h2>
           </FadeIn>
@@ -450,8 +448,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       >
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <FadeIn className="lg:col-span-7">
-            <SectionEyebrow label={t.finalCtaEyebrow} />
-            <h2 className="mt-5 font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-5xl">
+            <h2 className="font-display text-4xl font-medium leading-[1.08] text-wine-900 sm:text-5xl">
               {t.finalCtaTitle}
             </h2>
             <p className="mt-5 max-w-xl text-sm leading-relaxed text-ink-700 sm:text-[15px]">
