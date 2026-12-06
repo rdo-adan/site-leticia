@@ -20,15 +20,15 @@ import { assetPath, cn, formatBRL } from "@/lib/utils";
 const PLAN_IMAGES: Record<string, { src: string; alt: string }> = {
   "start-nutri": {
     src: "/images/studio/start-nutri.webp",
-    alt: "Dra. Letícia Cabeça — Start Nutri",
+    alt: "Dra. Letícia Cabeça, Start Nutri",
   },
   lc30: {
     src: "/images/studio/lc30-plano.webp",
-    alt: "Dra. Letícia Cabeça — LC30",
+    alt: "Dra. Letícia Cabeça, LC30",
   },
   lc60: {
     src: "/images/studio/lc60-acompanhamento.webp",
-    alt: "Dra. Letícia Cabeça — LC60",
+    alt: "Dra. Letícia Cabeça, LC60",
   },
 };
 
@@ -231,8 +231,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
               className="flex flex-col items-center justify-between gap-6 border-b border-wine-900/10 pb-7 md:flex-row"
             >
               <div>
-                <SectionEyebrow label={t.detailsEyebrow} />
-                <h3 className="mt-3 font-display text-3xl font-medium text-wine-900 sm:text-4xl">
+                <h3 className="font-display text-3xl font-medium text-wine-900 sm:text-4xl">
                   {t.forWhomTitle(activePlan.name)}
                 </h3>
               </div>
