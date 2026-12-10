@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/tracking";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -466,6 +467,11 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       gender: resolvedGender,
       lgpdConsent: true as const,
     };
+
+    trackEvent("begin_checkout", {
+      plan: selectedSlug,
+      value: Math.round(finalAmountCents) / 100,
+    });
 
     try {
       const res = await fetch("/api/checkout", {

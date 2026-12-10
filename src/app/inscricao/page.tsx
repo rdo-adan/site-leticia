@@ -4,9 +4,9 @@ import { getActivePlans } from "@/lib/plans-service";
 
 export const metadata = {
   alternates: { canonical: absoluteUrl("/inscricao/") },
-  title: "Inscrição | Dra. Letícia Cabeça",
+  title: "Planos de Nutricionista Online a partir de R$ 100 | Inscrição",
   description:
-    "Formulário de cadastro, escolha do plano nutricional, aplicação de cupom e pagamento via Asaas.",
+    "Escolha seu plano com a Dra. Letícia Cabeça: Start Nutri (R$ 100), LC30 ou LC60 com consultas online e suporte no WhatsApp. Pagamento seguro por Pix ou cartão.",
 };
 
 export default async function InscricaoPage() {

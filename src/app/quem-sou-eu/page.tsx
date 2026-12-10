@@ -4,9 +4,9 @@ import { QuemSouEuContent } from "@/components/sections/QuemSouEuContent";
 export const metadata = {
   alternates: { canonical: absoluteUrl("/quem-sou-eu/") },
   title:
-    "Quem Sou Eu | Dra. Letícia Cabeça — Nutricionista e Doutora em Bioquímica",
+    "Nutricionista Doutora em Bioquímica | Quem é a Dra. Letícia Cabeça",
   description:
-    "Conheça a formação acadêmica, trajetória científica na Bioquímica (UEM) e abordagem clínica da Dra. Cynthia Letícia Serra Cabeça (CRN-7 20308).",
+    "Conheça a Dra. Cynthia Letícia Serra Cabeça (CRN-7 20308): nutricionista clínica, doutora em Bioquímica pela UEM, com atendimento online baseado em ciência e sem dietas restritivas.",
 };
 
 export default function QuemSouEuPage() {
