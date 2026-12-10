@@ -3,12 +3,21 @@
  * Tudo é opcional: sem os IDs nas variáveis de ambiente, nada é carregado
  * e as funções abaixo não fazem nada.
  */
+/** Aceita o ID só se tiver o formato esperado; qualquer outra coisa vira "". */
+function safeId(raw: string | undefined, pattern: RegExp): string {
+  const v = (raw || "").trim();
+  return pattern.test(v) ? v : "";
+}
+
 export const TRACKING_IDS = {
-  ga4: process.env.NEXT_PUBLIC_GA4_ID?.trim() || "",
-  googleAds: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || "",
+  ga4: safeId(process.env.NEXT_PUBLIC_GA4_ID, /^G-[A-Z0-9]{4,20}$/),
+  googleAds: safeId(process.env.NEXT_PUBLIC_GOOGLE_ADS_ID, /^AW-\d{6,15}$/),
   /** Rótulo da conversão "Lead" do Google Ads (ex.: AW-123/AbCdEf). */
-  googleAdsLeadLabel: process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL?.trim() || "",
-  metaPixel: process.env.NEXT_PUBLIC_META_PIXEL_ID?.replace(/\D/g, "") || "",
+  googleAdsLeadLabel: safeId(
+    process.env.NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL,
+    /^AW-\d{6,15}\/[A-Za-z0-9_-]{4,40}$/
+  ),
+  metaPixel: safeId(process.env.NEXT_PUBLIC_META_PIXEL_ID, /^\d{6,20}$/),
 };
 
 export const trackingEnabled = Boolean(
