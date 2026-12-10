@@ -1,3 +1,4 @@
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { absoluteUrl } from "@/lib/site-config";
 import { InscricaoContent } from "@/components/sections/InscricaoContent";
 import { getActivePlans } from "@/lib/plans-service";
@@ -11,5 +12,10 @@ export const metadata = {
 
 export default async function InscricaoPage() {
   const plans = await getActivePlans();
-  return <InscricaoContent plans={plans} />;
+  return (
+    <>
+      <BreadcrumbJsonLd name="Planos e inscrição" path="/inscricao/" />
+      <InscricaoContent plans={plans} />
+    </>
+  );
 }

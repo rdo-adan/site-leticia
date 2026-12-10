@@ -12,9 +12,9 @@ import { absoluteUrl, SITE_CONFIG, SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
 const TITLE =
-  "Nutricionista Online para Emagrecer com Saúde | Dra. Letícia Cabeça";
+  "Nutricionista Online para Emagrecer | Dra. Letícia Cabeça";
 const DESCRIPTION =
-  "Consulta com nutricionista online e plano alimentar individualizado, sem dieta restritiva. Doutora em Bioquímica, CRN-7 20308. Planos a partir de R$ 100, atendimento em todo o Brasil.";
+  "Consulta com nutricionista online e plano alimentar individualizado, sem dieta restritiva. Doutora em Bioquímica, CRN-7. Planos a partir de R$ 100.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
