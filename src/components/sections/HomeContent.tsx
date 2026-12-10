@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import {
   Activity,
+  BadgeCheck,
   Compass,
   Dumbbell,
   HeartHandshake,
@@ -78,13 +78,22 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               <PillCta href="#planos" variant="wine">
                 {t.heroCta}
               </PillCta>
-              <Link
-                href="/quem-sou-eu"
-                className="font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase underline decoration-wine-900/30 underline-offset-4 transition-colors hover:decoration-wine-900"
-              >
-                {t.heroAboutLink}
-              </Link>
+              <PillCta href={whatsappUrl} variant="outline" external>
+                {t.finalCtaWhatsapp}
+              </PillCta>
             </div>
+
+            <ul className="fx-rise fx-delay-3 mt-8 grid max-w-xl grid-cols-1 gap-x-6 gap-y-2.5 border-t border-wine-900/10 pt-6 sm:grid-cols-2">
+              {t.heroTrust.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2.5 font-sans text-[13px] font-medium text-ink-700"
+                >
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-wine-700" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </FadeIn>
 
           <FadeIn immediate className="relative lg:col-span-5">
