@@ -4,8 +4,8 @@ import { defineConfig, devices } from "@playwright/test";
  * Testes ponta a ponta (E2E) do site.
  *
  * Rodam contra o build de produção (`next build` + `next start`) sem chaves
- * de Supabase/Asaas, ou seja, no mesmo "Modo Demonstração" do preview
- * publicado. Assim nenhum teste grava dados reais.
+ * de Supabase/Asaas e com NEXT_PUBLIC_DEMO_MODE=true, ou seja, em "Modo
+ * Demonstração". Assim nenhum teste grava dados reais.
  *
  * Local:  npm run test:e2e        (constrói e sobe o site sozinho)
  * Rápido: PW_SKIP_BUILD=1 npm run test:e2e   (reaproveita o último build)
@@ -55,5 +55,8 @@ export default defineConfig({
         timeout: 240_000,
         stdout: "ignore",
         stderr: "pipe",
+        // Liga a demonstração local da Área do Paciente (dados fictícios no
+        // navegador). Sem isso, sem Supabase, a área mostra "em manutenção".
+        env: { NEXT_PUBLIC_DEMO_MODE: "true" },
       },
 });

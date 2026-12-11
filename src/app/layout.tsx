@@ -212,7 +212,8 @@ export default function RootLayout({
         />
         <LanguageProvider>
           <Navbar />
-          <main id="conteudo" tabIndex={-1} className="flex-1 focus:outline-none">
+          {/* overflow-x-clip: animações que entram pela lateral não podem alargar a página no celular. */}
+          <main id="conteudo" tabIndex={-1} className="flex-1 overflow-x-clip focus:outline-none">
             {children}
           </main>
           <Footer />

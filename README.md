@@ -45,14 +45,15 @@ Os testes ponta a ponta ficam em `e2e/` e simulam uma pessoa usando o site:
 
 | Arquivo | O que verifica |
 | --- | --- |
-| `menu.spec.ts` | Menu do computador e do celular, logo, troca de idioma (PT/EN/ES) |
+| `menu.spec.ts` | Menu do computador e do celular, logo, Login, troca de idioma (PT/EN/ES) |
+| `layout.spec.ts` | Nenhuma página fica mais larga que a tela do celular e o botão do chatbot aparece inteiro |
 | `formularios.spec.ts` | Contato (LGPD, e-mail inválido, envio e WhatsApp) e Inscrição (CPF, cupons) |
 | `chatbot.spec.ts` | Assistente "Tire suas dúvidas": temas, reiniciar, WhatsApp, link para Materiais |
 | `materiais.spec.ts` | Cadastro para liberar o material, download de um PDF válido, filtros |
 | `paciente.spec.ts` | Área do Paciente em Modo Demonstração: abas, planos, PDF da dieta, agendar/cancelar consulta |
 | `acessibilidade.spec.ts` | axe-core (WCAG 2.1 A/AA) em todas as páginas e nos estados abertos (menu, chatbot, janela de material, abas do paciente) |
 
-Tudo roda em Chrome de computador e em um celular (Pixel 7), contra o build de produção sem chaves, então nenhum dado real é gravado.
+Tudo roda em Chrome de computador e em um celular (Pixel 7), contra o build de produção sem chaves e com `NEXT_PUBLIC_DEMO_MODE=true` (o próprio teste liga isso), então nenhum dado real é gravado.
 
 ```bash
 npx playwright install chromium   # só na primeira vez

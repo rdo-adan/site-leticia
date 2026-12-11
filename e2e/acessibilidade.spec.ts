@@ -12,6 +12,8 @@ const PAGINAS = [
   { nome: "Materiais", caminho: "/materiais" },
   { nome: "Contato", caminho: "/contato" },
   { nome: "Inscrição", caminho: "/inscricao" },
+  { nome: "Login", caminho: "/entrar" },
+  { nome: "Privacidade", caminho: "/privacidade" },
   { nome: "Área do Paciente", caminho: "/paciente" },
 ];
 
@@ -28,7 +30,7 @@ test.describe("Acessibilidade (axe)", () => {
     test.skip(!isMobile, "Só existe no celular");
     await page.goto("/");
     await header(page).getByRole("button", { name: "Abrir menu" }).click();
-    await expect(header(page).getByRole("link", { name: "Área do Paciente" })).toBeInViewport();
+    await expect(header(page).getByRole("link", { name: "Login", exact: true })).toBeInViewport();
     await expectNoA11yViolations(page, { include: "header" });
   });
 

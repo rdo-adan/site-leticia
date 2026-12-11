@@ -24,8 +24,8 @@ test.describe("Menu de navegação", () => {
     await nav.getByRole("link", { name: "Inscrever-se" }).click();
     await expect(page).toHaveURL(/\/inscricao\/?/);
 
-    await nav.getByRole("link", { name: /Paciente/ }).click();
-    await expect(page).toHaveURL(/\/paciente\/?$/);
+    await nav.getByRole("link", { name: "Login", exact: true }).click();
+    await expect(page).toHaveURL(/\/entrar\/?$/);
 
     // O logo sempre volta para a página inicial.
     await header(page).getByRole("link", { name: /Dra\. Letícia Cabeça/ }).click();
@@ -54,16 +54,16 @@ test.describe("Menu de navegação", () => {
       "false"
     );
 
-    // Botões de inscrição e área do paciente também aparecem no menu.
+    // Botões de inscrição e login também aparecem no menu.
     await header(page).getByRole("button", { name: "Abrir menu" }).click();
     await expect(header(page).getByRole("button", { name: "Fechar menu" })).toHaveAttribute(
       "aria-expanded",
       "true"
     );
-    const linkPaciente = header(page).getByRole("link", { name: "Área do Paciente" });
+    const linkPaciente = header(page).getByRole("link", { name: "Login", exact: true });
     await expect(linkPaciente).toBeInViewport();
     await linkPaciente.click();
-    await expect(page).toHaveURL(/\/paciente\/?$/);
+    await expect(page).toHaveURL(/\/entrar\/?$/);
   });
 
   test("troca de idioma muda os textos e fica salva", async ({ page }) => {

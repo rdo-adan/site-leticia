@@ -50,6 +50,8 @@ const NEWS_I18N: Record<
     resume: string;
     prevAria: string;
     nextAria: string;
+    pauseAria: string;
+    playAria: string;
     swipeHint: string;
     upNext: string;
     autoMaterialFree: string;
@@ -83,6 +85,8 @@ const NEWS_I18N: Record<
     resume: "Retomar",
     prevAria: "Notícia anterior",
     nextAria: "Próxima notícia",
+    pauseAria: "Pausar notícias",
+    playAria: "Continuar notícias",
     swipeHint: "Arraste (swipe) para os lados, clique nos cartões ou use as setas",
     upNext: "Mais novidades",
     autoMaterialFree: "Gratuito",
@@ -115,6 +119,8 @@ const NEWS_I18N: Record<
     resume: "Resume",
     prevAria: "Previous update",
     nextAria: "Next update",
+    pauseAria: "Pause updates",
+    playAria: "Resume updates",
     swipeHint: "Swipe left/right, click any card, or use the arrows",
     upNext: "More updates",
     autoMaterialFree: "Free",
@@ -147,6 +153,8 @@ const NEWS_I18N: Record<
     resume: "Reanudar",
     prevAria: "Noticia anterior",
     nextAria: "Siguiente noticia",
+    pauseAria: "Pausar noticias",
+    playAria: "Reanudar noticias",
     swipeHint: "Desliza hacia los lados, pulsa una tarjeta o usa las flechas",
     upNext: "Más novedades",
     autoMaterialFree: "Gratis",
@@ -755,6 +763,8 @@ export function NewsShowcaseRollercoaster() {
                       <button
                         type="button"
                         onClick={() => setPaused((p) => !p)}
+                        aria-label={paused ? ui.playAria : ui.pauseAria}
+                        aria-pressed={paused}
                         className="fx-glass inline-flex h-8 items-center gap-1 rounded-full px-2.5 font-sans text-[9.5px] font-bold text-wine-900 uppercase"
                       >
                         {paused ? (
