@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { type AiBodyAnalysisResult } from "@/lib/anamnesis-schema";
+import {
+  buildAnthropometricResult,
+  confidenceFromInputs,
+  describeFatDistribution,
+  estimateBodyComposition,
+  PHOTO_ANALYSIS_DISCLAIMER,
+} from "@/lib/body-photo-estimates";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -20,107 +27,6 @@ const analyzeBodySchema = z.object({
   neckCm: z.number().nullable().optional(),
   photos: z.array(photoItemSchema).min(1).max(3),
 });
-
-function buildDeterministicFallback(
-  input: z.infer<typeof analyzeBodySchema>
-): AiBodyAnalysisResult {
-  const heightM = input.heightCm / 100;
-  const bmi = input.weightKg / (heightM * heightM);
-  const sexFlag = input.biologicalSex === "male" ? 1 : 0;
-
-  // Estimativa base Deurenberg (1991) calibrada por IMC + idade + sexo
-  let midBf = 1.2 * bmi + 0.23 * input.ageYears - 10.8 * sexFlag - 5.4;
-
-  // Se houver medidas de fita métrica (US Navy), prioriza o cálculo antropométrico direto
-  if (input.waistCm && input.neckCm) {
-    if (input.biologicalSex === "male" && input.waistCm - input.neckCm > 5) {
-      const navy =
-        495 /
-          (1.0324 -
-            0.19077 * Math.log10(input.waistCm - input.neckCm) +
-            0.15456 * Math.log10(input.heightCm)) -
-        450;
-      if (Number.isFinite(navy) && navy >= 5 && navy <= 55) midBf = navy;
-    } else if (
-      input.biologicalSex === "female" &&
-      input.hipCm &&
-      input.waistCm + input.hipCm - input.neckCm > 10
-    ) {
-      const navy =
-        495 /
-          (1.29579 -
-            0.35004 *
-              Math.log10(input.waistCm + input.hipCm - input.neckCm) +
-            0.221 * Math.log10(input.heightCm)) -
-        450;
-      if (Number.isFinite(navy) && navy >= 10 && navy <= 60) midBf = navy;
-    }
-  }
-
-  midBf = Number(Math.max(7, Math.min(55, midBf)).toFixed(1));
-  const minBf = Number(Math.max(5, midBf - 2.2).toFixed(1));
-  const maxBf = Number(Math.min(60, midBf + 2.2).toFixed(1));
-
-  // Estimativas proporcionais orientativas de cintura/quadril apenas quando o paciente não informou fita métrica
-  const estimatedWaistCm =
-    input.waistCm ??
-    Number(
-      (
-        input.heightCm *
-        (input.biologicalSex === "female" ? 0.44 : 0.47) *
-        Math.pow(bmi / 22.5, 0.52)
-      ).toFixed(1)
-    );
-
-  const estimatedHipCm =
-    input.hipCm ??
-    Number(
-      (
-        estimatedWaistCm *
-        (input.biologicalSex === "female" ? 1.24 : 1.07)
-      ).toFixed(1)
-    );
-
-  const fatDistributionPattern =
-    input.biologicalSex === "female"
-      ? estimatedWaistCm / estimatedHipCm > 0.85
-        ? "Tendência central/androide (acompanhar circunferência abdominal)"
-        : "Distribuição equilibrada / ginoide (padrão fisiológico feminino)"
-      : estimatedWaistCm / input.heightCm >= 0.52
-        ? "Tendência central/abdominal (priorizar monitoramento de cintura)"
-        : "Distribuição equilibrada entre tronco e membros";
-
-  const anglesList = input.photos
-    .map((p) =>
-      p.category === "photo_front"
-        ? "frontal"
-        : p.category === "photo_side"
-          ? "lateral"
-          : "posterior"
-    )
-    .join(", ");
-
-  return {
-    mode: "anthropometric-fallback",
-    analyzedAt: new Date().toISOString(),
-    photosAnalyzedCount: input.photos.length,
-    estimatedBodyFatMin: minBf,
-    estimatedBodyFatMax: maxBf,
-    estimatedBodyFatMid: midBf,
-    fatDistributionPattern,
-    estimatedWaistCm,
-    estimatedHipCm,
-    postureAndSymmetryNotes: `Registro fotográfico arquivado na pasta do paciente (${input.photos.length} ângulo(s): ${anglesList}) pronto para comparação visual evolutiva pela Dra. Letícia.`,
-    clinicalObservations: [
-      `Faixa preliminar de gordura corporal estimada entre ${minBf}% e ${maxBf}% combinando altura (${input.heightCm} cm), peso (${input.weightKg} kg), idade (${input.ageYears} anos) e medidas informadas.`,
-      `Cintura estimada/informada em ${estimatedWaistCm} cm e quadril em ${estimatedHipCm} cm (RCE aproximada: ${(estimatedWaistCm / input.heightCm).toFixed(2)}).`,
-      "Configure GEMINI_API_KEY no .env.local (plano gratuito do Google AI Studio) para ativar a leitura visual direta das fotos corporais por Gemini Vision.",
-    ],
-    confidenceLevel: input.photos.length >= 2 ? "moderada" : "preliminar",
-    disclaimer:
-      "Estimativa automatizada de apoio ao raciocínio nutricional. Não substitui bioimpedância, adipometria ou a avaliação clínica soberana da Dra. Letícia Cabeça (CRN-7 20308).",
-  };
-}
 
 export async function POST(request: Request) {
   const rl = checkRateLimit("photo-analyze", getClientIp(request), 12, 60_000);
@@ -169,150 +75,170 @@ export async function POST(request: Request) {
   }
 
   const input = parsed.data;
+  const categories = input.photos.map((p) => p.category);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
-  if (!geminiKey) {
+  // Privacidade (LGPD art. 11 — dado de saúde/imagem corporal é dado sensível):
+  // - No plano gratuito da API Gemini o Google pode usar o conteúdo enviado para
+  //   melhorar produtos. Fotos corporais só vão para a IA com plano pago
+  //   confirmado (GEMINI_PAID_TIER=true).
+  // - Menores de 18 anos: fotos não são enviadas para IA de terceiros; ficam só
+  //   para a leitura da nutricionista.
+  const paidTier = process.env.GEMINI_PAID_TIER?.trim() === "true";
+  const isMinor = input.ageYears < 18;
+
+  if (!geminiKey || !paidTier || isMinor) {
     return NextResponse.json({
       ok: true,
-      analysis: buildDeterministicFallback(input),
+      analysis: buildAnthropometricResult(
+        input,
+        categories,
+        isMinor
+          ? "Paciente menor de 18 anos: as fotos não são enviadas para IA e ficam apenas para a avaliação da Dra. Letícia."
+          : undefined
+      ),
     });
   }
 
   const model = process.env.GEMINI_VISION_MODEL?.trim() || "gemini-2.5-flash";
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+  )}:generateContent`;
 
-  const systemPrompt = `Você é um assistente técnico de antropometria nutricional que auxilia exclusivamente a nutricionista clínica Dra. Letícia Cabeça (CRN-7 20308).
-Analise as imagens corporais fornecidas em conjunto com os dados conhecidos do paciente:
-- Sexo biológico: ${input.biologicalSex === "female" ? "Feminino" : "Masculino"}
-- Idade: ${input.ageYears} anos
-- Altura: ${input.heightCm} cm
-- Peso: ${input.weightKg} kg
-- Cintura informada: ${input.waistCm ? `${input.waistCm} cm` : "não informada"}
-- Quadril informado: ${input.hipCm ? `${input.hipCm} cm` : "não informado"}
-- Pescoço informado: ${input.neckCm ? `${input.neckCm} cm` : "não informado"}
+  const prompt = `Você é um assistente técnico que apoia a nutricionista Dra. Letícia Cabeça (CRN-7 20308) numa avaliação nutricional online.
+Você receberá até 3 fotos corporais (frontal, lateral, posterior) de um(a) paciente adulto(a) (${
+    input.biologicalSex === "female" ? "sexo feminino" : "sexo masculino"
+  }, ${input.ageYears} anos).
 
-Retorne APENAS um JSON válido com estas chaves exatas:
+Sua tarefa é SOMENTE:
+1. Checar a qualidade de cada foto para avaliação antropométrica: corpo inteiro no quadro (cabeça aos pés), câmera na altura da cintura e sem inclinação, roupa justa ou de banho, braços levemente afastados do tronco, pés alinhados, fundo neutro, iluminação uniforme, sem filtros. Liste problemas objetivos e curtos.
+2. Descrever qualitativamente onde parece haver maior concentração de gordura (ex.: abdominal/central, quadril e coxas, distribuída), sem números.
+3. Observar postura e simetria aparentes (ex.: ombros desnivelados, anteriorização da cabeça), sem diagnosticar.
+
+Regras obrigatórias:
+- NÃO estime percentual de gordura, peso, nem centímetros de qualquer circunferência: uma foto sem escala calibrada não permite medida confiável. Os números são calculados à parte com fita métrica.
+- Linguagem técnica, respeitosa e sem julgamento estético. Não comente atratividade.
+- Se a imagem não for uma foto corporal adequada, marque usable=false e explique em issues.
+- Responda em português do Brasil, APENAS com JSON neste formato:
 {
-  "estimatedBodyFatMin": number,
-  "estimatedBodyFatMax": number,
-  "estimatedBodyFatMid": number,
-  "fatDistributionPattern": string,
-  "estimatedWaistCm": number | null,
-  "estimatedHipCm": number | null,
+  "photoQuality": [{ "angle": "photo_front" | "photo_side" | "photo_back", "usable": boolean, "issues": string[] }],
+  "visualDistribution": string,
   "postureAndSymmetryNotes": string,
-  "clinicalObservations": string[],
-  "confidenceLevel": "alta" | "moderada" | "preliminar"
-}
+  "clinicalObservations": string[]
+}`;
 
-Regras clínicas obrigatórias:
-- Use linguagem técnica, respeitosa, acolhedora e livre de julgamentos estéticos.
-- Calibre estimativas de cintura/quadril proporcionalmente à altura real (${input.heightCm} cm) e ao peso (${input.weightKg} kg).
-- Se as imagens não mostrarem claramente o tronco ou estiverem com roupas muito largas, reduza confidenceLevel para "preliminar" e sinalize em clinicalObservations.
-- Responda em português do Brasil.`;
+  const aiSchema = z.object({
+    photoQuality: z
+      .array(
+        z.object({
+          angle: z.enum(["photo_front", "photo_side", "photo_back"]),
+          usable: z.boolean(),
+          issues: z.array(z.string().max(200)).max(5).default([]),
+        })
+      )
+      .max(3)
+      .default([]),
+    visualDistribution: z.string().max(300).default(""),
+    postureAndSymmetryNotes: z.string().max(800).default(""),
+    clinicalObservations: z.array(z.string().max(400)).max(4).default([]),
+  });
 
   try {
     const parts: Array<
       | { text: string }
       | { inline_data: { mime_type: string; data: string } }
-    > = [{ text: systemPrompt }];
+    > = [{ text: prompt }];
 
     for (const photo of input.photos) {
+      parts.push({ text: `Ângulo da imagem: ${photo.category}` });
       parts.push({
-        text: `Ângulo da imagem: ${photo.category}`,
-      });
-      parts.push({
-        inline_data: {
-          mime_type: photo.mimeType,
-          data: photo.base64,
-        },
+        inline_data: { mime_type: photo.mimeType, data: photo.base64 },
       });
     }
 
     const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        // Chave no cabeçalho (não na URL) para não aparecer em logs de proxy.
+        "x-goog-api-key": geminiKey,
+      },
       body: JSON.stringify({
         contents: [{ role: "user", parts }],
         generationConfig: {
-          temperature: 0.2,
+          temperature: 0.1,
           responseMimeType: "application/json",
         },
       }),
+      signal: AbortSignal.timeout(30_000),
     });
 
-    if (!res.ok) {
-      return NextResponse.json({
-        ok: true,
-        analysis: buildDeterministicFallback(input),
-      });
-    }
+    if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
 
     const data = (await res.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
     };
-
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!rawText) {
-      return NextResponse.json({
-        ok: true,
-        analysis: buildDeterministicFallback(input),
-      });
-    }
+    if (!rawText) throw new Error("Resposta vazia");
 
-    const parsedAi = JSON.parse(rawText) as Partial<AiBodyAnalysisResult>;
-    const fallback = buildDeterministicFallback(input);
+    const ai = aiSchema.parse(JSON.parse(rawText));
+
+    // Só considera ângulos que de fato foram enviados.
+    const photoQuality = ai.photoQuality.filter((q) =>
+      categories.includes(q.angle)
+    );
+    const usableCount = photoQuality.filter((q) => q.usable).length;
+
+    const est = estimateBodyComposition(input);
+    const tapeDistribution = describeFatDistribution(est, input.biologicalSex);
+    const observations = [
+      `Faixa estimada de gordura corporal: ${est.bodyFatMin}% a ${est.bodyFatMax}% (método: ${est.methodLabel}).`,
+      ...ai.clinicalObservations,
+    ];
+    const badPhotos = photoQuality.filter((q) => !q.usable);
+    if (badPhotos.length > 0) {
+      observations.push(
+        `${badPhotos.length} foto(s) fora do protocolo — refaça seguindo as dicas para melhorar a leitura visual.`
+      );
+    }
+    if (est.method === "deurenberg-bmi") {
+      observations.push(
+        "Para uma estimativa mais precisa, meça cintura, quadril e pescoço com fita seguindo as instruções da Etapa 1."
+      );
+    }
 
     const result: AiBodyAnalysisResult = {
       mode: "gemini-vision",
       analyzedAt: new Date().toISOString(),
       photosAnalyzedCount: input.photos.length,
-      estimatedBodyFatMin:
-        typeof parsedAi.estimatedBodyFatMin === "number"
-          ? Number(parsedAi.estimatedBodyFatMin.toFixed(1))
-          : fallback.estimatedBodyFatMin,
-      estimatedBodyFatMax:
-        typeof parsedAi.estimatedBodyFatMax === "number"
-          ? Number(parsedAi.estimatedBodyFatMax.toFixed(1))
-          : fallback.estimatedBodyFatMax,
-      estimatedBodyFatMid:
-        typeof parsedAi.estimatedBodyFatMid === "number"
-          ? Number(parsedAi.estimatedBodyFatMid.toFixed(1))
-          : fallback.estimatedBodyFatMid,
-      fatDistributionPattern:
-        parsedAi.fatDistributionPattern || fallback.fatDistributionPattern,
-      estimatedWaistCm:
-        typeof parsedAi.estimatedWaistCm === "number"
-          ? Number(parsedAi.estimatedWaistCm.toFixed(1))
-          : fallback.estimatedWaistCm,
-      estimatedHipCm:
-        typeof parsedAi.estimatedHipCm === "number"
-          ? Number(parsedAi.estimatedHipCm.toFixed(1))
-          : fallback.estimatedHipCm,
+      estimatedBodyFatMin: est.bodyFatMin,
+      estimatedBodyFatMax: est.bodyFatMax,
+      estimatedBodyFatMid: est.bodyFatMid,
+      fatDistributionPattern: ai.visualDistribution
+        ? `${tapeDistribution} Leitura visual: ${ai.visualDistribution}`.slice(0, 300)
+        : tapeDistribution,
+      estimatedWaistCm: est.waistCm,
+      estimatedHipCm: est.hipCm,
       postureAndSymmetryNotes:
-        parsedAi.postureAndSymmetryNotes || fallback.postureAndSymmetryNotes,
-      clinicalObservations:
-        Array.isArray(parsedAi.clinicalObservations) &&
-        parsedAi.clinicalObservations.length > 0
-          ? parsedAi.clinicalObservations.slice(0, 5)
-          : fallback.clinicalObservations,
-      confidenceLevel:
-        parsedAi.confidenceLevel === "alta" ||
-        parsedAi.confidenceLevel === "moderada" ||
-        parsedAi.confidenceLevel === "preliminar"
-          ? parsedAi.confidenceLevel
-          : "moderada",
-      disclaimer: fallback.disclaimer,
+        ai.postureAndSymmetryNotes ||
+        "Sem observações de postura nas fotos enviadas.",
+      clinicalObservations: observations.slice(0, 6),
+      confidenceLevel: confidenceFromInputs(est, usableCount),
+      disclaimer: PHOTO_ANALYSIS_DISCLAIMER,
+      method: est.method,
+      methodLabel: est.methodLabel,
+      photoQuality,
     };
 
     return NextResponse.json({ ok: true, analysis: result });
   } catch {
     return NextResponse.json({
       ok: true,
-      analysis: buildDeterministicFallback(input),
+      analysis: buildAnthropometricResult(
+        input,
+        categories,
+        "A leitura visual por IA não respondeu agora; as fotos seguem na pasta para a Dra. Letícia."
+      ),
     });
   }
 }
