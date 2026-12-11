@@ -1,15 +1,26 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { CONSENT_EVENT, hasMarketingConsent } from "@/lib/consent";
 import { captureUtms, trackEvent, trackingEnabled, TRACKING_IDS } from "@/lib/tracking";
 
 /**
- * Carrega Google Ads/GA4 e Meta Pixel somente quando os IDs existem e
- * mede automaticamente cliques no WhatsApp e nos botões de plano.
+ * Carrega Google Ads/GA4 e Meta Pixel somente quando os IDs existem E o
+ * visitante aceitou os cookies de marketing (LGPD), e mede automaticamente cliques no WhatsApp e nos botões de plano.
  */
 export function AdsTracking() {
+  const [consented, setConsented] = useState(false);
+
   useEffect(() => {
+    setConsented(hasMarketingConsent());
+    const onChange = () => setConsented(hasMarketingConsent());
+    window.addEventListener(CONSENT_EVENT, onChange);
+    return () => window.removeEventListener(CONSENT_EVENT, onChange);
+  }, []);
+
+  useEffect(() => {
+    // UTMs ficam só na sessão do navegador e servem para atribuir a conversão.
     if (!trackingEnabled) return;
     captureUtms();
     const onClick = (e: MouseEvent) => {
@@ -27,7 +38,7 @@ export function AdsTracking() {
     return () => document.removeEventListener("click", onClick, { capture: true });
   }, []);
 
-  if (!trackingEnabled) return null;
+  if (!trackingEnabled || !consented) return null;
   const gtagId = TRACKING_IDS.ga4 || TRACKING_IDS.googleAds;
   const gtagConfigs = [TRACKING_IDS.ga4, TRACKING_IDS.googleAds]
     .filter(Boolean)

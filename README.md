@@ -82,6 +82,14 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 
 ## Segurança & Deploy Final na Cloudflare (Produção R$ 0/mês)
 
+**Publicar o site completo (com checkout, webhooks e anamnese):** o GitHub Pages só serve as páginas; as APIs precisam do Cloudflare Workers.
+
+1. Crie uma conta grátis na Cloudflare e um API Token com o modelo **"Edit Cloudflare Workers"**.
+2. No GitHub, em **Settings → Secrets and variables → Actions**, cadastre os *Secrets* `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, e as *Variables* `NEXT_PUBLIC_*` listadas em `.github/workflows/deploy-cloudflare.yml`.
+3. A cada push na `main`, o workflow publica o Worker `dra-leticia-cabeca`. No painel da Cloudflare (Workers & Pages → dra-leticia-cabeca → Settings → Variables and Secrets) cadastre os segredos do servidor abaixo e ligue o domínio próprio em **Domains & Routes**.
+4. Para testar localmente como na Cloudflare: `npm run cf:preview`.
+
+
 1. **Segredos sempre no servidor:** nunca coloque `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `CAL_WEBHOOK_SECRET`, `GEMINI_API_KEY` ou `RESEND_API_KEY` com prefixo `NEXT_PUBLIC_` nem no Git. Cadastre-os apenas em **Cloudflare Pages / Workers → Settings → Environment Variables (Encrypted)**.
 2. **Isolamento Paciente × Paciente:** garantido diretamente no PostgreSQL via RLS (`auth.uid() = user_id OR public.is_admin()`) em `profiles`, `orders`, `anamnesis_forms`, `patient_files`, `appointments`, `invoices`, `meal_plans` e `meal_plan_comments`. A agenda pública de disponibilidade usa a RPC `get_busy_calendar_slots`, que devolve somente horários ocupados sem nenhum dado pessoal.
 3. **Promover apenas a Dra. Letícia a `admin`:** após ela criar sua conta no Supabase Auth, execute uma única vez no SQL Editor do Supabase:

@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/Footer";
 import { HelpChatbot } from "@/components/ui/HelpChatbot";
 import { SpotlightTracker } from "@/components/ui/SpotlightTracker";
 import { AdsTracking } from "@/components/analytics/AdsTracking";
+import { CookieBanner } from "@/components/analytics/CookieBanner";
 import { DEFAULT_PLANS } from "@/lib/plans-data";
 import { TRANSLATIONS } from "@/lib/i18n/translations";
 import { LanguageProvider } from "@/lib/i18n/context";
@@ -217,6 +218,7 @@ export default function RootLayout({
           <HelpChatbot />
           <SpotlightTracker />
           <AdsTracking />
+          <CookieBanner />
         </LanguageProvider>
       </body>
     </html>

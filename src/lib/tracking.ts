@@ -1,8 +1,11 @@
 /**
  * Medição de anúncios (Google Ads / GA4 e Meta Pixel).
  * Tudo é opcional: sem os IDs nas variáveis de ambiente, nada é carregado
- * e as funções abaixo não fazem nada.
+ * e as funções abaixo não fazem nada. Com IDs, só funciona depois que o
+ * visitante aceita os cookies de marketing (ver src/lib/consent.ts).
  */
+import { hasMarketingConsent } from "@/lib/consent";
+
 /** Aceita o ID só se tiver o formato esperado; qualquer outra coisa vira "". */
 function safeId(raw: string | undefined, pattern: RegExp): string {
   const v = (raw || "").trim();
@@ -69,7 +72,7 @@ export function trackEvent(
   name: "whatsapp_click" | "plan_click" | "begin_checkout" | "purchase",
   params: Params = {}
 ): void {
-  if (typeof window === "undefined" || !trackingEnabled) return;
+  if (typeof window === "undefined" || !trackingEnabled || !hasMarketingConsent()) return;
   const data = { ...getUtms(), ...params };
 
   window.gtag?.("event", name, data);
