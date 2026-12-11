@@ -35,6 +35,26 @@ const aiAnalysisSchema = z.object({
   clinicalObservations: z.array(z.string().max(600)).max(6),
   confidenceLevel: z.enum(["alta", "moderada", "preliminar"]),
   disclaimer: z.string().max(600),
+  method: z.string().max(40).optional(),
+  methodLabel: z.string().max(200).optional(),
+  photoQuality: z
+    .array(
+      z.object({
+        angle: z.enum(["photo_front", "photo_side", "photo_back"]),
+        usable: z.boolean(),
+        issues: z.array(z.string().max(200)).max(5),
+      })
+    )
+    .max(3)
+    .optional(),
+  photoMeasurement: z
+    .object({
+      waistCm: z.number().min(0).max(300).nullable(),
+      hipCm: z.number().min(0).max(300).nullable(),
+      warnings: z.array(z.string().max(300)).max(8),
+    })
+    .nullable()
+    .optional(),
 });
 
 export async function GET(request: Request) {

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/copy-mediapipe.mjs",
     "dev": "next dev --turbopack",
+    "prebuild": "node scripts/copy-mediapipe.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -14,6 +16,7 @@
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "^1.3.0",
     "@opennextjs/cloudflare": "^1.20.20",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.4",

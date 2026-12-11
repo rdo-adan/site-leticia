@@ -70,11 +70,13 @@ export function middleware(request: NextRequest) {
   const adFrames = hasGoogle ? "https://td.doubleclick.net https://www.googletagmanager.com" : "";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${adScripts}`.trim(),
+    // 'wasm-unsafe-eval': libera só WebAssembly (medição da silhueta com MediaPipe).
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""} ${adScripts}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${supabaseOrigin} ${supabaseWs} ${adConnect}`.replace(/\s+/g, " ").trim(),
+    // storage.googleapis.com: download do modelo de pose do MediaPipe (nenhuma foto é enviada).
+    `connect-src 'self' https://storage.googleapis.com ${supabaseOrigin} ${supabaseWs} ${adConnect}`.replace(/\s+/g, " ").trim(),
     `frame-src 'self' https://cal.com https://*.cal.com ${calOrigins} ${adFrames}`.replace(/\s+/g, " ").trim(),
     "object-src 'none'",
     "base-uri 'self'",
