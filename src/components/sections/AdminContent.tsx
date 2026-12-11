@@ -10,6 +10,7 @@ import {
   Bell,
   BookOpen,
   Calendar,
+  CalendarPlus,
   CalendarCheck2,
   CheckCircle2,
   Clock,
@@ -38,10 +39,13 @@ import {
   Users,
   Utensils,
   Video,
+  FileSignature,
 } from "lucide-react";
 import { AdminAccountStudio } from "@/components/admin/AdminAccountStudio";
 import { AdminAgendaStudio } from "@/components/admin/AdminAgendaStudio";
 import { AdminDietBuilder } from "@/components/admin/AdminDietBuilder";
+import { AdminDocumentsStudio } from "@/components/admin/AdminDocumentsStudio";
+import { AdminExtraConsultations } from "@/components/admin/AdminExtraConsultations";
 import { AdminMaterialsStudio } from "@/components/admin/AdminMaterialsStudio";
 import { AdminNewsManager } from "@/components/admin/AdminNewsManager";
 import { SectionEyebrow } from "@/components/ui/EditorialElements";
@@ -96,6 +100,8 @@ type AdminTab =
   | "materials"
   | "news"
   | "agenda"
+  | "extra"
+  | "documents"
   | "coupons"
   | "account";
 
@@ -189,6 +195,7 @@ export function AdminContent() {
 
   // Navegação e estado global sincronizado
   const [activeTab, setActiveTab] = useState<AdminTab>("patients");
+  const [extraRequestsCount, setExtraRequestsCount] = useState(0);
   // No site real (Supabase) a lista começa vazia e é preenchida pelas APIs:
   // pacientes, faturas e cupons de demonstração nunca aparecem para a Dra. Letícia.
   const [patients, setPatients] = useState<AdminPatientRecord[]>(() =>
@@ -1451,6 +1458,8 @@ export function AdminContent() {
                 { id: "materials", label: "Materiais & Loja", icon: BookOpen },
                 { id: "news", label: "Notícias & Home", icon: Megaphone },
                 { id: "agenda", label: "Agenda & Regras", icon: Calendar },
+                { id: "extra", label: "Consultas avulsas", icon: CalendarPlus, badge: extraRequestsCount },
+                { id: "documents", label: "Documentos timbrados", icon: FileSignature },
                 { id: "coupons", label: "Cupons", icon: Tag },
                 { id: "account", label: "Minha Conta", icon: KeyRound },
               ] as Array<{
@@ -2043,6 +2052,24 @@ export function AdminContent() {
         {activeTab === "agenda" && (
           <div className="mt-6">
             <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} onFlashError={flashError} />
+          </div>
+        )}
+
+        {/* ABA 5B: CONSULTAS AVULSAS (fora dos planos) */}
+        {activeTab === "extra" && (
+          <div className="mt-6">
+            <AdminExtraConsultations
+              onFlashSuccess={flashSuccess}
+              onFlashError={flashError}
+              onOpenCountChange={setExtraRequestsCount}
+            />
+          </div>
+        )}
+
+        {/* ABA 5C: DOCUMENTOS NO PAPEL TIMBRADO */}
+        {activeTab === "documents" && (
+          <div className="mt-6">
+            <AdminDocumentsStudio patients={patients} onFlashError={flashError} />
           </div>
         )}
 

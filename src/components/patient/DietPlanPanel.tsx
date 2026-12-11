@@ -17,6 +17,7 @@ import {
   Utensils,
 } from "lucide-react";
 import {
+  buildShoppingList,
   downloadMealPlanPdf,
   downloadShoppingListPdf,
   type MealPlanRecord,
@@ -64,9 +65,9 @@ export function DietPlanPanel({
   >("swap_request");
   const [commentText, setCommentText] = useState("");
   const [livePulse, setLivePulse] = useState(false);
-  const [downloadingPdf, setDownloadingPdf] = useState<"diet" | "shop" | null>(
-    null
-  );
+  const [downloadingPdf, setDownloadingPdf] = useState<string | null>(null);
+  // Lista de compras: "all" = plano inteiro; ou o id de uma refeição (ex.: café da manhã)
+  const [shopMealId, setShopMealId] = useState<string>("all");
 
   // Escuta atualizações em tempo real (Supabase Realtime em produção OU BroadcastChannel no Demo)
   useEffect(() => {
@@ -151,15 +152,25 @@ export function DietPlanPanel({
     };
   }, [orderId]);
 
+  const mealsWithIngredients = useMemo(
+    () => mealPlan.meals.filter((m) => (m.ingredients ?? []).some((i) => i.item.trim())),
+    [mealPlan.meals]
+  );
+
+  const shoppingRows = useMemo(
+    () => buildShoppingList(mealPlan, shopMealId === "all" ? null : shopMealId),
+    [mealPlan, shopMealId]
+  );
+
   const groupedShopping = useMemo(() => {
     const map = new Map<string, MealPlanRecord["shoppingList"]>();
-    for (const item of mealPlan.shoppingList) {
+    for (const item of shoppingRows) {
       const list = map.get(item.category) ?? [];
       list.push(item);
       map.set(item.category, list);
     }
     return Array.from(map.entries());
-  }, [mealPlan.shoppingList]);
+  }, [shoppingRows]);
 
   const handleSendComment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -216,10 +227,19 @@ export function DietPlanPanel({
     }
   };
 
-  const handleDownloadShopping = async () => {
-    setDownloadingPdf("shop");
+  const handleDownloadShopping = async (mealId: string | null = null) => {
+    setDownloadingPdf(mealId ? `shop-${mealId}` : "shop");
     try {
-      await downloadShoppingListPdf({ patientName, mealPlan });
+      await downloadShoppingListPdf({ patientName, mealPlan, mealId });
+    } finally {
+      setDownloadingPdf(null);
+    }
+  };
+
+  const handleDownloadMeal = async (mealId: string) => {
+    setDownloadingPdf(`meal-${mealId}`);
+    try {
+      await downloadMealPlanPdf({ patientName, planName, mealPlan, mealId });
     } finally {
       setDownloadingPdf(null);
     }
@@ -279,7 +299,7 @@ export function DietPlanPanel({
 
           <button
             type="button"
-            onClick={handleDownloadShopping}
+            onClick={() => handleDownloadShopping(null)}
             disabled={downloadingPdf !== null}
             className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/25 bg-cream-50 px-4 py-2 font-sans text-[10.5px] font-semibold tracking-[0.08em] text-wine-900 uppercase transition-colors hover:bg-cream-200 disabled:opacity-60"
           >
@@ -388,7 +408,7 @@ export function DietPlanPanel({
           )}
         >
           <ShoppingCart className="h-3.5 w-3.5" />
-          Lista de Compras ({mealPlan.shoppingList.length} itens)
+          Lista de Compras ({buildShoppingList(mealPlan).length} itens)
         </button>
 
         <button
@@ -402,7 +422,7 @@ export function DietPlanPanel({
           )}
         >
           <MessageSquare className="h-3.5 w-3.5" />
-          Comentários & Trocar Ingredientes ({comments.length})
+          Conversar: trocas, elogios e dúvidas ({comments.length})
         </button>
       </div>
 
@@ -430,15 +450,24 @@ export function DietPlanPanel({
                   </span>
                   <button
                     type="button"
+                    onClick={() => handleDownloadMeal(meal.id)}
+                    disabled={downloadingPdf !== null}
+                    aria-label={`Baixar o cardápio de ${meal.name} em PDF`}
+                    className="inline-flex items-center gap-1 rounded-full border border-cream-200/60 px-3 py-1 font-sans text-[9.5px] font-bold text-cream-50 uppercase hover:bg-white/10 disabled:opacity-60"
+                  >
+                    <Printer className="h-3 w-3" />
+                    {downloadingPdf === `meal-${meal.id}` ? "Gerando..." : "PDF"}
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => {
                       setSelectedMealId(meal.id);
-                      setCommentTag("swap_request");
                       setSubTab("comments");
                     }}
                     className="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1 font-sans text-[9.5px] font-bold text-wine-900 uppercase hover:bg-white"
                   >
-                    <RefreshCw className="h-3 w-3" />
-                    Pedir troca
+                    <MessageSquare className="h-3 w-3" />
+                    Comentar refeição
                   </button>
                 </div>
               </div>
@@ -485,6 +514,42 @@ export function DietPlanPanel({
                     Obs.: {meal.notes}
                   </p>
                 )}
+                {(meal.ingredients ?? []).some((i) => i.item.trim()) && (
+                  <div className="pt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.12em] text-wine-900 uppercase">
+                        <ShoppingCart className="h-3.5 w-3.5" />
+                        Insumos para compra
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadShopping(meal.id)}
+                        disabled={downloadingPdf !== null}
+                        className="inline-flex items-center gap-1 rounded-full border border-wine-900/25 bg-white px-3 py-1 font-sans text-[9.5px] font-bold text-wine-900 uppercase hover:bg-cream-100 disabled:opacity-60"
+                      >
+                        <Printer className="h-3 w-3" />
+                        {downloadingPdf === `shop-${meal.id}`
+                          ? "Gerando..."
+                          : "Lista desta refeição (PDF)"}
+                      </button>
+                    </div>
+                    <ul className="mt-2 grid gap-1 sm:grid-cols-2">
+                      {(meal.ingredients ?? [])
+                        .filter((i) => i.item.trim())
+                        .map((ing) => (
+                          <li
+                            key={ing.id}
+                            className="flex items-center justify-between gap-2 rounded-xl bg-white px-3 py-1.5 text-xs text-ink-800"
+                          >
+                            <span>{ing.item}</span>
+                            <span className="shrink-0 font-sans text-[11px] font-bold text-wine-900">
+                              {ing.quantity}
+                            </span>
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                )}
               </div>
             </div>
           ))}
@@ -504,7 +569,42 @@ export function DietPlanPanel({
 
       {/* ABA 2: LISTA DE COMPRAS INTERATIVA */}
       {subTab === "shopping" && (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <div className="mt-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <label className="block">
+              <span className="font-sans text-[10.5px] font-bold tracking-[0.12em] text-wine-900 uppercase">
+                Ver lista de
+              </span>
+              <select
+                value={shopMealId}
+                onChange={(e) => setShopMealId(e.target.value)}
+                className="mt-1 block rounded-xl border border-cream-300 bg-white px-3.5 py-2 text-xs text-ink-900 focus:border-wine-900 focus:outline-none"
+              >
+                <option value="all">Todas as refeições</option>
+                {mealsWithIngredients.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={() => handleDownloadShopping(shopMealId === "all" ? null : shopMealId)}
+              disabled={downloadingPdf !== null || shoppingRows.length === 0}
+              className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-4 py-2 font-sans text-[10.5px] font-semibold tracking-[0.08em] text-cream-50 uppercase shadow-soft hover:bg-wine-800 disabled:opacity-60"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              {downloadingPdf?.startsWith("shop") ? "Gerando..." : "Baixar esta lista (PDF)"}
+            </button>
+          </div>
+          {shoppingRows.length === 0 && (
+            <p className="mt-4 rounded-2xl bg-cream-50 p-4 text-xs text-ink-700">
+              A Dra. Letícia ainda não informou os insumos de compra desta lista.
+              Se precisar, peça na aba de conversa.
+            </p>
+          )}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
           {groupedShopping.map(([category, items]) => (
             <div
               key={category}
@@ -552,6 +652,7 @@ export function DietPlanPanel({
               </ul>
             </div>
           ))}
+        </div>
         </div>
       )}
 
@@ -629,7 +730,7 @@ export function DietPlanPanel({
             className="rounded-[24px] border border-wine-900/15 bg-cream-50/70 p-5"
           >
             <p className="font-sans text-xs font-bold tracking-[0.1em] text-wine-900 uppercase">
-              Enviar comentário ou negociar ingrediente/receita
+              Pedir troca, elogiar uma refeição ou tirar dúvida
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <select
@@ -657,7 +758,7 @@ export function DietPlanPanel({
                   )}
                 >
                   <RefreshCw className="h-3 w-3" />
-                  Trocar
+                  Pedir troca
                 </button>
                 <button
                   type="button"
