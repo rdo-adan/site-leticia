@@ -742,10 +742,13 @@ export function PacienteContent() {
     setAnamnesis(record);
 
     if (!supabaseReady && order) {
+      // Modo demonstração: não grava a análise corporal (dado de saúde) em texto
+      // puro no navegador; ela é recalculada quando o paciente roda a análise.
+      const demoRecord: AnamnesisRecord = { ...record, aiAnalysis: null };
       try {
         window.localStorage.setItem(
           demoAnamnesisKey(order.planSlug),
-          JSON.stringify(record)
+          JSON.stringify(demoRecord)
         );
       } catch {
         // Caso imagens excedam a cota de 5MB do localStorage, persiste sem os binários
@@ -753,7 +756,7 @@ export function PacienteContent() {
           window.localStorage.setItem(
             demoAnamnesisKey(order.planSlug),
             JSON.stringify({
-              ...record,
+              ...demoRecord,
               files: nextFiles.map((f) => ({ ...f, dataUrl: undefined })),
             })
           );
