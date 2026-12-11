@@ -89,7 +89,13 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF NEW.role IS DISTINCT FROM OLD.role AND NOT public.is_admin() THEN
+  IF session_user IN ('postgres', 'supabase_admin')
+     OR auth.role() = 'service_role'
+     OR public.is_admin() THEN
+    RETURN NEW;
+  END IF;
+
+  IF NEW.role IS DISTINCT FROM OLD.role THEN
     RAISE EXCEPTION 'Operação não permitida: alteração de papel restrita a administradores.';
   END IF;
   RETURN NEW;

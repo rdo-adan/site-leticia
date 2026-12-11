@@ -69,7 +69,7 @@ export function PillCta({
     wine: "bg-wine-900 text-cream-50 hover:bg-wine-800 shadow-soft",
     cream: "bg-cream-200 text-wine-900 hover:bg-cream-50 shadow-soft",
     outline:
-      "border border-wine-900/30 bg-white/80 text-wine-900 hover:border-wine-900 hover:bg-wine-900 hover:text-cream-50",
+      "fx-glass border border-wine-900/25 text-wine-900 hover:border-wine-900 hover:bg-wine-900 hover:text-cream-50",
   }[variant];
 
   const circleStyles = {
@@ -94,7 +94,7 @@ export function PillCta({
   );
 
   const sharedClasses = cn(
-    "fx-shine fx-magnetic group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:text-xs",
+    "fx-shine fx-tremble-hover group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:text-xs",
     styles,
     className
   );

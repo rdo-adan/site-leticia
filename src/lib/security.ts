@@ -75,3 +75,60 @@ export function sanitizePlainText(input: string, maxLen = 1500): string {
     .trim()
     .slice(0, maxLen);
 }
+
+/** Escapa caracteres especiais HTML para impedir HTML/XSS injection em e-mails transacionais */
+export function escapeHtml(input: string): string {
+  return String(input)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Permite apenas links seguros (caminhos relativos, https://, http://localhost, mailto:, tel:).
+ * Bloqueia esquemas perigosos como `javascript:`, `vbscript:` e `data:`.
+ */
+export function sanitizeSafeHref(raw: string | null | undefined, fallback = "/"): string {
+  if (!raw) return fallback;
+  const trimmed = raw.trim();
+  if (!trimmed) return fallback;
+  if (trimmed.startsWith("/") && !trimmed.startsWith("//")) return trimmed;
+  if (/^(https:\/\/|mailto:|tel:)/i.test(trimmed)) return trimmed;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+/**
+ * Valida a assinatura binária real (magic bytes) de arquivos enviados no upload.
+ * Impede que um atacante envie HTML/SVG/script falsificando o header Content-Type.
+ */
+export function validateFileMagicBytes(buffer: Buffer, mimeType: string): boolean {
+  if (buffer.length < 12) return false;
+
+  if (mimeType === "image/jpeg") {
+    return buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  }
+  if (mimeType === "image/png") {
+    return (
+      buffer[0] === 0x89 &&
+      buffer[1] === 0x50 &&
+      buffer[2] === 0x4e &&
+      buffer[3] === 0x47
+    );
+  }
+  if (mimeType === "image/webp") {
+    return (
+      buffer.subarray(0, 4).toString("ascii") === "RIFF" &&
+      buffer.subarray(8, 12).toString("ascii") === "WEBP"
+    );
+  }
+  if (mimeType === "application/pdf") {
+    return buffer.subarray(0, 4).toString("ascii") === "%PDF";
+  }
+
+  return false;
+}

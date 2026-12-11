@@ -11,6 +11,10 @@ export function isAsaasConfigured(): boolean {
   return Boolean(process.env.ASAAS_API_KEY);
 }
 
+export function isAsaasSandbox(): boolean {
+  return ASAAS_BASE_URL.includes("sandbox");
+}
+
 async function asaasFetch<T>(
   endpoint: string,
   init: RequestInit = {}

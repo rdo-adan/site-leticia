@@ -3,14 +3,20 @@ import { Alice, Cormorant_Garamond, Lora, Montserrat } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HelpChatbot } from "@/components/ui/HelpChatbot";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { SpotlightTracker } from "@/components/ui/SpotlightTracker";
+import { AdsTracking } from "@/components/analytics/AdsTracking";
+import { CookieBanner } from "@/components/analytics/CookieBanner";
+import { DEFAULT_PLANS } from "@/lib/plans-data";
+import { TRANSLATIONS } from "@/lib/i18n/translations";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { absoluteUrl, SITE_CONFIG, SITE_URL } from "@/lib/site-config";
 import "./globals.css";
 
-const TITLE = "Dra. Letícia Cabeça | Nutricionista — Doutora em Bioquímica";
+const TITLE =
+  "Nutricionista Online para Emagrecer | Dra. Letícia Cabeça";
 const DESCRIPTION =
-  "Consultoria nutricional e acompanhamento clínico online individualizado: Start Nutri, LC30 e LC60. Ciência, investigação clínica e plano prático no app DietSystem.";
+  "Consulta com nutricionista online e plano alimentar individualizado, sem dieta restritiva. Doutora em Bioquímica, CRN-7. Planos a partir de R$ 100.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`${SITE_URL}/`),
@@ -24,12 +30,17 @@ export const metadata: Metadata = {
   authors: [{ name: SITE_CONFIG.fullName }],
   keywords: [
     "nutricionista online",
-    "consultoria nutricional",
-    "Letícia Cabeça",
+    "consulta nutricionista online",
+    "nutricionista para emagrecer",
+    "plano alimentar individualizado",
+    "dieta personalizada online",
+    "consultoria nutricional online",
+    "reeducação alimentar",
+    "emagrecimento saudável",
     "nutricionista Belém",
-    "doutora em bioquímica",
-    "emagrecimento",
-    "plano alimentar",
+    "nutricionista em Belém do Pará",
+    "acompanhamento nutricional online",
+    "Letícia Cabeça nutricionista",
   ],
   openGraph: {
     type: "website",
@@ -125,7 +136,35 @@ const STRUCTURED_DATA = {
       telephone: `+${SITE_CONFIG.whatsappNumber}`,
       email: SITE_CONFIG.email,
       medicalSpecialty: "DietNutrition",
-      areaServed: { "@type": "Country", name: "Brasil" },
+      priceRange: "R$ 100 – R$ 360",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Belém",
+        addressRegion: "PA",
+        addressCountry: "BR",
+      },
+      areaServed: [
+        { "@type": "Country", name: "Brasil" },
+        { "@type": "City", name: "Belém" },
+      ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "Planos de acompanhamento nutricional online",
+        itemListElement: DEFAULT_PLANS.map((plan) => ({
+          "@type": "Offer",
+          url: absoluteUrl(`/inscricao/?plano=${plan.slug}`),
+          price: (plan.priceCents / 100).toFixed(2),
+          priceCurrency: "BRL",
+          availability: "https://schema.org/InStock",
+          itemOffered: {
+            "@type": "Service",
+            name: `${plan.name} — ${plan.badge}`,
+            description: plan.shortDescription,
+            serviceType: "Consulta com nutricionista online",
+            provider: { "@id": `${absoluteUrl("/")}#leticia` },
+          },
+        })),
+      },
       availableLanguage: ["pt-BR", "en", "es"],
       founder: { "@id": `${absoluteUrl("/")}#leticia` },
     },
@@ -136,6 +175,16 @@ const STRUCTURED_DATA = {
       name: SITE_CONFIG.brandName,
       inLanguage: "pt-BR",
       publisher: { "@id": `${absoluteUrl("/")}#consultorio` },
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${absoluteUrl("/")}#faq`,
+      url: absoluteUrl("/"),
+      mainEntity: TRANSLATIONS["pt-BR"].home.faqItems.map((item) => ({
+        "@type": "Question",
+        name: item.question,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
     },
   ],
 };
@@ -168,7 +217,10 @@ export default function RootLayout({
           </main>
           <Footer />
           <HelpChatbot />
+          <SmoothScroll />
           <SpotlightTracker />
+          <AdsTracking />
+          <CookieBanner />
         </LanguageProvider>
       </body>
     </html>

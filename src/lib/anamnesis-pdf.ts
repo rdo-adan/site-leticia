@@ -265,7 +265,11 @@ export async function buildAnamnesisPdfBytes({
     ],
     [
       "Composição Estimada",
-      `% Gordura: ${fmtNum(report.bodyFatPercent, "%")} (${report.bodyFatMethod}) | Massa Magra: ${fmtNum(report.leanMassKg, " kg")} | Massa Gorda: ${fmtNum(report.fatMassKg, " kg")}`,
+      `% Gordura Principal: ${fmtNum(report.bodyFatPercent, "%")} (${report.bodyFatMethod}) | Massa Magra: ${fmtNum(report.leanMassKg, " kg")} | Massa Gorda: ${fmtNum(report.fatMassKg, " kg")}`,
+    ],
+    [
+      "Comparativo de Fórmulas (%G)",
+      `US Navy (Circunferências): ${fmtNum(report.bodyFatUsNavyPercent, "%")}  |  Deurenberg (IMC + Idade + Sexo): ${fmtNum(report.bodyFatDeurenbergPercent, "%")}`,
     ],
     [
       "Circunferências (cm)",
