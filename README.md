@@ -49,6 +49,8 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
    - `supabase/migrations/0004_fase4_anamnesis_and_calcom.sql`
    - `supabase/migrations/0005_fase4b_dossier_and_storage.sql`
    - `supabase/migrations/0006_fase5_invoices_diet_calendar_security.sql`
+   - `supabase/migrations/0007_seguranca_perfil.sql`
+   - `supabase/migrations/0008_admin_management_and_finance.sql`
 3. Copie `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` para o `.env.local`.
 
 ## Pagamentos e Webhook (Asaas API v3)
@@ -78,7 +80,7 @@ Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o s
 - [x] **Fase 2:** Páginas dinâmicas de Materiais (filtros, modal de captura de leads com LGPD + guia formatado para download/PDF), formulário real de Contato gravando em `public.leads` (+ envio para WhatsApp) e **Botão flutuante "Tire suas dúvidas" (Chatbot guiado trilíngue com links integrados)** + migration `0002_fase2_leads_and_materials.sql`.
 - [x] **Fase 3:** Formulário completo de inscrição (`/inscricao`) com validação matemática de CPF, termo LGPD, cupons dinâmicos (`GB`, `EXPONT`), APIs de Checkout Asaas (Pix QR Code / Cartão + Webhook idempotente `/api/webhooks/asaas`), Supabase Auth (Magic Link e Senha) e Área do Paciente (`/paciente`) + migration `0003_fase3_checkout_and_coupons.sql`.
 - [x] **Fase 4:** Questionário de Saúde / Anamnese clínica em 6 etapas obrigatórias + upload de **Fotos Corporais (Frente/Lateral/Costas) para análise assistida por IA (Gemini Vision)** e **Exames**, motor completo de cálculos estilo **DietSystem** (IMC, TMB Mifflin/Harris/Katch, GET/TDEE, Macros, Hidratação, % Gordura US Navy/Deurenberg, Massa Magra/Gorda, RCQ, RCE, Idade Metabólica, Score de Hábitos), exportação da **Pasta Completa do Paciente (.ZIP)** + Relatório PDF + Agendamento **Cal.com** (`/api/webhooks/calcom`) + migrations `0004` e `0005`.
-- [x] **Fase 5:** Portal Seguro da Nutricionista (`/admin` protegido por middleware + RLS `role = 'admin'`), Faturas organizadas por Ano/Mês com **Verificação em 2 Etapas** (Asaas/Comprovante + OK verdinho da Dra. Letícia), **Minha Dieta + Lista de Compras + Comentários/Troca de Ingredientes em Tempo Real**, PDFs oficiais com **Logo LC + Gráficos + Fotos + Lista Numerada Chave:Valor**, Agenda Visual Privada (zero paciente × paciente) integrada ao Google Calendar/Meet, E-mails Resend (`src/lib/email-resend.ts`), Rate Limiting + Security Headers (`src/middleware.ts`) + migration `0006_fase5_invoices_diet_calendar_security.sql`.
+- [x] **Fase 5:** Login unificado (`/entrar` para pacientes e Dra. Letícia com troca de login/senha), Consultório Completo (`/admin`: gestão de Pacientes com adicionar/excluir, Financeiro & Faturamento + Faturas em 2 Etapas + CSV, Editor de Dieta/Compras/Comentários em Tempo Real, criação/gestão de Materiais sincronizada com `/materiais`, Agenda exclusiva Google Meet/Calendar, Cupons e Minha Conta/Senha), PDFs oficiais com **Logo LC + Gráficos + Fotos + Lista Numerada Chave:Valor**, E-mails Resend, Keep-Alive Supabase e blindagem OWASP/RLS (`0006`–`0008`).
 
 ## Segurança & Deploy Final na Cloudflare (Produção R$ 0/mês)
 

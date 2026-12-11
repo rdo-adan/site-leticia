@@ -8,6 +8,7 @@ import {
   type AnamnesisAnswers,
 } from "@/lib/anamnesis-schema";
 import { buildClinicalNutritionReport } from "@/lib/nutrition-calculations";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -86,6 +87,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit("anamnesis-post", getClientIp(request), 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "Muitas tentativas de salvamento. Aguarde instantes." },
+      { status: 429 }
+    );
+  }
   let raw: unknown;
   try {
     raw = await request.json();

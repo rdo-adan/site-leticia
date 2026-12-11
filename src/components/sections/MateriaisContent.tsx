@@ -26,6 +26,7 @@ import {
   PillCta,
   SectionEyebrow,
 } from "@/components/ui/EditorialElements";
+import { RichMaterialsShowcase } from "@/components/sections/RichMaterialsShowcase";
 import {
   FadeIn,
   StaggerContainer,
@@ -39,6 +40,16 @@ import {
   type MaterialIconKey,
   type MaterialItem,
 } from "@/lib/materials-data";
+import {
+  loadDemoCustomMaterials,
+  PORTAL_SYNC_CHANNEL,
+  type AdminCustomMaterial,
+} from "@/lib/portal-store";
+import {
+  fetchStudioSetting,
+  STUDIO_SYNC_CHANNEL,
+  type CustomMaterialsStudioPayload,
+} from "@/lib/studio-store";
 import { assetPath, cn } from "@/lib/utils";
 
 type FilterMode = "all" | "free" | "exclusive";
@@ -197,12 +208,79 @@ const PLAN_LABELS: Record<"start-nutri" | "lc30" | "lc60", string> = {
 
 const UNLOCKED_KEY = "dra-leticia-unlocked-materials";
 
+function mapCustomMaterial(c: AdminCustomMaterial): MaterialItem {
+  const guideBlock = {
+    subtitle: c.description,
+    sections: [
+      {
+        heading: "Orientações Práticas da Dra. Letícia Cabeça",
+        intro: c.description,
+        bullets: c.highlights,
+      },
+    ],
+    table: {
+      title: "Resumo Rápido para Consulta",
+      headers: ["Item", "Orientação"],
+      rows: c.highlights.map((h, i) => [`Passo ${i + 1}`, h]),
+    },
+    calloutTitle: "Nota Clínica · CRN-7 20308",
+    calloutBody:
+      "Este material complementar foi publicado diretamente pela Dra. Letícia Cabeça no Consultório Digital.",
+  };
+
+  return {
+    id: c.id,
+    slug: c.slug,
+    icon: "shopping",
+    isFree: c.isFree,
+    allowedPlans: c.allowedPlans,
+    readTimeMinutes: 5,
+    pagesLabel: {
+      "pt-BR": "PDF · Guia da Dra. Letícia",
+      "en-US": "PDF · Dr. Letícia Guide",
+      "es-ES": "PDF · Guía Dra. Letícia",
+    },
+    formatBadge: {
+      "pt-BR": "Novo · PDF",
+      "en-US": "New · PDF",
+      "es-ES": "Nuevo · PDF",
+    },
+    category: {
+      "pt-BR": c.category,
+      "en-US": c.category,
+      "es-ES": c.category,
+    },
+    title: {
+      "pt-BR": c.title,
+      "en-US": c.title,
+      "es-ES": c.title,
+    },
+    description: {
+      "pt-BR": c.description,
+      "en-US": c.description,
+      "es-ES": c.description,
+    },
+    includedTopics: {
+      "pt-BR": c.highlights,
+      "en-US": c.highlights,
+      "es-ES": c.highlights,
+    },
+    richGuide: {
+      "pt-BR": guideBlock,
+      "en-US": guideBlock,
+      "es-ES": guideBlock,
+    },
+  };
+}
+
 export function MateriaisContent() {
   const { locale } = useLanguage();
   const t = getDictionary(locale).materials;
   const ui = UI_COPY[locale];
 
   const [filter, setFilter] = useState<FilterMode>("all");
+  const [customItems, setCustomItems] = useState<MaterialItem[]>([]);
+  const [suppressedDefaultSlugs, setSuppressedDefaultSlugs] = useState<string[]>([]);
   const [activeMaterial, setActiveMaterial] = useState<MaterialItem | null>(
     null
   );
@@ -218,6 +296,25 @@ export function MateriaisContent() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    const loadCustom = () => {
+      const published = loadDemoCustomMaterials()
+        .filter((m) => m.isPublished)
+        .map(mapCustomMaterial);
+      setCustomItems(published);
+
+      fetchStudioSetting<CustomMaterialsStudioPayload>(
+        "custom_materials_studio",
+        { items: [], hiddenDefaultSlugs: [] }
+      ).then((studio) => {
+        const overriddenSlugs = (studio?.items ?? [])
+          .map((m) => m.sourceDefaultSlug || m.slug)
+          .filter(Boolean);
+        const hidden = studio?.hiddenDefaultSlugs ?? [];
+        setSuppressedDefaultSlugs([...new Set([...overriddenSlugs, ...hidden])]);
+      });
+    };
+    loadCustom();
+
     try {
       const saved = window.localStorage.getItem(UNLOCKED_KEY);
       if (saved) {
@@ -227,6 +324,27 @@ export function MateriaisContent() {
     } catch {
       // noop
     }
+
+    let channel: BroadcastChannel | null = null;
+    let studioCh: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel(PORTAL_SYNC_CHANNEL);
+      channel.onmessage = (ev) => {
+        if (ev.data?.topic === "materials") loadCustom();
+      };
+      studioCh = new BroadcastChannel(STUDIO_SYNC_CHANNEL);
+      studioCh.onmessage = (ev) => {
+        if (ev.data?.key === "custom_materials_studio") loadCustom();
+      };
+    } catch {
+      // noop
+    }
+    window.addEventListener("storage", loadCustom);
+    return () => {
+      channel?.close();
+      studioCh?.close();
+      window.removeEventListener("storage", loadCustom);
+    };
   }, []);
 
   // Fecha o modal com a tecla Esc e trava a rolagem da página por trás dele.
@@ -244,7 +362,11 @@ export function MateriaisContent() {
     };
   }, [activeMaterial]);
 
-  const filteredMaterials = DEFAULT_MATERIALS.filter((item) => {
+  const visibleDefaults = DEFAULT_MATERIALS.filter(
+    (m) => !suppressedDefaultSlugs.includes(m.slug)
+  );
+  const allMaterials = [...customItems, ...visibleDefaults];
+  const filteredMaterials = allMaterials.filter((item) => {
     if (filter === "free") return item.isFree;
     if (filter === "exclusive") return !item.isFree;
     return true;
@@ -358,6 +480,11 @@ export function MateriaisContent() {
           </FadeIn>
         </div>
       </section>
+
+      {/* Lançamentos, E-books & Loja Avulsa da Dra. Letícia */}
+      <div className="bg-cream-50/60 pt-14">
+        <RichMaterialsShowcase />
+      </div>
 
       {/* Catálogo com identidade própria por material */}
       <section className="bg-white py-16 sm:py-24">

@@ -12,25 +12,28 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+export type RevealDirection = "up" | "left" | "right" | "zoom";
+
 interface FadeInProps {
   children: ReactNode;
   delay?: number;
   y?: number;
+  direction?: RevealDirection;
   /** Mantido para compatibilidade semântica; elementos já visíveis na dobra nunca ficam ocultos. */
   immediate?: boolean;
   className?: string;
 }
 
 /**
- * Reveal leve, 100% hydration-safe:
- * - SSR e primeiro render no cliente são sempre idênticos e visíveis (zero hydration mismatch).
- * - Após montar no cliente, se o usuário não tiver `prefers-reduced-motion: reduce`
- *   e o bloco estiver abaixo da dobra atual, aplica entrada suave via IntersectionObserver.
+ * Reveal direcional com swipe suave, 100% hydration-safe:
+ * - SSR e primeiro render no cliente são sempre idênticos e visíveis.
+ * - Blocos abaixo da dobra entram com deslizamento direcional (up / left / right / zoom) + desfoque que clareia.
  */
 export function FadeIn({
   children,
   delay = 0,
-  y = 14,
+  y = 26,
+  direction = "up",
   immediate = false,
   className,
 }: FadeInProps) {
@@ -46,9 +49,8 @@ export function FadeIn({
     const el = ref.current;
     if (!el) return;
 
-    // Se o elemento já está dentro (ou acima) da tela atual, mantém visível sem piscar.
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) return;
+    if (rect.top < window.innerHeight * 0.94) return;
 
     setHidden(true);
 
@@ -60,27 +62,36 @@ export function FadeIn({
           observer.disconnect();
         }
       },
-      { rootMargin: "80px 0px -20px 0px", threshold: 0.01 }
+      { rootMargin: "40px 0px -30px 0px", threshold: 0.02 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, [immediate]);
 
+  const hiddenTransform =
+    direction === "left"
+      ? "translate3d(-38px, 8px, 0) scale(0.97)"
+      : direction === "right"
+        ? "translate3d(38px, 8px, 0) scale(0.97)"
+        : direction === "zoom"
+          ? "translate3d(0, 18px, 0) scale(0.92)"
+          : `translate3d(0, ${y}px, 0) scale(0.975)`;
+
   return (
     <div
       ref={ref}
       className={cn(
         transitionReady &&
-          "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
         className
       )}
       style={
         hidden
           ? {
               opacity: 0,
-              transform: `translateY(${y}px) scale(0.985)`,
-              filter: "blur(6px)",
+              transform: hiddenTransform,
+              filter: "blur(8px)",
             }
           : transitionReady && delay > 0
             ? { transitionDelay: `${Math.round(delay * 1000)}ms` }
@@ -98,9 +109,8 @@ interface StaggerProps {
   staggerDelay?: number;
 }
 
-/** Atraso entre um item e o próximo ao aparecerem juntos (máx. 4 passos). */
-const STAGGER_STEP = 0.08;
-const STAGGER_MAX_STEPS = 4;
+const STAGGER_STEP = 0.09;
+const STAGGER_MAX_STEPS = 5;
 
 export function StaggerContainer({
   children,
@@ -122,13 +132,18 @@ export function StaggerContainer({
 interface StaggerItemProps {
   children: ReactNode;
   className?: string;
-  /** Preenchido pelo StaggerContainer. */
+  direction?: RevealDirection;
   delay?: number;
 }
 
-export function StaggerItem({ children, className, delay = 0 }: StaggerItemProps) {
+export function StaggerItem({
+  children,
+  className,
+  direction = "up",
+  delay = 0,
+}: StaggerItemProps) {
   return (
-    <FadeIn y={16} delay={delay} className={className}>
+    <FadeIn y={28} direction={direction} delay={delay} className={className}>
       {children}
     </FadeIn>
   );

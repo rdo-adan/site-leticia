@@ -125,7 +125,7 @@ export function Navbar() {
               ariaLabel={t.languageAria}
             />
             <Link
-              href="/paciente"
+              href="/entrar"
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-wine-900/20 bg-cream-50 px-3.5 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition hover:border-wine-900 hover:bg-cream-200"
             >
               <User className="h-3.5 w-3.5" />
@@ -198,7 +198,7 @@ export function Navbar() {
                   {t.enroll}
                 </Link>
                 <Link
-                  href="/paciente"
+                  href="/entrar"
                   onClick={() => setOpen(false)}
                   className="rounded-full border border-wine-900/25 bg-cream-50 px-4 py-2.5 text-center font-sans text-[11px] font-semibold tracking-[0.12em] text-wine-900 uppercase transition-colors hover:bg-cream-200"
                 >

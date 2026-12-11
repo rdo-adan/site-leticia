@@ -31,29 +31,28 @@ function buildDeterministicFallback(
   // Estimativa base Deurenberg (1991) calibrada por IMC + idade + sexo
   let midBf = 1.2 * bmi + 0.23 * input.ageYears - 10.8 * sexFlag - 5.4;
 
-  // Se houver medidas de fita métrica (US Navy), prioriza o cálculo antropométrico direto
+  // Se houver medidas de fita métrica (US Navy — Hodgdon & Beckett, convertendo cm -> polegadas), prioriza
   if (input.waistCm && input.neckCm) {
-    if (input.biologicalSex === "male" && input.waistCm - input.neckCm > 5) {
+    const heightIn = input.heightCm / 2.54;
+    const waistIn = input.waistCm / 2.54;
+    const neckIn = input.neckCm / 2.54;
+    if (input.biologicalSex === "male" && waistIn - neckIn > 2) {
       const navy =
-        495 /
-          (1.0324 -
-            0.19077 * Math.log10(input.waistCm - input.neckCm) +
-            0.15456 * Math.log10(input.heightCm)) -
-        450;
-      if (Number.isFinite(navy) && navy >= 5 && navy <= 55) midBf = navy;
+        86.01 * Math.log10(waistIn - neckIn) -
+        70.041 * Math.log10(heightIn) +
+        36.76;
+      if (Number.isFinite(navy) && navy >= 4 && navy <= 60) midBf = navy;
     } else if (
       input.biologicalSex === "female" &&
       input.hipCm &&
-      input.waistCm + input.hipCm - input.neckCm > 10
+      waistIn + input.hipCm / 2.54 - neckIn > 4
     ) {
+      const hipIn = input.hipCm / 2.54;
       const navy =
-        495 /
-          (1.29579 -
-            0.35004 *
-              Math.log10(input.waistCm + input.hipCm - input.neckCm) +
-            0.221 * Math.log10(input.heightCm)) -
-        450;
-      if (Number.isFinite(navy) && navy >= 10 && navy <= 60) midBf = navy;
+        163.205 * Math.log10(waistIn + hipIn - neckIn) -
+        97.684 * Math.log10(heightIn) -
+        78.387;
+      if (Number.isFinite(navy) && navy >= 8 && navy <= 65) midBf = navy;
     }
   }
 

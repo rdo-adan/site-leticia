@@ -17,6 +17,7 @@ export function middleware(request: NextRequest) {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  response.headers.set("Cross-Origin-Opener-Policy", "same-origin");
   response.headers.set(
     "Permissions-Policy",
     "camera=(), microphone=(), geolocation=(), interest-cohort=()"
@@ -77,6 +78,7 @@ export function middleware(request: NextRequest) {
   if (
     pathname.startsWith("/admin") ||
     pathname.startsWith("/paciente") ||
+    pathname.startsWith("/entrar") ||
     pathname.startsWith("/api")
   ) {
     response.headers.set(
@@ -97,12 +99,12 @@ export function middleware(request: NextRequest) {
       .getAll()
       .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
 
-    // Se alguém sem sessão tentar acessar /admin diretamente, devolve 404 silencioso
-    // (não confirma a existência da rota para scanners automáticos), exceto se for o
-    // caminho de login dedicado (?acesso=nutri).
-    const isExplicitLogin = request.nextUrl.searchParams.get("acesso") === "nutri";
-    if (!hasSupabaseSessionCookie && !isExplicitLogin) {
-      return NextResponse.redirect(new URL("/paciente", request.url));
+    // Sem sessão válida, responde como 404 invisível (não revela nem redireciona
+    // confirmando que a rota administrativa existe).
+    if (!hasSupabaseSessionCookie) {
+      return NextResponse.rewrite(new URL("/not-found", request.url), {
+        status: 404,
+      });
     }
   }
 

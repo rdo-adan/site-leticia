@@ -3,6 +3,7 @@ import { Alice, Cormorant_Garamond, Lora, Montserrat } from "next/font/google";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HelpChatbot } from "@/components/ui/HelpChatbot";
+import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { SpotlightTracker } from "@/components/ui/SpotlightTracker";
 import { LanguageProvider } from "@/lib/i18n/context";
 import { absoluteUrl, SITE_CONFIG, SITE_URL } from "@/lib/site-config";
@@ -168,6 +169,7 @@ export default function RootLayout({
           </main>
           <Footer />
           <HelpChatbot />
+          <SmoothScroll />
           <SpotlightTracker />
         </LanguageProvider>
       </body>

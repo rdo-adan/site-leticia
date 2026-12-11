@@ -107,7 +107,7 @@ export function Footer() {
           <Link href="/inscricao" className="transition-colors hover:text-white">
             {t.enroll}
           </Link>
-          <Link href="/paciente" className="transition-colors hover:text-white">
+          <Link href="/entrar" className="transition-colors hover:text-white">
             {t.patientArea}
           </Link>
           <Link href="/contato" className="transition-colors hover:text-white">
@@ -125,13 +125,6 @@ export function Footer() {
           <span>
             © {year} {t.rights}
           </span>
-          <span className="hidden sm:inline">·</span>
-          <Link
-            href="/admin"
-            className="transition-colors hover:text-cream-100"
-          >
-            {t.adminPanel}
-          </Link>
         </div>
       </div>
     </footer>

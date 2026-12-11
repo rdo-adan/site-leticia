@@ -22,6 +22,7 @@ import {
   PORTAL_SYNC_CHANNEL,
   saveDemoInvoices,
 } from "@/lib/portal-store";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 interface InvoicesPanelProps {
@@ -61,8 +62,41 @@ export function InvoicesPanel({
   );
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  // Sincronização em tempo real quando a Dra. Letícia der OK na área dela
+  // Sincronização em tempo real (Supabase Realtime em produção OU BroadcastChannel no Demo)
   useEffect(() => {
+    if (isSupabaseConfigured()) {
+      const fetchLive = async () => {
+        const res = await fetch("/api/patient/invoices").catch(() => null);
+        if (!res?.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          invoices?: InvoiceRecord[];
+        };
+        if (data.ok && Array.isArray(data.invoices)) {
+          setInvoices(data.invoices);
+        }
+      };
+
+      fetchLive();
+
+      const supabase = createClient();
+      if (!supabase) return;
+      const rtChannel = supabase
+        .channel(`patient-invoices-${orderId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "invoices" },
+          () => {
+            fetchLive();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(rtChannel);
+      };
+    }
+
     const refresh = () => {
       setInvoices(loadDemoInvoices(orderId, planName, amountCents));
     };
@@ -101,8 +135,39 @@ export function InvoicesPanel({
     return Array.from(map.entries());
   }, [invoices]);
 
-  const handleUploadReceipt = (invoiceId: string, file: File | null) => {
+  const handleUploadReceipt = async (invoiceId: string, file: File | null) => {
     if (!file) return;
+
+    if (isSupabaseConfigured()) {
+      const fd = new FormData();
+      fd.append("invoiceId", invoiceId);
+      fd.append("file", file);
+      const res = await fetch("/api/patient/invoices", {
+        method: "POST",
+        body: fd,
+      }).catch(() => null);
+      if (res?.ok) {
+        const data = (await res.json()) as {
+          receiptFileName?: string;
+          receiptUploadedAt?: string;
+        };
+        setInvoices((prev) =>
+          prev.map((inv) =>
+            inv.id === invoiceId
+              ? {
+                  ...inv,
+                  gatewayStatus: "receipt_submitted",
+                  receiptFileName: data.receiptFileName ?? file.name,
+                  receiptUploadedAt:
+                    data.receiptUploadedAt ?? new Date().toISOString(),
+                }
+              : inv
+          )
+        );
+        return;
+      }
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const next = invoices.map((inv) =>

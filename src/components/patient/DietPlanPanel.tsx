@@ -28,6 +28,7 @@ import {
   saveDemoComments,
   type MealPlanCommentRecord,
 } from "@/lib/portal-store";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 interface DietPlanPanelProps {
@@ -47,7 +48,7 @@ export function DietPlanPanel({
     loadDemoMealPlan(orderId)
   );
   const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
-    loadDemoComments()
+    loadDemoComments(orderId)
   );
   const [subTab, setSubTab] = useState<"diet" | "shopping" | "comments">("diet");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -61,11 +62,59 @@ export function DietPlanPanel({
     null
   );
 
-  // Escuta atualizações em tempo real vindas da Área da Nutricionista (/admin)
+  // Escuta atualizações em tempo real (Supabase Realtime em produção OU BroadcastChannel no Demo)
   useEffect(() => {
+    const supabaseReady = isSupabaseConfigured();
+
+    if (supabaseReady) {
+      const fetchLive = async () => {
+        const res = await fetch(
+          `/api/patient/meal-plan?orderId=${encodeURIComponent(orderId)}`
+        ).catch(() => null);
+        if (!res?.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          mealPlan?: MealPlanRecord | null;
+          comments?: MealPlanCommentRecord[];
+        };
+        if (data.ok && data.mealPlan) {
+          setMealPlan(data.mealPlan);
+          setComments(data.comments ?? []);
+        }
+      };
+
+      fetchLive();
+
+      const supabase = createClient();
+      if (!supabase) return;
+      const rtChannel = supabase
+        .channel(`patient-meal-plan-${orderId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "meal_plans" },
+          () => {
+            fetchLive();
+            setLivePulse(true);
+            setTimeout(() => setLivePulse(false), 3500);
+          }
+        )
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "meal_plan_comments" },
+          () => {
+            fetchLive();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(rtChannel);
+      };
+    }
+
     const refresh = () => {
       setMealPlan(loadDemoMealPlan(orderId));
-      setComments(loadDemoComments());
+      setComments(loadDemoComments(orderId));
       setLivePulse(true);
       setTimeout(() => setLivePulse(false), 3500);
     };
@@ -100,10 +149,34 @@ export function DietPlanPanel({
     return Array.from(map.entries());
   }, [mealPlan.shoppingList]);
 
-  const handleSendComment = (e: React.FormEvent) => {
+  const handleSendComment = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = commentText.trim();
     if (text.length < 2) return;
+
+    if (isSupabaseConfigured()) {
+      const res = await fetch("/api/patient/meal-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mealPlanId: mealPlan.id,
+          mealId: selectedMealId === "all" ? null : selectedMealId,
+          tag: commentTag,
+          message: text,
+        }),
+      }).catch(() => null);
+      if (res?.ok) {
+        const data = (await res.json()) as {
+          ok?: boolean;
+          comment?: MealPlanCommentRecord;
+        };
+        if (data.ok && data.comment) {
+          setComments((prev) => [...prev, data.comment!]);
+          setCommentText("");
+          return;
+        }
+      }
+    }
 
     const newEntry: MealPlanCommentRecord = {
       id: `c-${Date.now()}`,
@@ -336,10 +409,29 @@ export function DietPlanPanel({
                       <p className="text-sm font-semibold text-wine-900">
                         • {item.food}
                       </p>
-                      <span className="rounded-full bg-cream-200/70 px-3 py-0.5 font-sans text-[11px] font-bold text-wine-900">
-                        {item.quantity}
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {item.quantity && (
+                          <span className="rounded-full bg-cream-200/70 px-3 py-0.5 font-sans text-[11px] font-bold text-wine-900">
+                            {item.quantity}
+                          </span>
+                        )}
+                        {item.weightGrams && item.weightGrams > 0 && !item.quantity?.includes(`${item.weightGrams}`) && (
+                          <span className="rounded-full bg-white px-2.5 py-0.5 font-sans text-[10px] font-semibold text-ink-700 border border-cream-300">
+                            {item.weightGrams} g
+                          </span>
+                        )}
+                        {item.kcal && item.kcal > 0 && (
+                          <span className="rounded-full bg-amber-50 px-2.5 py-0.5 font-sans text-[10px] font-bold text-amber-900 border border-amber-200">
+                            {item.kcal} kcal
+                          </span>
+                        )}
+                      </div>
                     </div>
+                    {(item.proteinG || item.carbsG || item.fatG) ? (
+                      <p className="mt-1 pl-3 font-sans text-[10.5px] font-medium text-ink-500">
+                        Macros: P {item.proteinG ?? 0}g · C {item.carbsG ?? 0}g · G {item.fatG ?? 0}g
+                      </p>
+                    ) : null}
                     {item.substitutions && (
                       <p className="mt-1 pl-3 text-xs italic text-ink-600">
                         Substituições: {item.substitutions}
@@ -347,6 +439,11 @@ export function DietPlanPanel({
                     )}
                   </div>
                 ))}
+                {meal.notes && (
+                  <p className="pt-2.5 text-xs font-medium text-wine-800">
+                    Obs.: {meal.notes}
+                  </p>
+                )}
               </div>
             </div>
           ))}

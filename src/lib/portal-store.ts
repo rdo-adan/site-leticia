@@ -26,12 +26,66 @@ export interface AdminAgendaItem {
   status: "scheduled" | "completed";
 }
 
+export interface AdminPatientRecord {
+  id: string;
+  orderId: string;
+  fullName: string;
+  email: string;
+  whatsapp: string;
+  planSlug: "start-nutri" | "lc30" | "lc60";
+  planName: string;
+  amountCents: number;
+  clinicalStatus:
+    | "awaiting_anamnesis"
+    | "awaiting_schedule"
+    | "in_preparation"
+    | "delivered_dietsystem"
+    | "completed";
+  createdAt: string;
+  notes?: string;
+}
+
+export interface AdminCustomMaterial {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  isFree: boolean;
+  allowedPlans: Array<"start-nutri" | "lc30" | "lc60">;
+  isPublished: boolean;
+  highlights: string[];
+  externalUrl?: string;
+  createdAt: string;
+}
+
+export interface AdminCouponRecord {
+  id: string;
+  code: string;
+  discountPercent: number;
+  appliesTo: "all" | "start-nutri" | "lc30" | "lc60";
+  currentUses: number;
+  isActive: boolean;
+}
+
 export const PORTAL_SYNC_CHANNEL = "dra-leticia-portal-sync-v1";
 const MEAL_PLAN_KEY = "dra-leticia-demo-meal-plan-v1";
 const MEAL_COMMENTS_KEY = "dra-leticia-demo-meal-comments-v1";
 const INVOICES_KEY = "dra-leticia-demo-invoices-v1";
+const PATIENTS_KEY = "dra-leticia-demo-patients-v1";
+const CUSTOM_MATERIALS_KEY = "dra-leticia-demo-custom-materials-v1";
+const COUPONS_KEY = "dra-leticia-demo-coupons-v1";
 
-export function broadcastPortalUpdate(topic: "meal_plan" | "comments" | "invoices" | "appointments") {
+export function broadcastPortalUpdate(
+  topic:
+    | "meal_plan"
+    | "comments"
+    | "invoices"
+    | "appointments"
+    | "patients"
+    | "materials"
+    | "coupons"
+) {
   if (typeof window === "undefined") return;
   try {
     const ch = new BroadcastChannel(PORTAL_SYNC_CHANNEL);
@@ -264,9 +318,15 @@ export function createDefaultDemoInvoices(
 
 export function loadDemoMealPlan(orderId: string): MealPlanRecord {
   if (typeof window === "undefined") return createDefaultDemoMealPlan(orderId);
+  const scopedKey = `${MEAL_PLAN_KEY}:${orderId}`;
   try {
-    const raw = window.localStorage.getItem(MEAL_PLAN_KEY);
-    if (raw) return JSON.parse(raw) as MealPlanRecord;
+    const raw =
+      window.localStorage.getItem(scopedKey) ??
+      window.localStorage.getItem(MEAL_PLAN_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as MealPlanRecord;
+      return { ...parsed, orderId };
+    }
   } catch {
     // noop
   }
@@ -278,6 +338,10 @@ export function loadDemoMealPlan(orderId: string): MealPlanRecord {
 export function saveDemoMealPlan(plan: MealPlanRecord): void {
   if (typeof window === "undefined") return;
   try {
+    window.localStorage.setItem(
+      `${MEAL_PLAN_KEY}:${plan.orderId}`,
+      JSON.stringify(plan)
+    );
     window.localStorage.setItem(MEAL_PLAN_KEY, JSON.stringify(plan));
     broadcastPortalUpdate("meal_plan");
   } catch {
@@ -285,22 +349,37 @@ export function saveDemoMealPlan(plan: MealPlanRecord): void {
   }
 }
 
-export function loadDemoComments(): MealPlanCommentRecord[] {
+export function loadDemoComments(orderId?: string): MealPlanCommentRecord[] {
   if (typeof window === "undefined") return createDefaultDemoComments();
+  const scopedKey = orderId ? `${MEAL_COMMENTS_KEY}:${orderId}` : MEAL_COMMENTS_KEY;
   try {
-    const raw = window.localStorage.getItem(MEAL_COMMENTS_KEY);
+    const raw =
+      window.localStorage.getItem(scopedKey) ??
+      (!orderId ? window.localStorage.getItem(MEAL_COMMENTS_KEY) : null);
     if (raw) return JSON.parse(raw) as MealPlanCommentRecord[];
   } catch {
     // noop
   }
+  if (orderId && orderId !== "DEMO-LC60-01") {
+    return [];
+  }
   const fresh = createDefaultDemoComments();
-  saveDemoComments(fresh);
+  saveDemoComments(fresh, orderId);
   return fresh;
 }
 
-export function saveDemoComments(comments: MealPlanCommentRecord[]): void {
+export function saveDemoComments(
+  comments: MealPlanCommentRecord[],
+  orderId?: string
+): void {
   if (typeof window === "undefined") return;
   try {
+    if (orderId) {
+      window.localStorage.setItem(
+        `${MEAL_COMMENTS_KEY}:${orderId}`,
+        JSON.stringify(comments)
+      );
+    }
     window.localStorage.setItem(MEAL_COMMENTS_KEY, JSON.stringify(comments));
     broadcastPortalUpdate("comments");
   } catch {
@@ -332,6 +411,138 @@ export function saveDemoInvoices(invoices: InvoiceRecord[]): void {
   try {
     window.localStorage.setItem(INVOICES_KEY, JSON.stringify(invoices));
     broadcastPortalUpdate("invoices");
+  } catch {
+    // noop
+  }
+}
+
+export function createDefaultDemoPatients(): AdminPatientRecord[] {
+  return [
+    {
+      id: "pat-demo-1",
+      orderId: "DEMO-LC60-01",
+      fullName: "Paciente Demonstração",
+      email: "paciente@exemplo.com",
+      whatsapp: "5591981124178",
+      planSlug: "lc60",
+      planName: "LC60",
+      amountCents: 32400,
+      clinicalStatus: "in_preparation",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 12).toISOString(),
+      notes: "Foco em emagrecimento sustentável e constância semanal.",
+    },
+    {
+      id: "pat-demo-2",
+      orderId: "DEMO-LC30-02",
+      fullName: "Mariana Silva",
+      email: "mariana.silva@exemplo.com",
+      whatsapp: "5591988881111",
+      planSlug: "lc30",
+      planName: "LC30",
+      amountCents: 20000,
+      clinicalStatus: "delivered_dietsystem",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 25).toISOString(),
+      notes: "Saúde da mulher / SOP — retornando exames no próximo mês.",
+    },
+    {
+      id: "pat-demo-3",
+      orderId: "DEMO-SN-03",
+      fullName: "Rafael Costa",
+      email: "rafael.costa@exemplo.com",
+      whatsapp: "5511977772222",
+      planSlug: "start-nutri",
+      planName: "Start Nutri",
+      amountCents: 9000,
+      clinicalStatus: "awaiting_anamnesis",
+      createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
+      notes: "Cupom EXPONT aplicado — treino de hipertrofia 4x/sem.",
+    },
+  ];
+}
+
+export function loadDemoPatients(): AdminPatientRecord[] {
+  if (typeof window === "undefined") return createDefaultDemoPatients();
+  try {
+    const raw = window.localStorage.getItem(PATIENTS_KEY);
+    if (raw) return JSON.parse(raw) as AdminPatientRecord[];
+  } catch {
+    // noop
+  }
+  const fresh = createDefaultDemoPatients();
+  saveDemoPatients(fresh);
+  return fresh;
+}
+
+export function saveDemoPatients(patients: AdminPatientRecord[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PATIENTS_KEY, JSON.stringify(patients));
+    broadcastPortalUpdate("patients");
+  } catch {
+    // noop
+  }
+}
+
+export function loadDemoCustomMaterials(): AdminCustomMaterial[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_MATERIALS_KEY);
+    if (raw) return JSON.parse(raw) as AdminCustomMaterial[];
+  } catch {
+    // noop
+  }
+  return [];
+}
+
+export function saveDemoCustomMaterials(materials: AdminCustomMaterial[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(CUSTOM_MATERIALS_KEY, JSON.stringify(materials));
+    broadcastPortalUpdate("materials");
+  } catch {
+    // noop
+  }
+}
+
+export function createDefaultDemoCoupons(): AdminCouponRecord[] {
+  return [
+    {
+      id: "coup-gb",
+      code: "GB",
+      discountPercent: 10,
+      appliesTo: "all",
+      currentUses: 4,
+      isActive: true,
+    },
+    {
+      id: "coup-expont",
+      code: "EXPONT",
+      discountPercent: 10,
+      appliesTo: "start-nutri",
+      currentUses: 2,
+      isActive: true,
+    },
+  ];
+}
+
+export function loadDemoCoupons(): AdminCouponRecord[] {
+  if (typeof window === "undefined") return createDefaultDemoCoupons();
+  try {
+    const raw = window.localStorage.getItem(COUPONS_KEY);
+    if (raw) return JSON.parse(raw) as AdminCouponRecord[];
+  } catch {
+    // noop
+  }
+  const fresh = createDefaultDemoCoupons();
+  saveDemoCoupons(fresh);
+  return fresh;
+}
+
+export function saveDemoCoupons(coupons: AdminCouponRecord[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(COUPONS_KEY, JSON.stringify(coupons));
+    broadcastPortalUpdate("coupons");
   } catch {
     // noop
   }
