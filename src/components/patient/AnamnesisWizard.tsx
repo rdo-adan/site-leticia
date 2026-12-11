@@ -62,6 +62,10 @@ import { downloadAnamnesisPdf } from "@/lib/anamnesis-pdf";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { buildClinicalNutritionReport } from "@/lib/nutrition-calculations";
 import { buildAnthropometricResult } from "@/lib/body-photo-estimates";
+import {
+  PhotoSetupIllustration,
+  PoseIllustration,
+} from "@/components/patient/PhotoPoseGuide";
 import { downloadPatientDossierZip } from "@/lib/patient-dossier-export";
 import { buildCompleteWhatsAppDossierMessage } from "@/lib/portal-store";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
@@ -3010,9 +3014,12 @@ export function AnamnesisWizard({
               <ShieldCheck className="h-4 w-4" />
               {ui.photoGuideTitle}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-700">
-              {ui.photoGuideBody}
-            </p>
+            <div className="mt-2 grid items-center gap-4 sm:grid-cols-[1fr_minmax(0,260px)]">
+              <p className="text-xs leading-relaxed text-ink-700">
+                {ui.photoGuideBody}
+              </p>
+              <PhotoSetupIllustration className="w-full text-ink-700" />
+            </div>
           </div>
 
           {/* 3 Slots de Fotos Corporais (Frente / Lateral / Costas) */}
@@ -3050,7 +3057,14 @@ export function AnamnesisWizard({
                         </button>
                       </div>
                     ) : (
-                      <label className="mt-3 flex h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-wine-900/20 bg-white/70 p-4 text-center transition-colors hover:border-wine-900/50 hover:bg-white">
+                      <>
+                      <div className="mt-3 flex justify-center rounded-2xl bg-white/80 py-2">
+                        <PoseIllustration
+                          pose={slot.category as "photo_front" | "photo_side" | "photo_back"}
+                          className="h-36 w-auto text-ink-700"
+                        />
+                      </div>
+                      <label className="mt-3 flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-wine-900/20 bg-white/70 p-4 text-center transition-colors hover:border-wine-900/50 hover:bg-white">
                         {uploadingSlot === slot.category ? (
                           <Loader2 className="h-6 w-6 animate-spin text-wine-900" />
                         ) : (
@@ -3071,6 +3085,7 @@ export function AnamnesisWizard({
                           }
                         />
                       </label>
+                      </>
                     )}
                   </div>
                 </div>
