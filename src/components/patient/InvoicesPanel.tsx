@@ -22,6 +22,7 @@ import {
   PORTAL_SYNC_CHANNEL,
   saveDemoInvoices,
 } from "@/lib/portal-store";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 interface InvoicesPanelProps {
@@ -56,13 +57,47 @@ export function InvoicesPanel({
   patientEmail,
   onBack,
 }: InvoicesPanelProps) {
+  // No site real, começa vazio: nunca mostra faturas de demonstração ao paciente.
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(() =>
-    loadDemoInvoices(orderId, planName, amountCents)
+    isSupabaseConfigured() ? [] : loadDemoInvoices(orderId, planName, amountCents)
   );
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
-  // Sincronização em tempo real quando a Dra. Letícia der OK na área dela
+  // Sincronização em tempo real (Supabase Realtime em produção OU BroadcastChannel no Demo)
   useEffect(() => {
+    if (isSupabaseConfigured()) {
+      const fetchLive = async () => {
+        const res = await fetch("/api/patient/invoices").catch(() => null);
+        if (!res?.ok) return;
+        const data = (await res.json()) as {
+          ok?: boolean;
+          invoices?: InvoiceRecord[];
+        };
+        if (data.ok && Array.isArray(data.invoices)) {
+          setInvoices(data.invoices);
+        }
+      };
+
+      fetchLive();
+
+      const supabase = createClient();
+      if (!supabase) return;
+      const rtChannel = supabase
+        .channel(`patient-invoices-${orderId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "invoices" },
+          () => {
+            fetchLive();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(rtChannel);
+      };
+    }
+
     const refresh = () => {
       setInvoices(loadDemoInvoices(orderId, planName, amountCents));
     };
@@ -101,8 +136,39 @@ export function InvoicesPanel({
     return Array.from(map.entries());
   }, [invoices]);
 
-  const handleUploadReceipt = (invoiceId: string, file: File | null) => {
+  const handleUploadReceipt = async (invoiceId: string, file: File | null) => {
     if (!file) return;
+
+    if (isSupabaseConfigured()) {
+      const fd = new FormData();
+      fd.append("invoiceId", invoiceId);
+      fd.append("file", file);
+      const res = await fetch("/api/patient/invoices", {
+        method: "POST",
+        body: fd,
+      }).catch(() => null);
+      if (res?.ok) {
+        const data = (await res.json()) as {
+          receiptFileName?: string;
+          receiptUploadedAt?: string;
+        };
+        setInvoices((prev) =>
+          prev.map((inv) =>
+            inv.id === invoiceId
+              ? {
+                  ...inv,
+                  gatewayStatus: "receipt_submitted",
+                  receiptFileName: data.receiptFileName ?? file.name,
+                  receiptUploadedAt:
+                    data.receiptUploadedAt ?? new Date().toISOString(),
+                }
+              : inv
+          )
+        );
+        return;
+      }
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const next = invoices.map((inv) =>
@@ -196,6 +262,12 @@ export function InvoicesPanel({
 
       {/* Lista de Faturas agrupada por Ano -> Mês */}
       <div className="mt-7 space-y-6">
+        {groupedByYear.length === 0 && (
+          <p className="rounded-2xl border border-cream-200 bg-cream-50 px-5 py-6 text-center text-sm text-ink-700">
+            Nenhuma fatura por aqui ainda. Quando houver uma cobrança do seu plano,
+            ela aparece nesta lista.
+          </p>
+        )}
         {groupedByYear.map(([year, list]) => (
           <div key={year}>
             <div className="flex items-center gap-3">

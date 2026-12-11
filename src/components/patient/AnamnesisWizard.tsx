@@ -61,6 +61,11 @@ import {
 import { downloadAnamnesisPdf } from "@/lib/anamnesis-pdf";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { buildClinicalNutritionReport } from "@/lib/nutrition-calculations";
+import { buildAnthropometricResult } from "@/lib/body-photo-estimates";
+import {
+  PhotoSetupIllustration,
+  PoseIllustration,
+} from "@/components/patient/PhotoPoseGuide";
 import { downloadPatientDossierZip } from "@/lib/patient-dossier-export";
 import { buildCompleteWhatsAppDossierMessage } from "@/lib/portal-store";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
@@ -414,31 +419,31 @@ const COPY: Record<
       {
         category: "photo_front",
         title: "Foto Frontal (Frente)",
-        tip: "Corpo inteiro, braços relaxados, luz frontal e fundo neutro.",
+        tip: "Corpo inteiro (cabeça aos pés), braços levemente afastados do tronco, pés alinhados na largura do quadril.",
       },
       {
         category: "photo_side",
         title: "Foto Lateral (Perfil)",
-        tip: "De lado, postura natural (sem contrair o abdômen).",
+        tip: "De lado, braços ao longo do corpo, postura natural e sem contrair o abdômen.",
       },
       {
         category: "photo_back",
         title: "Foto Posterior (Costas)",
-        tip: "De costas, pés paralelos, cabelo preso se longo.",
+        tip: "De costas, mesma pose da foto frontal, cabelo preso se longo.",
       },
     ],
-    analyzeBtn: "Calcular Estimativa Corporal pelas Fotos",
+    analyzeBtn: "Analisar fotos e medidas",
     analyzingBtn: "Analisando fotos e proporções...",
     examsUploadTitle: "Exames Laboratoriais ou Bioimpedância (opcional)",
     examsUploadSub:
       "Envie PDF, JPG ou PNG dos seus exames de sangue recentes — eles serão salvos automaticamente na sua pasta clínica.",
     privacyConsentLabel:
-      "Autorizo o armazenamento sigiloso (LGPD) das minhas fotos e exames exclusivamente para avaliação clínica da Dra. Letícia Cabeça e análise antropométrica assistida.",
+      "Autorizo o armazenamento sigiloso (LGPD) das minhas fotos e exames exclusivamente para minha avaliação nutricional com a Dra. Letícia Cabeça, incluindo a leitura qualitativa das fotos por ferramenta de IA contratada. As fotos nunca serão usadas em divulgação, e posso pedir a exclusão a qualquer momento.",
     skipPhotosLabel:
       "Prefiro não enviar fotos corporais agora (seguir apenas com as medidas informadas).",
     photoGuideTitle: "Privacidade e Protocolo Fotográfico Clínico",
     photoGuideBody:
-      "Suas fotos ficam em pasta privada criptografada (acesso exclusivo seu e da Dra. Letícia). Use roupa de treino justa ou roupa de banho, iluminação natural e câmera na altura do tronco.",
+      "Suas fotos ficam em pasta privada (acesso exclusivo seu e da Dra. Letícia) e nunca são usadas em divulgação. Para fotos comparáveis: roupa justa de treino ou de banho; celular apoiado na altura da cintura, na vertical e sem inclinar, a uns 2 a 3 metros (use o temporizador ou peça ajuda); parede lisa e clara atrás, luz uniforme, sem filtro; o rosto pode ficar de fora. Repita as mesmas condições nas reavaliações. A IA só confere a qualidade das fotos e descreve a distribuição corporal; os números vêm das suas medidas com fita.",
     noneQuickBtn: "Marcar como 'Nenhuma'",
     errors: {
       age: "Informe sua idade (entre 12 e 100 anos).",
@@ -581,31 +586,31 @@ const COPY: Record<
       {
         category: "photo_front",
         title: "Front Photo",
-        tip: "Full body, relaxed arms, even front lighting, neutral background.",
+        tip: "Full body (head to feet), arms slightly away from the torso, feet hip-width apart.",
       },
       {
         category: "photo_side",
         title: "Side Profile Photo",
-        tip: "Standing sideways, natural posture.",
+        tip: "Sideways, arms along the body, natural posture without pulling the belly in.",
       },
       {
         category: "photo_back",
         title: "Back Photo",
-        tip: "Facing away, feet parallel, hair tied up if long.",
+        tip: "Facing away, same pose as the front photo, hair tied up if long.",
       },
     ],
-    analyzeBtn: "Analyze Photos & Estimate Indices with AI",
+    analyzeBtn: "Analyze photos & measurements",
     analyzingBtn: "Analyzing photos & proportions...",
     examsUploadTitle: "Lab Results or Bioimpedance (optional)",
     examsUploadSub:
       "Upload PDF, JPG, or PNG of recent blood labs — saved automatically inside your private clinical folder.",
     privacyConsentLabel:
-      "I authorize private clinical storage (LGPD) of my uploaded photos and exams exclusively for Dr. Letícia Cabeça's nutritional assessment and AI-assisted anthropometry.",
+      "I authorize private storage (LGPD) of my photos and exams exclusively for my nutritional assessment with Dr. Letícia Cabeça, including a qualitative reading of the photos by a contracted AI tool. Photos are never used for marketing, and I may request deletion at any time.",
     skipPhotosLabel:
       "I prefer not to upload body photos right now (continue with measurements only).",
     photoGuideTitle: "Clinical Privacy & Photo Protocol",
     photoGuideBody:
-      "Your images are stored privately (accessible only to you and Dr. Letícia). Wear fitted workout attire or swimwear, natural lighting, camera at torso height.",
+      "Your photos stay in a private folder (only you and Dr. Letícia) and are never used for marketing. For comparable photos: fitted workout clothes or swimwear; phone propped at waist height, upright and level, about 2–3 m away (use the timer or ask for help); plain light wall, even lighting, no filters; your face may be left out. Repeat the same setup at follow-ups. The AI only checks photo quality and describes body distribution; numbers come from your tape measurements.",
     noneQuickBtn: "Set as 'None'",
     errors: {
       age: "Please enter your age (12 to 100).",
@@ -748,31 +753,31 @@ const COPY: Record<
       {
         category: "photo_front",
         title: "Foto Frontal",
-        tip: "Cuerpo entero, brazos relajados, luz frontal y fondo neutro.",
+        tip: "Cuerpo entero (cabeza a pies), brazos levemente separados del tronco, pies a la anchura de la cadera.",
       },
       {
         category: "photo_side",
         title: "Foto Lateral (Perfil)",
-        tip: "De perfil, postura natural.",
+        tip: "De perfil, brazos a lo largo del cuerpo, postura natural sin contraer el abdomen.",
       },
       {
         category: "photo_back",
         title: "Foto Posterior (Espalda)",
-        tip: "De espaldas, pies paralelos, cabello recogido si es largo.",
+        tip: "De espaldas, misma pose que la foto frontal, cabello recogido si es largo.",
       },
     ],
-    analyzeBtn: "Analizar Fotos y Estimar Índices con IA",
+    analyzeBtn: "Analizar fotos y medidas",
     analyzingBtn: "Analizando fotos y proporciones...",
     examsUploadTitle: "Analíticas de Sangre o Bioimpedancia (opcional)",
     examsUploadSub:
       "Sube PDF, JPG o PNG de tus analíticas recientes — se guardan automáticamente en tu carpeta clínica privada.",
     privacyConsentLabel:
-      "Autorizo el almacenamiento confidencial de mis fotos y analíticas exclusivamente para la evaluación nutricional de la Dra. Letícia Cabeça y análisis antropométrico asistido.",
+      "Autorizo el almacenamiento confidencial (LGPD) de mis fotos y analíticas exclusivamente para mi evaluación nutricional con la Dra. Letícia Cabeça, incluida una lectura cualitativa de las fotos por una herramienta de IA contratada. Las fotos nunca se usan en divulgación y puedo pedir su eliminación en cualquier momento.",
     skipPhotosLabel:
       "Prefiero no subir fotos corporales ahora (continuar solo con las medidas).",
     photoGuideTitle: "Privacidad y Protocolo Fotográfico Clínico",
     photoGuideBody:
-      "Tus fotos permanecen en carpeta privada cifrada (acceso exclusivo tuyo y de la Dra. Letícia). Usa ropa deportiva ajustada, luz natural y cámara a la altura del torso.",
+      "Tus fotos quedan en una carpeta privada (solo tú y la Dra. Letícia) y nunca se usan en divulgación. Para fotos comparables: ropa deportiva ajustada o traje de baño; móvil apoyado a la altura de la cintura, vertical y sin inclinar, a unos 2–3 m (usa el temporizador o pide ayuda); pared lisa y clara, luz uniforme, sin filtros; la cara puede quedar fuera. Repite las mismas condiciones en las reevaluaciones. La IA solo revisa la calidad de las fotos y describe la distribución corporal; los números salen de tus medidas con cinta.",
     noneQuickBtn: "Marcar como 'Ninguna'",
     errors: {
       age: "Indica tu edad (entre 12 y 100 años).",
@@ -1244,6 +1249,30 @@ export function AnamnesisWizard({
         base64: (p.dataUrl || "").split(",")[1] || "",
       }));
 
+    // Medição da silhueta no próprio navegador (MediaPipe): precisa de frente + lado.
+    let photoMeasurement: AiBodyAnalysisResult["photoMeasurement"] = null;
+    const front = bodyPhotos.find((p) => p.category === "photo_front")?.dataUrl;
+    const side = bodyPhotos.find((p) => p.category === "photo_side")?.dataUrl;
+    if (front && side) {
+      try {
+        const { measureFromPhotos } = await import("@/lib/photo-silhouette");
+        const m = await measureFromPhotos({
+          frontDataUrl: front,
+          sideDataUrl: side,
+          heightCm: height,
+        });
+        if (m) {
+          photoMeasurement = {
+            waistCm: m.waistCm,
+            hipCm: m.hipCm,
+            warnings: m.warnings.slice(0, 8),
+          };
+        }
+      } catch {
+        // Sem suporte a WebAssembly ou falha ao baixar o modelo: segue sem a silhueta.
+      }
+    }
+
     try {
       const res = await fetch("/api/anamnesis/analyze-photos", {
         method: "POST",
@@ -1256,6 +1285,7 @@ export function AnamnesisWizard({
           waistCm: parseNumericField(answers.waistCm),
           hipCm: parseNumericField(answers.hipCm),
           neckCm: parseNumericField(answers.neckCm),
+          photoMeasurement,
           photos: payloadPhotos,
         }),
       });
@@ -1275,31 +1305,25 @@ export function AnamnesisWizard({
       // Fallback para export estático (GitHub Pages sem /api)
     }
 
-    // Fallback determinístico local caso o endpoint /api não esteja disponível (GitHub Pages)
-    const report = buildClinicalNutritionReport(answers, null);
-    const mid = report.bodyFatPercent ?? (answers.biologicalSex === "female" ? 26 : 18);
-    setAiAnalysis({
-      mode: "anthropometric-fallback",
-      analyzedAt: new Date().toISOString(),
-      photosAnalyzedCount: bodyPhotos.length,
-      estimatedBodyFatMin: Number(Math.max(6, mid - 2).toFixed(1)),
-      estimatedBodyFatMax: Number(Math.min(58, mid + 2).toFixed(1)),
-      estimatedBodyFatMid: mid,
-      fatDistributionPattern:
-        answers.biologicalSex === "female"
-          ? "Distribuição avaliada por antropometria preliminar (fotos salvas para análise visual da Dra. Letícia)"
-          : "Distribuição avaliada por antropometria preliminar (fotos salvas para análise visual da Dra. Letícia)",
-      estimatedWaistCm: report.waistCm,
-      estimatedHipCm: report.hipCm,
-      postureAndSymmetryNotes: `${bodyPhotos.length} foto(s) anexada(s) à pasta clínica para acompanhamento comparativo.`,
-      clinicalObservations: [
-        `Faixa preliminar de gordura corporal: ${(mid - 2).toFixed(1)}% – ${(mid + 2).toFixed(1)}%.`,
-        "As fotos originais serão incluídas na Pasta do Paciente (.ZIP) da Dra. Letícia.",
-      ],
-      confidenceLevel: "preliminar",
-      disclaimer:
-        "Estimativa automatizada de apoio ao raciocínio nutricional. Não substitui a avaliação clínica da Dra. Letícia Cabeça (CRN-7 20308).",
-    });
+    // Fallback local (export estático sem /api): mesmas equações do servidor.
+    setAiAnalysis(
+      buildAnthropometricResult(
+        {
+          biologicalSex: answers.biologicalSex === "male" ? "male" : "female",
+          ageYears: age,
+          weightKg: weight,
+          heightCm: height,
+          waistCm: parseNumericField(answers.waistCm),
+          hipCm: parseNumericField(answers.hipCm),
+          neckCm: parseNumericField(answers.neckCm),
+          photoWaistCm: photoMeasurement?.waistCm ?? null,
+          photoHipCm: photoMeasurement?.hipCm ?? null,
+        },
+        payloadPhotos.map((p) => p.category),
+        undefined,
+        photoMeasurement
+      )
+    );
     setAnalyzingAi(false);
   };
 
@@ -1656,6 +1680,23 @@ export function AnamnesisWizard({
               </p>
               <dl className="mt-3 space-y-2 text-xs">
                 <div className="flex justify-between gap-2">
+                  <dt className="text-ink-600">US Navy (Circunferências)</dt>
+                  <dd className="font-semibold text-wine-900">
+                    {liveReport.bodyFatUsNavyPercent !== null
+                      ? `${liveReport.bodyFatUsNavyPercent}%`
+                      : "Informe pescoço, cintura" +
+                        (answers.biologicalSex === "female" ? " e quadril" : "")}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-600">Deurenberg (IMC + Idade)</dt>
+                  <dd className="font-semibold text-ink-900">
+                    {liveReport.bodyFatDeurenbergPercent !== null
+                      ? `${liveReport.bodyFatDeurenbergPercent}%`
+                      : "—"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
                   <dt className="text-ink-600">Massa Magra / Massa Gorda</dt>
                   <dd className="font-semibold text-wine-900">
                     {liveReport.leanMassKg ?? "—"} kg /{" "}
@@ -1951,11 +1992,34 @@ export function AnamnesisWizard({
             </div>
           </div>
 
-          {/* Circunferências (Destravam % Gordura US Navy, RCQ e RCE estilo DietSystem) */}
+          {/* Circunferências com Guia Oficial de Medição (US Navy + RCQ + RCE) */}
           <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4">
             <p className="font-sans text-[10.5px] font-bold tracking-[0.14em] text-wine-900 uppercase">
-              Circunferências Corporais (Recomendadas — desbloqueiam % Gordura US Navy, RCQ e RCE)
+              Circunferências Corporais (Fórmula US Navy, RCQ e RCE — informe em cm)
             </p>
+            <div className="mt-2 rounded-xl border border-wine-900/10 bg-white/90 p-3 text-[11px] leading-relaxed text-ink-700">
+              <p className="font-semibold text-wine-900">
+                Como medir corretamente com fita métrica:
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                <li>
+                  • <strong>Pescoço:</strong> logo abaixo do pomo de adão (gogó),
+                  com os ombros relaxados e olhando para frente.
+                </li>
+                <li>
+                  • <strong>Cintura:</strong>{" "}
+                  {answers.biologicalSex === "female"
+                    ? "na parte mais estreita da cintura (um pouco acima do umbigo), sem puxar a barriga."
+                    : "na altura do umbigo (ou no maior perímetro abdominal), soltando o ar sem puxar a barriga."}
+                </li>
+                {answers.biologicalSex === "female" && (
+                  <li>
+                    • <strong>Quadril:</strong> na parte mais larga das nádegas,
+                    com os pés juntos e a fita bem nivelada.
+                  </li>
+                )}
+              </ul>
+            </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <div>
                 <label className="block font-sans text-[11px] font-semibold text-ink-700">
@@ -2982,9 +3046,12 @@ export function AnamnesisWizard({
               <ShieldCheck className="h-4 w-4" />
               {ui.photoGuideTitle}
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-ink-700">
-              {ui.photoGuideBody}
-            </p>
+            <div className="mt-2 grid items-center gap-4 sm:grid-cols-[1fr_minmax(0,260px)]">
+              <p className="text-xs leading-relaxed text-ink-700">
+                {ui.photoGuideBody}
+              </p>
+              <PhotoSetupIllustration className="w-full text-ink-700" />
+            </div>
           </div>
 
           {/* 3 Slots de Fotos Corporais (Frente / Lateral / Costas) */}
@@ -3022,7 +3089,14 @@ export function AnamnesisWizard({
                         </button>
                       </div>
                     ) : (
-                      <label className="mt-3 flex h-44 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-wine-900/20 bg-white/70 p-4 text-center transition-colors hover:border-wine-900/50 hover:bg-white">
+                      <>
+                      <div className="mt-3 flex justify-center rounded-2xl bg-white/80 py-2">
+                        <PoseIllustration
+                          pose={slot.category as "photo_front" | "photo_side" | "photo_back"}
+                          className="h-36 w-auto text-ink-700"
+                        />
+                      </div>
+                      <label className="mt-3 flex h-28 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-wine-900/20 bg-white/70 p-4 text-center transition-colors hover:border-wine-900/50 hover:bg-white">
                         {uploadingSlot === slot.category ? (
                           <Loader2 className="h-6 w-6 animate-spin text-wine-900" />
                         ) : (
@@ -3043,6 +3117,7 @@ export function AnamnesisWizard({
                           }
                         />
                       </label>
+                      </>
                     )}
                   </div>
                 </div>
@@ -3059,9 +3134,10 @@ export function AnamnesisWizard({
                   Análise Antropométrica pelas Fotos
                 </p>
                 <p className="mt-1 text-xs text-ink-700">
-                  Usa suas fotos + altura ({answers.heightCm || "—"} cm) + peso (
-                  {answers.weightKg || "—"} kg) para auxiliar nos índices de
-                  composição corporal e proporções.
+                  Com as fotos de frente e de lado, estimamos cintura e quadril
+                  pela silhueta usando sua altura ({answers.heightCm || "—"} cm)
+                  como régua. A medição roda no seu próprio aparelho. As
+                  medidas com fita, quando informadas, têm prioridade.
                 </p>
               </div>
               <button
@@ -3082,7 +3158,7 @@ export function AnamnesisWizard({
             {aiAnalysis && (
               <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
                 <p className="font-bold text-emerald-950">
-                  Resultado ({aiAnalysis.mode === "gemini-vision" ? "Gemini Vision" : "Pré-análise Antropométrica"} · Confiança: {aiAnalysis.confidenceLevel})
+                  Resultado ({aiAnalysis.mode === "gemini-vision" ? "Medidas + leitura visual por IA" : "Pré-análise antropométrica"} · Confiança: {aiAnalysis.confidenceLevel})
                 </p>
                 <p className="mt-1 text-emerald-900">
                   <strong>% Gordura estimada:</strong>{" "}
@@ -3093,10 +3169,35 @@ export function AnamnesisWizard({
                 </p>
                 {aiAnalysis.estimatedWaistCm && aiAnalysis.estimatedHipCm && (
                   <p className="mt-1 text-emerald-900">
-                    <strong>Proporções estimadas:</strong> Cintura{" "}
+                    <strong>Medidas usadas no cálculo:</strong> Cintura{" "}
                     {aiAnalysis.estimatedWaistCm} cm · Quadril{" "}
                     {aiAnalysis.estimatedHipCm} cm
                   </p>
+                )}
+                {aiAnalysis.photoMeasurement && aiAnalysis.photoMeasurement.warnings.length > 0 && (
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-amber-950">
+                    <p className="font-semibold">Medição pela silhueta:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {aiAnalysis.photoMeasurement.warnings.map((w) => (
+                        <li key={w}>• {w}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {aiAnalysis.photoQuality && aiAnalysis.photoQuality.some((q) => !q.usable || q.issues.length > 0) && (
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-amber-950">
+                    <p className="font-semibold">Ajustes sugeridos nas fotos:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {aiAnalysis.photoQuality
+                        .filter((q) => !q.usable || q.issues.length > 0)
+                        .map((q) => (
+                          <li key={q.angle}>
+                            • {q.angle === "photo_front" ? "Frontal" : q.angle === "photo_side" ? "Lateral" : "Posterior"}
+                            {q.usable ? "" : " (refazer)"}: {q.issues.join("; ") || "fora do protocolo"}
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
                 )}
                 <ul className="mt-2 space-y-1 text-emerald-950/90">
                   {aiAnalysis.clinicalObservations.map((obs) => (

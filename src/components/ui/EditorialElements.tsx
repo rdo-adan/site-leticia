@@ -37,7 +37,8 @@ export function SectionEyebrow({
       </span>
       <span
         className={cn(
-          "block h-px w-12",
+          "fx-line block h-px w-12",
+          align === "center" && "fx-line--center",
           tone === "light" ? "bg-cream-200/50" : "bg-wine-900/35"
         )}
         aria-hidden="true"
@@ -68,7 +69,7 @@ export function PillCta({
     wine: "bg-wine-900 text-cream-50 hover:bg-wine-800 shadow-soft",
     cream: "bg-cream-200 text-wine-900 hover:bg-cream-50 shadow-soft",
     outline:
-      "border border-wine-900/30 bg-white/80 text-wine-900 hover:border-wine-900 hover:bg-wine-900 hover:text-cream-50",
+      "fx-glass border border-wine-900/25 text-wine-900 hover:border-wine-900 hover:bg-wine-900 hover:text-cream-50",
   }[variant];
 
   const circleStyles = {
@@ -93,7 +94,7 @@ export function PillCta({
   );
 
   const sharedClasses = cn(
-    "fx-shine group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-300 hover:-translate-y-0.5 sm:text-xs",
+    "fx-shine fx-tremble-hover group relative inline-flex items-center justify-between gap-4 overflow-hidden rounded-full py-2.5 pl-6 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.14em] uppercase transition duration-300 hover:-translate-y-0.5 active:scale-[0.98] sm:text-xs",
     styles,
     className
   );
@@ -115,5 +116,36 @@ export function PillCta({
     <Link href={href} className={sharedClasses}>
       {content}
     </Link>
+  );
+}
+
+interface SplitWordsProps {
+  text: string;
+  /** "rise": cada palavra sobe ao carregar. "ink": palavras acendem com a rolagem. */
+  effect: "rise" | "ink";
+}
+
+/**
+ * Divide um texto em palavras para animá-las em sequência (só CSS).
+ * Os espaços continuam no texto, então leitores de tela leem a frase normal.
+ */
+export function SplitWords({ text, effect }: SplitWordsProps) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((word, i) => (
+        // --i é herdado pelos filhos e define o atraso/posição de cada palavra.
+        <span key={`${word}-${i}`} style={{ "--i": i } as React.CSSProperties}>
+          {effect === "rise" ? (
+            <span className="fx-word">
+              <span>{word}</span>
+            </span>
+          ) : (
+            word
+          )}
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
   );
 }

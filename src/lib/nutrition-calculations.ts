@@ -44,6 +44,8 @@ export interface ClinicalNutritionReport {
 
   // Composição Corporal
   bodyFatPercent: number | null;
+  bodyFatUsNavyPercent: number | null;
+  bodyFatDeurenbergPercent: number | null;
   bodyFatMethod: string;
   bodyFatClassification: string;
   leanMassKg: number | null;
@@ -120,6 +122,12 @@ function estimateSleepHours(wake: string, sleep: string): number | null {
   return Number((diff / 60).toFixed(1));
 }
 
+/**
+ * Fórmula US Navy (Hodgdon & Beckett) oficial enviada pela Dra. Letícia,
+ * recebendo medidas em centímetros e convertendo internamente para polegadas (÷ 2,54):
+ * - Homens:   86,010 × log10(cintura - pescoço) - 70,041 × log10(altura) + 36,76
+ * - Mulheres: 163,205 × log10(cintura + quadril - pescoço) - 97,684 × log10(altura) - 78,387
+ */
 function calculateUsNavyBodyFat(params: {
   sex: "female" | "male";
   heightCm: number;
@@ -130,30 +138,44 @@ function calculateUsNavyBodyFat(params: {
   const { sex, heightCm, waistCm, hipCm, neckCm } = params;
   if (!waistCm || !neckCm) return null;
 
+  const heightIn = heightCm / 2.54;
+  const waistIn = waistCm / 2.54;
+  const neckIn = neckCm / 2.54;
+
   if (sex === "male") {
-    const diff = waistCm - neckCm;
-    if (diff <= 5) return null;
+    const diffIn = waistIn - neckIn;
+    if (diffIn <= 2) return null;
     const bf =
-      495 /
-        (1.0324 -
-          0.19077 * Math.log10(diff) +
-          0.15456 * Math.log10(heightCm)) -
-      450;
+      86.01 * Math.log10(diffIn) - 70.041 * Math.log10(heightIn) + 36.76;
     if (!Number.isFinite(bf) || bf < 4 || bf > 60) return null;
     return Number(bf.toFixed(1));
   }
 
   if (!hipCm) return null;
-  const sumDiff = waistCm + hipCm - neckCm;
-  if (sumDiff <= 10) return null;
+  const hipIn = hipCm / 2.54;
+  const sumDiffIn = waistIn + hipIn - neckIn;
+  if (sumDiffIn <= 4) return null;
   const bf =
-    495 /
-      (1.29579 -
-        0.35004 * Math.log10(sumDiff) +
-        0.221 * Math.log10(heightCm)) -
-    450;
+    163.205 * Math.log10(sumDiffIn) - 97.684 * Math.log10(heightIn) - 78.387;
   if (!Number.isFinite(bf) || bf < 8 || bf > 65) return null;
   return Number(bf.toFixed(1));
+}
+
+/**
+ * Fórmula de Deurenberg (1991):
+ * % Gordura ≈ (1,20 × IMC) + (0,23 × idade) − (10,8 × sexo) − 5,4
+ * (sexo = 1 para homens, 0 para mulheres)
+ */
+function calculateDeurenbergBodyFat(
+  bmi: number | null,
+  age: number | null,
+  sex: "female" | "male"
+): number | null {
+  if (bmi === null || age === null) return null;
+  const sexFlag = sex === "male" ? 1 : 0;
+  const bf = 1.2 * bmi + 0.23 * age - 10.8 * sexFlag - 5.4;
+  if (!Number.isFinite(bf)) return null;
+  return Number(Math.max(5, Math.min(60, bf)).toFixed(1));
 }
 
 /**
@@ -204,43 +226,32 @@ export function buildClinicalNutritionReport(
   const weightDeltaToTargetKg =
     weight && targetWeight ? Number((targetWeight - weight).toFixed(1)) : null;
 
-  // Composição corporal: US Navy -> IA por foto -> Deurenberg (IMC + idade + sexo)
+  // Composição corporal: calcula AMBOS os métodos oficiais (US Navy e Deurenberg)
+  // Prioridade principal: US Navy (fita métrica) -> Deurenberg (IMC + idade + sexo) -> estimativa visual IA
+  const bodyFatUsNavyPercent = heightCm
+    ? calculateUsNavyBodyFat({
+        sex,
+        heightCm,
+        waistCm: parseNumericField(answers.waistCm),
+        hipCm: parseNumericField(answers.hipCm),
+        neckCm,
+      })
+    : null;
+
+  const bodyFatDeurenbergPercent = calculateDeurenbergBodyFat(bmi, age, sex);
+
   let bodyFatPercent: number | null = null;
   let bodyFatMethod = "Não calculado";
 
-  if (heightCm) {
-    const navyBf = calculateUsNavyBodyFat({
-      sex,
-      heightCm,
-      waistCm: parseNumericField(answers.waistCm),
-      hipCm: parseNumericField(answers.hipCm),
-      neckCm,
-    });
-
-    if (navyBf !== null) {
-      if (aiAnalysis && aiAnalysis.mode === "gemini-vision") {
-        // Combina fita métrica (70%) + visão computacional (30%) para maior robustez
-        bodyFatPercent = Number(
-          (navyBf * 0.7 + aiAnalysis.estimatedBodyFatMid * 0.3).toFixed(1)
-        );
-        bodyFatMethod = "Fórmula US Navy + Refinamento Visual IA";
-      } else {
-        bodyFatPercent = navyBf;
-        bodyFatMethod = "Fórmula US Navy (Circunferências)";
-      }
-    } else if (aiAnalysis && aiAnalysis.estimatedBodyFatMid > 0) {
-      bodyFatPercent = Number(aiAnalysis.estimatedBodyFatMid.toFixed(1));
-      bodyFatMethod =
-        aiAnalysis.mode === "gemini-vision"
-          ? "Estimativa Visual por IA (Fotos + Antropometria)"
-          : "Estimativa Antropométrica Preliminar (Deurenberg)";
-    } else if (bmi !== null && age !== null) {
-      // Equação de Deurenberg (1991)
-      const sexFactor = sex === "male" ? 1 : 0;
-      const deurenberg = 1.2 * bmi + 0.23 * age - 10.8 * sexFactor - 5.4;
-      bodyFatPercent = Number(Math.max(5, Math.min(60, deurenberg)).toFixed(1));
-      bodyFatMethod = "Equação de Deurenberg (IMC + Idade + Sexo)";
-    }
+  if (bodyFatUsNavyPercent !== null) {
+    bodyFatPercent = bodyFatUsNavyPercent;
+    bodyFatMethod = "US Navy — Circunferências (Hodgdon & Beckett)";
+  } else if (aiAnalysis && aiAnalysis.mode === "gemini-vision" && aiAnalysis.estimatedBodyFatMid > 0) {
+    bodyFatPercent = Number(aiAnalysis.estimatedBodyFatMid.toFixed(1));
+    bodyFatMethod = "Estimativa Visual por Fotos (Gemini Vision)";
+  } else if (bodyFatDeurenbergPercent !== null) {
+    bodyFatPercent = bodyFatDeurenbergPercent;
+    bodyFatMethod = "Deurenberg (1,20×IMC + 0,23×idade − 10,8×sexo − 5,4)";
   }
 
   const fatMassKg =
@@ -624,6 +635,8 @@ export function buildClinicalNutritionReport(
     currentWaterLiters: currentWater,
     waterGapLiters,
     bodyFatPercent,
+    bodyFatUsNavyPercent,
+    bodyFatDeurenbergPercent,
     bodyFatMethod,
     bodyFatClassification:
       bodyFatPercent !== null

@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import {
+  checkRateLimit,
+  getClientIp,
+  validateFileMagicBytes,
+} from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -27,6 +32,13 @@ function sanitizeFilename(name: string): string {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit("dossier-upload", getClientIp(request), 15, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "Muitos uploads por minuto. Aguarde instantes." },
+      { status: 429 }
+    );
+  }
   let formData: FormData;
   try {
     formData = await request.formData();
@@ -103,6 +115,13 @@ export async function POST(request: Request) {
   const safeName = sanitizeFilename(file.name);
   const storagePath = `${user.id}/${orderId}/${category}/${Date.now()}_${safeName}`;
   const buffer = Buffer.from(await file.arrayBuffer());
+
+  if (!validateFileMagicBytes(buffer, file.type)) {
+    return NextResponse.json(
+      { ok: false, error: "Arquivo inválido ou corrompido. Envie um JPG, PNG, WebP ou PDF autêntico." },
+      { status: 400 }
+    );
+  }
 
   const { error: uploadErr } = await admin.storage
     .from("patient-dossiers")

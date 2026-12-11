@@ -20,15 +20,15 @@ import { assetPath, cn, formatBRL } from "@/lib/utils";
 const PLAN_IMAGES: Record<string, { src: string; alt: string }> = {
   "start-nutri": {
     src: "/images/studio/start-nutri.webp",
-    alt: "Dra. Letícia Cabeça — Start Nutri",
+    alt: "Dra. Letícia Cabeça, Start Nutri",
   },
   lc30: {
     src: "/images/studio/lc30-plano.webp",
-    alt: "Dra. Letícia Cabeça — LC30",
+    alt: "Dra. Letícia Cabeça, LC30",
   },
   lc60: {
     src: "/images/studio/lc60-acompanhamento.webp",
-    alt: "Dra. Letícia Cabeça — LC60",
+    alt: "Dra. Letícia Cabeça, LC60",
   },
 };
 
@@ -59,8 +59,13 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
     localizedPlans.find((p) => p.slug === selectedSlug) ?? localizedPlans[0];
 
   return (
-    <section id="planos" className="scroll-mt-16 bg-white py-20 sm:py-28">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <section
+      id="planos"
+      className="relative scroll-mt-16 overflow-hidden bg-gradient-to-b from-white via-cream-50/70 to-white py-20 sm:py-28"
+    >
+      <div className="fx-orb fx-orb--gold -left-20 top-24 h-96 w-96" aria-hidden="true" />
+      <div className="fx-orb fx-orb--wine -right-24 bottom-24 h-96 w-96" aria-hidden="true" />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <FadeIn className="mx-auto max-w-2xl text-center">
           <SectionEyebrow label={t.eyebrow} align="center" />
           <h2 className="mt-5 font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
@@ -82,10 +87,10 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                 <article
                   id={plan.slug}
                   className={cn(
-                    "scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-300 hover:-translate-y-1 hover:shadow-card",
+                    "fx-spotlight fx-tilt scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:shadow-card",
                     isFeatured
-                      ? "card-wine-sheen text-cream-50 shadow-card"
-                      : "border border-cream-300/70 bg-cream-50 text-ink-900 shadow-soft"
+                      ? "card-wine-sheen fx-sheen text-cream-50 shadow-card"
+                      : "fx-glass-card fx-spotlight--light text-ink-900"
                   )}
                 >
                   <div className="relative aspect-[4/3.6] w-full overflow-hidden">
@@ -97,7 +102,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                       className="object-cover object-[center_14%] transition-transform duration-700 hover:scale-[1.03]"
                     />
                     {isFeatured && (
-                      <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/95 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-wine-900 uppercase shadow-xs">
+                      <span className="fx-nudge-periodic absolute right-4 top-4 inline-flex items-center gap-1.5 fx-glass rounded-full px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-wine-900 uppercase">
                         <Sparkles className="h-3 w-3" />
                         {t.mostCompleteBadge}
                       </span>
@@ -231,8 +236,7 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
               className="flex flex-col items-center justify-between gap-6 border-b border-wine-900/10 pb-7 md:flex-row"
             >
               <div>
-                <SectionEyebrow label={t.detailsEyebrow} />
-                <h3 className="mt-3 font-display text-3xl font-medium text-wine-900 sm:text-4xl">
+                <h3 className="font-display text-3xl font-medium text-wine-900 sm:text-4xl">
                   {t.forWhomTitle(activePlan.name)}
                 </h3>
               </div>

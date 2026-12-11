@@ -15,8 +15,10 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  -- service_role (rotas do servidor/webhooks) e admin continuam livres.
-  IF auth.role() = 'service_role' OR public.is_admin() THEN
+  -- SQL Editor (postgres), service_role (rotas do servidor/webhooks) e admin continuam livres.
+  IF session_user IN ('postgres', 'supabase_admin')
+     OR auth.role() = 'service_role'
+     OR public.is_admin() THEN
     RETURN NEW;
   END IF;
 

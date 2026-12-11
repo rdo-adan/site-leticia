@@ -1,33 +1,47 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  Children,
+  cloneElement,
+  isValidElement,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { cn } from "@/lib/utils";
+
+export type RevealDirection = "up" | "left" | "right" | "zoom";
 
 interface FadeInProps {
   children: ReactNode;
   delay?: number;
   y?: number;
+  direction?: RevealDirection;
   /** Mantido para compatibilidade semântica; elementos já visíveis na dobra nunca ficam ocultos. */
   immediate?: boolean;
   className?: string;
 }
 
 /**
- * Reveal leve, 100% hydration-safe:
- * - SSR e primeiro render no cliente são sempre idênticos e visíveis (zero hydration mismatch).
- * - Após montar no cliente, se o usuário não tiver `prefers-reduced-motion: reduce`
- *   e o bloco estiver abaixo da dobra atual, aplica entrada suave via IntersectionObserver.
+ * Reveal direcional com swipe suave, 100% hydration-safe:
+ * - SSR e primeiro render no cliente são sempre idênticos e visíveis.
+ * - Blocos abaixo da dobra entram com deslizamento direcional (up / left / right / zoom) + desfoque que clareia.
  */
 export function FadeIn({
   children,
   delay = 0,
-  y = 14,
+  y = 26,
+  direction = "up",
   immediate = false,
   className,
 }: FadeInProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(false);
   const [transitionReady, setTransitionReady] = useState(false);
+  // Desfoque só em aparelhos com mouse: no celular custa quadros e bateria.
+  const [softBlur, setSoftBlur] = useState(false);
 
   useEffect(() => {
     if (immediate) return;
@@ -37,10 +51,10 @@ export function FadeIn({
     const el = ref.current;
     if (!el) return;
 
-    // Se o elemento já está dentro (ou acima) da tela atual, mantém visível sem piscar.
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.95) return;
+    if (rect.top < window.innerHeight * 0.94) return;
 
+    setSoftBlur(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     setHidden(true);
 
     const observer = new IntersectionObserver(
@@ -51,23 +65,37 @@ export function FadeIn({
           observer.disconnect();
         }
       },
-      { rootMargin: "80px 0px -20px 0px", threshold: 0.01 }
+      { rootMargin: "40px 0px -30px 0px", threshold: 0.02 }
     );
 
     observer.observe(el);
     return () => observer.disconnect();
   }, [immediate]);
 
+  const hiddenTransform =
+    direction === "left"
+      ? "translate3d(-38px, 8px, 0) scale(0.97)"
+      : direction === "right"
+        ? "translate3d(38px, 8px, 0) scale(0.97)"
+        : direction === "zoom"
+          ? "translate3d(0, 18px, 0) scale(0.92)"
+          : `translate3d(0, ${y}px, 0) scale(0.975)`;
+
   return (
     <div
       ref={ref}
       className={cn(
-        transitionReady && "transition-[opacity,transform] duration-500 ease-out",
+        transitionReady &&
+          "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
         className
       )}
       style={
         hidden
-          ? { opacity: 0, transform: `translateY(${y}px)` }
+          ? {
+              opacity: 0,
+              transform: hiddenTransform,
+              filter: softBlur ? "blur(8px)" : undefined,
+            }
           : transitionReady && delay > 0
             ? { transitionDelay: `${Math.round(delay * 1000)}ms` }
             : undefined
@@ -84,22 +112,41 @@ interface StaggerProps {
   staggerDelay?: number;
 }
 
+const STAGGER_STEP = 0.09;
+const STAGGER_MAX_STEPS = 5;
+
 export function StaggerContainer({
   children,
   className,
+  staggerDelay = STAGGER_STEP,
 }: StaggerProps) {
-  return <div className={className}>{children}</div>;
+  let index = 0;
+  return (
+    <div className={className}>
+      {Children.map(children, (child) => {
+        if (!isValidElement(child) || child.type !== StaggerItem) return child;
+        const delay = Math.min(index++, STAGGER_MAX_STEPS) * staggerDelay;
+        return cloneElement(child as ReactElement<StaggerItemProps>, { delay });
+      })}
+    </div>
+  );
+}
+
+interface StaggerItemProps {
+  children: ReactNode;
+  className?: string;
+  direction?: RevealDirection;
+  delay?: number;
 }
 
 export function StaggerItem({
   children,
   className,
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
+  direction = "up",
+  delay = 0,
+}: StaggerItemProps) {
   return (
-    <FadeIn y={12} className={className}>
+    <FadeIn y={28} direction={direction} delay={delay} className={className}>
       {children}
     </FadeIn>
   );

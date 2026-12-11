@@ -9,7 +9,16 @@ import { formatBRL } from "@/lib/utils";
 export interface MealItemRecord {
   id: string;
   food: string;
+  /** Descrição livre ou formatada (ex.: "2 unid · 100 g") */
   quantity: string;
+  /** Campos estruturados preenchidos no Construtor de Dieta por Caixas */
+  qty?: number;
+  unit?: string;
+  weightGrams?: number;
+  kcal?: number;
+  proteinG?: number;
+  carbsG?: number;
+  fatG?: number;
   substitutions: string;
 }
 
@@ -18,6 +27,7 @@ export interface MealBlockRecord {
   time: string;
   name: string;
   kcal: number;
+  notes?: string;
   items: MealItemRecord[];
 }
 
@@ -48,6 +58,8 @@ export interface MealPlanRecord {
 export interface InvoiceRecord {
   id: string;
   orderId: string;
+  patientName?: string;
+  patientEmail?: string;
   referenceYear: number;
   referenceMonth: number;
   planName: string;
@@ -155,10 +167,20 @@ export async function downloadMealPlanPdf(params: {
     y += 11;
 
     for (const item of meal.items) {
+      const macroParts: string[] = [];
+      if (item.weightGrams && item.weightGrams > 0) macroParts.push(`${item.weightGrams} g`);
+      if (item.kcal && item.kcal > 0) macroParts.push(`${item.kcal} kcal`);
+      if (item.proteinG || item.carbsG || item.fatG) {
+        macroParts.push(
+          `P ${item.proteinG ?? 0}g · C ${item.carbsG ?? 0}g · G ${item.fatG ?? 0}g`
+        );
+      }
+      const macroLine = macroParts.length > 0 ? macroParts.join("  |  ") : "";
       const subLines = item.substitutions
         ? doc.splitTextToSize(`Substituições: ${item.substitutions}`, maxWidth - 10)
         : [];
-      const blockH = 6.5 + subLines.length * 3.8 + 2.5;
+      const extraMacroH = macroLine ? 3.8 : 0;
+      const blockH = 6.5 + extraMacroH + subLines.length * 3.8 + 2.5;
       ensureSpace(blockH);
 
       doc.setFillColor(...BRAND_RGB.offWhite);
@@ -169,18 +191,32 @@ export async function downloadMealPlanPdf(params: {
       doc.setTextColor(...BRAND_RGB.wineDark);
       doc.text(`• ${item.food}`, marginX + 3.5, y + 0.5);
 
+      const qtyDisplay =
+        item.quantity?.trim() ||
+        [item.qty, item.unit].filter(Boolean).join(" ") ||
+        (item.weightGrams ? `${item.weightGrams} g` : "");
+
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.4);
       doc.setTextColor(...BRAND_RGB.wine);
-      doc.text(item.quantity, marginX + maxWidth - 3.5, y + 0.5, {
+      doc.text(qtyDisplay, marginX + maxWidth - 3.5, y + 0.5, {
         align: "right",
       });
+
+      let innerY = y + 4.6;
+      if (macroLine) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(7.4);
+        doc.setTextColor(...BRAND_RGB.ink);
+        doc.text(macroLine, marginX + 6.5, innerY);
+        innerY += 3.8;
+      }
 
       if (subLines.length > 0) {
         doc.setFont("helvetica", "italic");
         doc.setFontSize(7.6);
         doc.setTextColor(...BRAND_RGB.muted);
-        doc.text(subLines, marginX + 6.5, y + 4.8);
+        doc.text(subLines, marginX + 6.5, innerY);
       }
 
       y += blockH + 1.8;

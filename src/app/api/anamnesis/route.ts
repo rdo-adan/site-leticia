@@ -8,6 +8,7 @@ import {
   type AnamnesisAnswers,
 } from "@/lib/anamnesis-schema";
 import { buildClinicalNutritionReport } from "@/lib/nutrition-calculations";
+import { checkRateLimit, getClientIp } from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -34,6 +35,26 @@ const aiAnalysisSchema = z.object({
   clinicalObservations: z.array(z.string().max(600)).max(6),
   confidenceLevel: z.enum(["alta", "moderada", "preliminar"]),
   disclaimer: z.string().max(600),
+  method: z.string().max(40).optional(),
+  methodLabel: z.string().max(200).optional(),
+  photoQuality: z
+    .array(
+      z.object({
+        angle: z.enum(["photo_front", "photo_side", "photo_back"]),
+        usable: z.boolean(),
+        issues: z.array(z.string().max(200)).max(5),
+      })
+    )
+    .max(3)
+    .optional(),
+  photoMeasurement: z
+    .object({
+      waistCm: z.number().min(0).max(300).nullable(),
+      hipCm: z.number().min(0).max(300).nullable(),
+      warnings: z.array(z.string().max(300)).max(8),
+    })
+    .nullable()
+    .optional(),
 });
 
 export async function GET(request: Request) {
@@ -86,6 +107,13 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const rl = checkRateLimit("anamnesis-post", getClientIp(request), 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { ok: false, error: "Muitas tentativas de salvamento. Aguarde instantes." },
+      { status: 429 }
+    );
+  }
   let raw: unknown;
   try {
     raw = await request.json();

@@ -5,6 +5,7 @@ import {
   findOrCreateAsaasCustomer,
   getAsaasPixQrCode,
   isAsaasConfigured,
+  isAsaasSandbox,
 } from "@/lib/asaas";
 import { validateCouponServer } from "@/lib/coupons-service";
 import { isValidCpf, stripDigits } from "@/lib/cpf";
@@ -23,6 +24,7 @@ const checkoutSchema = z.object({
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
   whatsapp: z.string().refine((v) => stripDigits(v).length >= 10, "WhatsApp inválido"),
   cityState: z.string().trim().min(2).max(120),
+  country: z.string().trim().min(2).max(80).optional().default(""),
   gender: z.string().trim().min(1).max(60),
   lgpdConsent: z.literal(true),
 });
@@ -58,7 +60,12 @@ export async function POST(request: Request) {
 
     const input = parsed.data;
     const cpfDigits = stripDigits(input.cpf);
-    const phoneDigits = stripDigits(input.whatsapp);
+    const rawPhoneDigits = stripDigits(input.whatsapp);
+    // Normalização canônica do WhatsApp (alinha com Migration 0009: 10 ou 11 dígitos -> prefixo 55)
+    const phoneDigits =
+      rawPhoneDigits.length === 10 || rawPhoneDigits.length === 11
+        ? `55${rawPhoneDigits}`
+        : rawPhoneDigits;
     const normalizedEmail = input.email.toLowerCase();
 
     const fallbackPlan = getDefaultPlanBySlug(input.planSlug);
@@ -142,18 +149,104 @@ export async function POST(request: Request) {
       finalAmountCents = originalAmountCents;
     }
 
-    // 2. Localiza ou cria usuário no Supabase Auth + atualiza perfil e consentimento LGPD
+    // 2. Validação rigorosa de unicidade (1 E-mail, 1 CPF e 1 WhatsApp por cliente)
+    //    ANTES de criar conta no Auth ou cliente no Asaas (evita contas órfãs e sequestro de conta).
     const clientIp =
       request.headers.get("cf-connecting-ip") ||
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
       "unknown";
 
-    let userId: string;
-    const { data: existingProfile } = await admin
+    const sessionClient = await createServerSupabase();
+    const sessionUser = sessionClient
+      ? (await sessionClient.auth.getUser()).data.user
+      : null;
+
+    const { data: existingByEmail } = await admin
       .from("profiles")
-      .select("id, asaas_customer_id")
+      .select("id, role, email, cpf, whatsapp, asaas_customer_id")
       .eq("email", normalizedEmail)
       .maybeSingle();
+
+    // Nunca permite checkout público na conta administrativa da Dra. Letícia
+    if (existingByEmail?.role === "admin") {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Este e-mail pertence à conta administrativa. Utilize um e-mail de paciente para realizar a inscrição.",
+        },
+        { status: 403 }
+      );
+    }
+
+    // Verifica se CPF já pertence a OUTRO cliente
+    const { data: existingByCpf } = await admin
+      .from("profiles")
+      .select("id")
+      .eq("cpf", cpfDigits)
+      .maybeSingle();
+
+    if (
+      existingByCpf?.id &&
+      existingByCpf.id !== existingByEmail?.id
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Não foi possível concluir o cadastro: CPF, WhatsApp ou e-mail já vinculados a outra conta. Faça login em /entrar ou fale com o suporte.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Verifica se WhatsApp já pertence a OUTRO cliente (com ou sem prefixo 55)
+    const phoneVariants = Array.from(
+      new Set([phoneDigits, rawPhoneDigits].filter(Boolean))
+    );
+    const { data: existingByPhoneRows } = await admin
+      .from("profiles")
+      .select("id")
+      .in("whatsapp", phoneVariants)
+      .limit(2);
+
+    const conflictingPhoneOwner = (existingByPhoneRows ?? []).find(
+      (row) => row.id !== existingByEmail?.id
+    );
+    if (conflictingPhoneOwner) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Não foi possível concluir o cadastro: CPF, WhatsApp ou e-mail já vinculados a outra conta. Faça login em /entrar ou fale com o suporte.",
+        },
+        { status: 409 }
+      );
+    }
+
+    // Se o e-mail já existe e tem CPF cadastrado, o CPF informado precisa conferir
+    // (impede que terceiros criem cobranças na conta de outro paciente).
+    const isSameLoggedUser = Boolean(
+      existingByEmail?.id && sessionUser?.id === existingByEmail.id
+    );
+    if (
+      existingByEmail?.id &&
+      existingByEmail.cpf &&
+      existingByEmail.cpf !== cpfDigits &&
+      !isSameLoggedUser
+    ) {
+      return NextResponse.json(
+        {
+          ok: false,
+          error:
+            "Os dados informados não conferem com o cadastro existente. Faça login em /entrar para renovar seu plano.",
+        },
+        { status: 409 }
+      );
+    }
+
+    let userId: string;
+    const existingProfile = existingByEmail;
 
     if (existingProfile?.id) {
       userId = existingProfile.id;
@@ -177,6 +270,59 @@ export async function POST(request: Request) {
       userId = createdUser.user.id;
     }
 
+    // Anti-duplicação: se este cliente já possui uma cobrança PENDENTE idêntica
+    // (mesmo plano + mesma forma de pagamento + mesmo valor) criada nas últimas 24h,
+    // reutiliza o mesmo pedido/Pix em vez de gerar duplicatas no banco e no Asaas.
+    const since24h = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const { data: recentPendingOrder } = await admin
+      .from("orders")
+      .select(
+        "id, asaas_payment_id, asaas_invoice_url, original_amount_cents, discount_amount_cents, final_amount_cents, coupon_code_snapshot"
+      )
+      .eq("user_id", userId)
+      .eq("plan_id", planRow.id)
+      .eq("payment_method", input.billingType)
+      .eq("payment_status", "pending")
+      .eq("final_amount_cents", finalAmountCents)
+      .gte("created_at", since24h)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (recentPendingOrder?.asaas_payment_id) {
+      let existingPix: {
+        encodedImage: string;
+        payload: string;
+        expirationDate: string;
+      } | null = null;
+      if (input.billingType === "PIX") {
+        existingPix = await getAsaasPixQrCode(
+          recentPendingOrder.asaas_payment_id
+        ).catch(() => null);
+      }
+
+      return NextResponse.json(
+        {
+          ok: true,
+          mode: "live",
+          reusedPendingOrder: true,
+          isSandbox: isAsaasSandbox(),
+          orderId: recentPendingOrder.id,
+          planSlug: planRow.slug,
+          planName: planRow.name,
+          billingType: input.billingType,
+          originalAmountCents: recentPendingOrder.original_amount_cents,
+          discountAmountCents: recentPendingOrder.discount_amount_cents,
+          finalAmountCents: recentPendingOrder.final_amount_cents,
+          couponCode: recentPendingOrder.coupon_code_snapshot,
+          asaasPaymentId: recentPendingOrder.asaas_payment_id,
+          invoiceUrl: recentPendingOrder.asaas_invoice_url,
+          pix: existingPix,
+        },
+        { status: 200 }
+      );
+    }
+
     // 3. Cria ou recupera cliente no Asaas
     const asaasCustomerId =
       existingProfile?.asaas_customer_id ||
@@ -188,12 +334,18 @@ export async function POST(request: Request) {
         externalReference: userId,
       }));
 
+    const fullLocation =
+      input.country &&
+      !input.cityState.toLowerCase().includes(input.country.toLowerCase())
+        ? `${input.cityState} — ${input.country}`
+        : input.cityState;
+
     const profileUpdate = {
       full_name: input.fullName,
       cpf: cpfDigits,
       birth_date: input.birthDate,
       whatsapp: phoneDigits,
-      city_state: input.cityState,
+      city_state: fullLocation,
       gender: input.gender,
       lgpd_consent_at: new Date().toISOString(),
       lgpd_consent_version: "v1.0",
@@ -203,18 +355,7 @@ export async function POST(request: Request) {
 
     // Segurança: o checkout é público. Só sobrescreve os dados pessoais de um
     // perfil que JÁ existia se quem está comprando estiver logado como esse
-    // paciente; caso contrário, apenas preenche os campos ainda vazios, para
-    // que ninguém altere CPF, nascimento ou WhatsApp de outra pessoa só por
-    // saber o e-mail dela.
-    let isSameLoggedUser = false;
-    if (existingProfile?.id) {
-      const sessionClient = await createServerSupabase();
-      const sessionUser = sessionClient
-        ? (await sessionClient.auth.getUser()).data.user
-        : null;
-      isSameLoggedUser = sessionUser?.id === existingProfile.id;
-    }
-
+    // paciente; caso contrário, apenas preenche os campos ainda vazios.
     if (!existingProfile?.id || isSameLoggedUser) {
       await admin.from("profiles").update(profileUpdate).eq("id", userId);
     } else {
@@ -296,6 +437,7 @@ export async function POST(request: Request) {
       {
         ok: true,
         mode: "live",
+        isSandbox: isAsaasSandbox(),
         orderId: orderRow.id,
         planSlug: planRow.slug,
         planName: planRow.name,

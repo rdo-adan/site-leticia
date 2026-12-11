@@ -38,6 +38,7 @@ import {
 import { type PatientAppointmentView } from "@/lib/calcom";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { DEFAULT_MATERIALS } from "@/lib/materials-data";
+import { isDemoModeEnabled } from "@/lib/demo-auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
@@ -594,15 +595,22 @@ export function PacienteContent() {
         .eq("id", user.id)
         .maybeSingle();
 
-      const { data: latestOrder } = await supabase
+      // Mostra o pedido pago mais recente; uma renovação ainda não paga não
+      // "esconde" o plano em andamento. Sem pedido pago, mostra o mais recente.
+      const { data: recentOrders } = await supabase
         .from("orders")
         .select(
           "id, final_amount_cents, coupon_code_snapshot, payment_status, clinical_status, plans(slug, name, consultations_count, whatsapp_support_days)"
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .limit(1)
-        .maybeSingle();
+        .limit(10);
+      const latestOrder =
+        (recentOrders ?? []).find(
+          (o) => o.payment_status === "confirmed" || o.payment_status === "received"
+        ) ??
+        recentOrders?.[0] ??
+        null;
 
       if (latestOrder) {
         const p = Array.isArray(latestOrder.plans)
@@ -728,10 +736,13 @@ export function PacienteContent() {
     setAnamnesis(record);
 
     if (!supabaseReady && order) {
+      // Modo demonstração: não grava a análise corporal (dado de saúde) em texto
+      // puro no navegador; ela é recalculada quando o paciente roda a análise.
+      const demoRecord: AnamnesisRecord = { ...record, aiAnalysis: null };
       try {
         window.localStorage.setItem(
           demoAnamnesisKey(order.planSlug),
-          JSON.stringify(record)
+          JSON.stringify(demoRecord)
         );
       } catch {
         // Caso imagens excedam a cota de 5MB do localStorage, persiste sem os binários
@@ -739,7 +750,7 @@ export function PacienteContent() {
           window.localStorage.setItem(
             demoAnamnesisKey(order.planSlug),
             JSON.stringify({
-              ...record,
+              ...demoRecord,
               files: nextFiles.map((f) => ({ ...f, dataUrl: undefined })),
             })
           );
@@ -879,6 +890,30 @@ export function PacienteContent() {
     setUserEmail(null);
     setOrder(null);
   };
+
+  // Sem Supabase e sem modo demonstração explícito: área indisponível
+  // (nunca abre um portal de teste no site publicado).
+  if (!supabaseReady && !isDemoModeEnabled()) {
+    return (
+      <section className="bg-cream-editorial py-12 sm:py-20">
+        <div className="mx-auto max-w-lg rounded-[30px] bg-white p-7 text-center shadow-card sm:p-10">
+          <h1 className="font-display text-3xl font-medium text-wine-900">
+            Área do Paciente em manutenção
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-ink-700">
+            Volte em instantes. Se precisar de algo agora, fale com a Dra. Letícia pelo WhatsApp.
+          </p>
+          <Link
+            href="/"
+            className="mt-6 inline-flex items-center gap-1.5 font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase hover:underline"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {ui.backHome}
+          </Link>
+        </div>
+      </section>
+    );
+  }
 
   // Tela de Login quando Supabase está ativo e paciente ainda não logou
   if (supabaseReady && !checkingAuth && !userEmail) {

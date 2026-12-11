@@ -8,6 +8,9 @@
 !.yarn/releases
 !.yarn/versions
 
+# runtime do MediaPipe copiado de node_modules (scripts/copy-mediapipe.mjs)
+/public/mediapipe/
+
 # next.js
 /.next/
 /out/
@@ -39,3 +42,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Cloudflare (segredos locais do wrangler)
+.dev.vars*
+!.dev.vars.example

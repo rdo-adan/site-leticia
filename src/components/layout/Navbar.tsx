@@ -67,7 +67,8 @@ export function Navbar() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-wine-900/8 bg-white/92 backdrop-blur-md">
+    <header className="fx-header sticky top-0 z-50 border-b border-wine-900/8">
+      <span className="fx-progress" aria-hidden="true" />
       <div className="mx-auto flex h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -123,7 +124,7 @@ export function Navbar() {
               ariaLabel={t.languageAria}
             />
             <Link
-              href="/paciente"
+              href="/entrar"
               className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-wine-900/20 bg-cream-50 px-3.5 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition hover:border-wine-900 hover:bg-cream-200"
             >
               <User className="h-3.5 w-3.5" />
@@ -131,7 +132,7 @@ export function Navbar() {
             </Link>
             <Link
               href="/inscricao"
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition hover:-translate-y-0.5 hover:bg-wine-800"
+              className="fx-magnetic inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition hover:-translate-y-0.5 hover:bg-wine-800"
             >
               {t.enroll}
             </Link>
@@ -164,7 +165,7 @@ export function Navbar() {
       >
           <div
             className={cn(
-              "overflow-hidden bg-white",
+              "overflow-hidden bg-white/95 backdrop-blur-xl",
               open && "border-t border-cream-200 shadow-lg"
             )}
           >
@@ -196,7 +197,7 @@ export function Navbar() {
                   {t.enroll}
                 </Link>
                 <Link
-                  href="/paciente"
+                  href="/entrar"
                   onClick={() => setOpen(false)}
                   className="rounded-full border border-wine-900/25 bg-cream-50 px-4 py-2.5 text-center font-sans text-[11px] font-semibold tracking-[0.12em] text-wine-900 uppercase transition-colors hover:bg-cream-200"
                 >
