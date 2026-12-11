@@ -1,5 +1,6 @@
 import type { jsPDF } from "jspdf";
 import { SITE_CONFIG } from "@/lib/site-config";
+import { assetPath } from "@/lib/utils";
 
 /** Paleta oficial da Dra. Letícia Cabeça (RGB) */
 export const BRAND_RGB = {
@@ -14,6 +15,109 @@ export const BRAND_RGB = {
   amber: [186, 117, 14] as const,
   rose: [182, 46, 72] as const,
 };
+
+/** Imagens da marca carregadas sob demanda (navegador) para os PDFs. */
+interface BrandAssets {
+  logoCream: string | null;
+  logoWine: string | null;
+  letterhead: string | null;
+}
+
+const brandAssets: BrandAssets = {
+  logoCream: null,
+  logoWine: null,
+  letterhead: null,
+};
+let brandAssetsPromise: Promise<BrandAssets> | null = null;
+
+async function fetchAsDataUrl(path: string): Promise<string | null> {
+  try {
+    const res = await fetch(assetPath(path));
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    return await new Promise<string | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () =>
+        resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Carrega a logo atual (creme e vinho) e o papel timbrado oficial.
+ * Chame antes de gerar um PDF; no servidor não faz nada e os PDFs usam o texto "LC".
+ */
+export async function loadBrandAssets(): Promise<BrandAssets> {
+  if (typeof window === "undefined") return brandAssets;
+  if (!brandAssetsPromise) {
+    brandAssetsPromise = (async () => {
+      const [logoCream, logoWine, letterhead] = await Promise.all([
+        fetchAsDataUrl("/brand/logo-lc-creme.png"),
+        fetchAsDataUrl("/brand/logo-lc-vinho.png"),
+        fetchAsDataUrl("/brand/papel-timbrado.jpg"),
+      ]);
+      brandAssets.logoCream = logoCream;
+      brandAssets.logoWine = logoWine;
+      brandAssets.letterhead = letterhead;
+      if (!logoCream || !letterhead) brandAssetsPromise = null;
+      return brandAssets;
+    })();
+  }
+  return brandAssetsPromise;
+}
+
+/**
+ * Página no papel timbrado oficial (Canva da Dra. Letícia): logo no topo,
+ * marca d'água ao centro e faixa de contatos no rodapé.
+ * Devolve a coordenada Y (mm) onde o conteúdo pode começar.
+ * A área útil vai até LETTERHEAD_CONTENT_BOTTOM (acima da faixa de contatos).
+ */
+export const LETTERHEAD_CONTENT_TOP = 46;
+export const LETTERHEAD_CONTENT_BOTTOM = 264;
+
+export function drawLetterheadPage(doc: jsPDF): number {
+  if (brandAssets.letterhead) {
+    doc.addImage(brandAssets.letterhead, "JPEG", 0, 0, 210, 297, "papel-timbrado", "FAST");
+    return LETTERHEAD_CONTENT_TOP;
+  }
+  // Sem a imagem (offline): versão simples com as mesmas cores
+  const [wr, wg, wb] = BRAND_RGB.wine;
+  doc.setTextColor(wr, wg, wb);
+  doc.setFont("times", "normal");
+  doc.setFontSize(16);
+  doc.text(SITE_CONFIG.brandName, 105, 24, { align: "center" });
+  doc.setFontSize(7.5);
+  doc.text("NUTRICIONISTA | DOUTORA EM BIOQUÍMICA", 105, 30, { align: "center" });
+  doc.setFillColor(wr, wg, wb);
+  doc.rect(0, 287, 210, 10, "F");
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.text(
+    `${SITE_CONFIG.whatsappDisplay}  ·  ${SITE_CONFIG.instagramHandle}`,
+    105,
+    282,
+    { align: "center" }
+  );
+  return LETTERHEAD_CONTENT_TOP;
+}
+
+/** Numeração de páginas discreta acima da faixa de contatos do papel timbrado. */
+export function drawLetterheadPageNumbers(doc: jsPDF, note?: string): void {
+  const pageCount = doc.getNumberOfPages();
+  const [mr, mg, mb] = BRAND_RGB.muted;
+  for (let i = 1; i <= pageCount; i += 1) {
+    doc.setPage(i);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7);
+    doc.setTextColor(mr, mg, mb);
+    if (note) doc.text(note, 16, 271);
+    doc.text(`Página ${i} de ${pageCount}`, 194, 271, { align: "right" });
+  }
+}
 
 /**
  * Desenha o cabeçalho oficial de todos os documentos PDF da Dra. Letícia Cabeça:
@@ -36,23 +140,20 @@ export function drawLeticiaPdfHeader(
   doc.setFillColor(cr, cg, cb);
   doc.rect(0, 38, 210, 1.4, "F");
 
-  // Emblema circular Monograma "LC" (Logo oficial vetorial)
-  const cx = 24;
-  const cy = 19;
-  doc.setDrawColor(cr, cg, cb);
-  doc.setLineWidth(0.7);
-  doc.circle(cx, cy, 11.2, "S");
-  doc.setLineWidth(0.3);
-  doc.circle(cx, cy, 9.6, "S");
-
-  doc.setTextColor(or, og, ob);
-  doc.setFont("times", "bold");
-  doc.setFontSize(14.5);
-  doc.text("LC", cx, cy + 1.8, { align: "center" });
-
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(5);
-  doc.text("NUTRIÇÃO", cx, cy + 5.8, { align: "center" });
+  // Logo atual "LC" (creme sobre o vinho); sem a imagem, cai no emblema em texto
+  if (brandAssets.logoCream) {
+    doc.addImage(brandAssets.logoCream, "PNG", 8, 9, 30, 14.85, "logo-lc-creme", "FAST");
+  } else {
+    const cx = 24;
+    const cy = 19;
+    doc.setDrawColor(cr, cg, cb);
+    doc.setLineWidth(0.7);
+    doc.circle(cx, cy, 11.2, "S");
+    doc.setTextColor(or, og, ob);
+    doc.setFont("times", "bold");
+    doc.setFontSize(14.5);
+    doc.text("LC", cx, cy + 1.8, { align: "center" });
+  }
 
   // Textos institucionais ao lado da logo
   const textX = 41;

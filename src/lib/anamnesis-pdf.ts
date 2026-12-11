@@ -12,8 +12,10 @@ import {
   BRAND_RGB,
   drawBmiGauge,
   drawCompositionBar,
-  drawLeticiaPdfFooter,
-  drawLeticiaPdfHeader,
+  drawLetterheadPage,
+  drawLetterheadPageNumbers,
+  LETTERHEAD_CONTENT_BOTTOM,
+  loadBrandAssets,
   drawMacrosBarChart,
 } from "@/lib/pdf-brand";
 import { SITE_URL } from "@/lib/site-config";
@@ -50,21 +52,48 @@ export async function buildAnamnesisPdfBytes({
   report: ClinicalNutritionReport;
 }> {
   const { jsPDF } = await import("jspdf");
+  await loadBrandAssets();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const report = buildClinicalNutritionReport(answers, aiAnalysis);
 
   const marginX = 16;
   const maxWidth = 178;
-  let y = drawLeticiaPdfHeader(
-    doc,
-    "Relatório Clínico Completo & Anamnese",
-    "Índices Nutricionais · Gráficos · Registro Fotográfico · Lista Numerada Chave:Valor"
-  );
+  // Papel timbrado oficial em todas as páginas (modelo pré-consulta da Dra. Letícia)
+  let y = drawLetterheadPage(doc);
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7);
+  doc.setTextColor(...BRAND_RGB.wine);
+  doc.text("ANAMNESE · RELATÓRIO CLÍNICO", marginX, y);
+  y += 7.5;
+  doc.setFont("times", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(...BRAND_RGB.ink);
+  doc.text(patientName || "Paciente", marginX, y);
+  y += 6;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(8);
+  doc.setTextColor(...BRAND_RGB.muted);
+  const issuedLabel = new Date(submittedAt ?? Date.now()).toLocaleDateString("pt-BR");
+  doc.text(`${issuedLabel}  ·  Pré-consulta: ${planName}`, marginX, y);
+  y += 4;
+  doc.setDrawColor(...BRAND_RGB.cream);
+  doc.setLineWidth(0.4);
+  doc.line(marginX, y, marginX + maxWidth, y);
+  y += 4.5;
+  doc.setFontSize(7.2);
+  doc.text("Registro clínico organizado para consulta e acompanhamento", marginX, y);
+  doc.setFont("helvetica", "bold");
+  doc.setTextColor(...BRAND_RGB.ink);
+  doc.text("Histórico · contexto · conduta", marginX + maxWidth, y, { align: "right" });
+  y += 3;
+  doc.line(marginX, y, marginX + maxWidth, y);
+  y += 8;
 
   const ensureSpace = (needed: number) => {
-    if (y + needed > 274) {
+    if (y + needed > LETTERHEAD_CONTENT_BOTTOM) {
       doc.addPage();
-      y = 18;
+      y = drawLetterheadPage(doc);
     }
   };
 
@@ -427,10 +456,14 @@ export async function buildAnamnesisPdfBytes({
     ["Objetivo principal", answers.primaryGoal],
     ["Histórico de dietas anteriores", answers.dietHistory],
     ["Descrição detalhada da meta", answers.goalDetails || "Não informado"],
+    ["Profissão", answers.profession?.trim() || "Não informada"],
+    ["Estado civil", answers.maritalStatus?.trim() || "Não informado"],
     ["Horário que acorda", answers.wakeUpTime],
     ["Horário que dorme", answers.sleepTime],
     ["Qualidade do sono", answers.sleepQuality],
+    ["Horas de sono por noite", answers.sleepHours?.trim() || "Não informado"],
     ["Rotina de trabalho / estudos", answers.workRoutine],
+    ["Descrição da rotina de trabalho", answers.workRoutineDetails?.trim() || "Não informada"],
     ["Consumo médio diário de água", `${answers.waterLiters || "—"} L/dia`],
     ["Nível de estresse atual", answers.stressLevel],
     ["Consumo de álcool", answers.alcoholIntake],
@@ -495,7 +528,7 @@ export async function buildAnamnesisPdfBytes({
     y += blockH;
   });
 
-  drawLeticiaPdfFooter(doc);
+  drawLetterheadPageNumbers(doc, "Documento confidencial (LGPD)");
 
   const arrayBuffer = doc.output("arraybuffer");
   return { bytes: new Uint8Array(arrayBuffer), report };

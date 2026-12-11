@@ -164,10 +164,14 @@ export interface AnamnesisAnswers {
   thighCm: string;
 
   // Etapa 2 — Rotina, Sono, Hidratação e Estilo de Vida
+  profession: string;
+  maritalStatus: string;
   wakeUpTime: string;
   sleepTime: string;
   sleepQuality: SleepQuality;
+  sleepHours: string;
   workRoutine: WorkRoutine;
+  workRoutineDetails: string;
   waterLiters: string;
   stressLevel: StressLevel;
   alcoholIntake: AlcoholIntake;
@@ -227,9 +231,13 @@ export const EMPTY_ANAMNESIS_ANSWERS: AnamnesisAnswers = {
   armCm: "",
   thighCm: "",
 
+  profession: "",
+  maritalStatus: "",
   wakeUpTime: "06:30",
   sleepTime: "22:30",
   sleepQuality: "regular",
+  sleepHours: "",
+  workRoutineDetails: "",
   workRoutine: "escritorio",
   waterLiters: "2.0",
   stressLevel: "moderado",
@@ -304,6 +312,10 @@ const anamnesisBaseSchema = z.object({
   armCm: z.string().max(16),
   thighCm: z.string().max(16),
 
+  profession: z.string().max(120).default(""),
+  maritalStatus: z.string().max(40).default(""),
+  sleepHours: z.string().max(10).default(""),
+  workRoutineDetails: z.string().max(1200).default(""),
   wakeUpTime: z.string().max(10),
   sleepTime: z.string().max(10),
   sleepQuality: z.enum([

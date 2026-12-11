@@ -7,6 +7,7 @@ import {
   ArrowRight,
   Calendar,
   CalendarCheck2,
+  CalendarPlus,
   CheckCircle2,
   ClipboardCheck,
   CreditCard,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import { AnamnesisWizard } from "@/components/patient/AnamnesisWizard";
 import { DietPlanPanel } from "@/components/patient/DietPlanPanel";
+import { ExtraConsultationPanel } from "@/components/patient/ExtraConsultationPanel";
 import { InvoicesPanel } from "@/components/patient/InvoicesPanel";
 import { SchedulePanel } from "@/components/patient/SchedulePanel";
 import { DEMO_ORDER_STORAGE_KEY } from "@/components/sections/InscricaoContent";
@@ -43,7 +45,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 type PlanSlug = "start-nutri" | "lc30" | "lc60";
-type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule";
+type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra";
 
 interface PatientOrderView {
   rawOrderId: string;
@@ -153,6 +155,7 @@ const COPY: Record<
       diet: string;
       invoices: string;
       schedule: string;
+      extra: string;
     };
     noOrderTitle: string;
     noOrderBody: string;
@@ -221,6 +224,7 @@ const COPY: Record<
       diet: "Dieta & Compras",
       invoices: "Faturas",
       schedule: "Agenda",
+      extra: "Consulta avulsa",
     },
     noOrderTitle: "Nenhuma inscrição encontrada ainda",
     noOrderBody:
@@ -302,6 +306,7 @@ const COPY: Record<
       diet: "Diet & Shopping",
       invoices: "Invoices",
       schedule: "Schedule",
+      extra: "Extra consultation",
     },
     noOrderTitle: "No active enrollment found yet",
     noOrderBody:
@@ -383,6 +388,7 @@ const COPY: Record<
       diet: "Dieta y Compras",
       invoices: "Facturas",
       schedule: "Agenda",
+      extra: "Consulta adicional",
     },
     noOrderTitle: "Todavía no hay inscripciones activas",
     noOrderBody:
@@ -1260,6 +1266,20 @@ export function PacienteContent() {
                   )}
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => setActiveView("extra")}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
+                  activeView === "extra"
+                    ? "bg-wine-900 text-cream-50"
+                    : "text-wine-900 hover:bg-cream-100"
+                )}
+              >
+                <CalendarPlus className="h-3.5 w-3.5" />
+                {ui.tabs.extra}
+              </button>
             </div>
 
             {activeView === "anamnesis" ? (
@@ -1300,6 +1320,12 @@ export function PacienteContent() {
                 amountCents={order.finalAmountCents}
                 patientName={order.customerName}
                 patientEmail={order.customerEmail}
+                onBack={() => setActiveView("overview")}
+              />
+            ) : activeView === "extra" ? (
+              <ExtraConsultationPanel
+                orderId={supabaseReady ? order.rawOrderId : null}
+                patientName={order.customerName}
                 onBack={() => setActiveView("overview")}
               />
             ) : activeView === "schedule" && order.consultationsCount > 0 ? (
