@@ -44,11 +44,17 @@ export function DietPlanPanel({
   patientName,
   onBack,
 }: DietPlanPanelProps) {
+  // No site real (Supabase), nunca mostrar a dieta de demonstração: o paciente
+  // só vê o plano que a Dra. Letícia publicou.
+  const [liveMode] = useState(() => isSupabaseConfigured());
+  const [livePlanState, setLivePlanState] = useState<"loading" | "ready" | "empty">(
+    "loading"
+  );
   const [mealPlan, setMealPlan] = useState<MealPlanRecord>(() =>
     loadDemoMealPlan(orderId)
   );
   const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
-    loadDemoComments(orderId)
+    liveMode ? [] : loadDemoComments(orderId)
   );
   const [subTab, setSubTab] = useState<"diet" | "shopping" | "comments">("diet");
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -71,7 +77,10 @@ export function DietPlanPanel({
         const res = await fetch(
           `/api/patient/meal-plan?orderId=${encodeURIComponent(orderId)}`
         ).catch(() => null);
-        if (!res?.ok) return;
+        if (!res?.ok) {
+          setLivePlanState((prev) => (prev === "ready" ? prev : "empty"));
+          return;
+        }
         const data = (await res.json()) as {
           ok?: boolean;
           mealPlan?: MealPlanRecord | null;
@@ -80,6 +89,9 @@ export function DietPlanPanel({
         if (data.ok && data.mealPlan) {
           setMealPlan(data.mealPlan);
           setComments(data.comments ?? []);
+          setLivePlanState("ready");
+        } else {
+          setLivePlanState((prev) => (prev === "ready" ? prev : "empty"));
         }
       };
 
@@ -212,6 +224,35 @@ export function DietPlanPanel({
       setDownloadingPdf(null);
     }
   };
+
+  if (liveMode && livePlanState !== "ready") {
+    return (
+      <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-10">
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase hover:underline"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Voltar ao Painel do Paciente
+        </button>
+        <div className="mt-8 flex flex-col items-center gap-3 text-center">
+          <Utensils className="h-8 w-8 text-wine-900" />
+          <h2 className="font-display text-2xl font-medium text-wine-900">
+            {livePlanState === "loading"
+              ? "Carregando seu plano alimentar..."
+              : "Seu plano alimentar ainda está sendo preparado"}
+          </h2>
+          {livePlanState === "empty" && (
+            <p className="max-w-md text-sm leading-relaxed text-ink-700">
+              Assim que a Dra. Letícia publicar a sua dieta, ela aparece aqui
+              automaticamente e você recebe um aviso por e-mail.
+            </p>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-10">

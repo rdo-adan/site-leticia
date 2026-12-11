@@ -78,9 +78,11 @@ function createBlankPost(): NewsPostItem {
 
 interface AdminNewsManagerProps {
   onFlashSuccess: (msg: string) => void;
+  onFlashError?: (msg: string) => void;
 }
 
-export function AdminNewsManager({ onFlashSuccess }: AdminNewsManagerProps) {
+export function AdminNewsManager({ onFlashSuccess,
+  onFlashError }: AdminNewsManagerProps) {
   const [feed, setFeed] = useState<NewsFeedState>(DEFAULT_NEWS_FEED);
   const [draft, setDraft] = useState<NewsPostItem>(createBlankPost);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -168,8 +170,12 @@ export function AdminNewsManager({ onFlashSuccess }: AdminNewsManagerProps) {
   const persistFeed = async (next: NewsFeedState, msg: string) => {
     setSaving(true);
     setFeed(next);
-    await saveStudioSetting("news_feed", next);
+    const res = await saveStudioSetting("news_feed", next);
     setSaving(false);
+    if (!res.ok) {
+      onFlashError?.("Não foi possível salvar no servidor. Confira a conexão e tente de novo.");
+      return;
+    }
     onFlashSuccess(msg);
   };
 

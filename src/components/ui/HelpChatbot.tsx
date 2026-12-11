@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ExternalLink,
@@ -854,6 +855,13 @@ interface HistoryEntry {
 }
 
 export function HelpChatbot() {
+  const pathname = usePathname();
+  // No painel da nutricionista o botão flutuante cobria ações da tela.
+  if (pathname?.startsWith("/admin")) return null;
+  return <HelpChatbotWidget />;
+}
+
+function HelpChatbotWidget() {
   const { locale } = useLanguage();
   const ui = CHAT_CONTENT[locale];
 

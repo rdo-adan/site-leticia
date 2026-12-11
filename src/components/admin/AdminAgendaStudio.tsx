@@ -48,11 +48,13 @@ const STATUS_BADGE: Record<
 interface AdminAgendaStudioProps {
   patients: AdminPatientRecord[];
   onFlashSuccess: (msg: string) => void;
+  onFlashError?: (msg: string) => void;
 }
 
 export function AdminAgendaStudio({
   patients,
   onFlashSuccess,
+  onFlashError,
 }: AdminAgendaStudioProps) {
   const [config, setConfig] = useState<AgendaConfigState>(DEFAULT_AGENDA_CONFIG);
   const [saving, setSaving] = useState(false);
@@ -86,8 +88,12 @@ export function AdminAgendaStudio({
   const persist = async (next: AgendaConfigState, msg: string) => {
     setSaving(true);
     setConfig(next);
-    await saveStudioSetting("scheduling", next);
+    const res = await saveStudioSetting("scheduling", next);
     setSaving(false);
+    if (!res.ok) {
+      onFlashError?.("Não foi possível salvar no servidor. Confira a conexão e tente de novo.");
+      return;
+    }
     onFlashSuccess(msg);
   };
 

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApiContext } from "@/lib/admin-auth-server";
+import { isDemoModeEnabled } from "@/lib/demo-auth";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { type NewsPostLocaleOverride } from "@/lib/studio-store";
 
@@ -151,7 +152,7 @@ export async function POST(request: Request) {
   }
 
   const ctx = await requireAdminApiContext();
-  if (ctx.status !== "ok" && ctx.status !== "preview") {
+  if (ctx.status !== "ok" && !(ctx.status === "preview" && isDemoModeEnabled())) {
     return NextResponse.json(
       { ok: false, error: "Acesso restrito à administração." },
       { status: 403 }

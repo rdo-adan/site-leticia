@@ -34,12 +34,14 @@ interface AdminAccountStudioProps {
   currentLoginEmail: string;
   onLoginEmailUpdated: (email: string) => void;
   onFlashSuccess: (msg: string) => void;
+  onFlashError?: (msg: string) => void;
 }
 
 export function AdminAccountStudio({
   currentLoginEmail,
   onLoginEmailUpdated,
   onFlashSuccess,
+  onFlashError,
 }: AdminAccountStudioProps) {
   const supabaseReady = isSupabaseConfigured();
   const [brand, setBrand] = useState<BrandProfileConfig>(DEFAULT_BRAND_PROFILE);
@@ -175,11 +177,15 @@ export function AdminAccountStudio({
   const handleSaveBrandAndBanner = async (e: React.FormEvent) => {
     e.preventDefault();
     setSavingProfile(true);
-    await Promise.all([
+    const results = await Promise.all([
       saveStudioSetting("profile_brand", brand),
       saveStudioSetting("announcement", announcement),
     ]);
     setSavingProfile(false);
+    if (results.some((r) => !r.ok)) {
+      onFlashError?.("Não foi possível salvar no servidor. Confira a conexão e tente de novo.");
+      return;
+    }
     onFlashSuccess(
       "Perfil profissional, canais, notificações e faixa de aviso da Home atualizados!"
     );

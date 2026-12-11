@@ -24,11 +24,9 @@ import {
   clearDemoSession,
   evaluatePasswordStrength,
   getDemoSession,
-  INITIAL_DEMO_ADMIN_EMAIL,
-  INITIAL_DEMO_ADMIN_PASSWORD,
-  INITIAL_DEMO_PATIENT_EMAIL,
-  INITIAL_DEMO_PATIENT_PASSWORD,
+  isDemoModeEnabled,
   registerDemoPatientAccount,
+  startDemoSession,
   type DemoSession,
 } from "@/lib/demo-auth";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
@@ -174,8 +172,15 @@ export function EntrarContent() {
   const { locale } = useLanguage();
   const ui = COPY[locale];
   const supabaseReady = isSupabaseConfigured();
+  const demoMode = isDemoModeEnabled();
+  // Sem Supabase e sem modo demonstração ligado: login fica indisponível
+  // (nunca cai num "modo teste" por esquecimento de variável no deploy).
+  const loginUnavailable = !supabaseReady && !demoMode;
 
   const [tab, setTab] = useState<AuthTab>("password");
+  // Redefinição de senha: o link do e-mail volta para /entrar já logado
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -200,8 +205,18 @@ export function EntrarContent() {
     const supabase = createClient();
     if (!supabase) return;
 
+    const fromResetLink =
+      new URLSearchParams(window.location.search).get("redefinir") === "1";
+    const { data: authListener } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
+    });
+
     supabase.auth.getUser().then(async ({ data: { user } }) => {
       if (!user) return;
+      if (fromResetLink) {
+        setRecoveryMode(true);
+        return;
+      }
       const { data: profile } = await supabase
         .from("profiles")
         .select("role, full_name")
@@ -215,7 +230,43 @@ export function EntrarContent() {
         loggedInAt: new Date().toISOString(),
       });
     });
+
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
   }, [supabaseReady]);
+
+  const handleSetNewPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    const strength = evaluatePasswordStrength(newPassword);
+    if (!strength.valid) {
+      setError("A senha precisa ter pelo menos 8 caracteres, 1 letra maiúscula e 1 número.");
+      return;
+    }
+    const supabase = createClient();
+    if (!supabase) return;
+    setLoading(true);
+    const { error: updErr } = await supabase.auth.updateUser({ password: newPassword });
+    setLoading(false);
+    if (updErr) {
+      setError("Não foi possível salvar a nova senha. Peça um novo link e tente de novo.");
+      return;
+    }
+    setRecoveryMode(false);
+    setNewPassword("");
+    window.history.replaceState(null, "", "/entrar");
+    setInfoMessage("Senha atualizada! Você já está conectado(a).");
+    const { data: { user } } = await supabase.auth.getUser();
+    if (user) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .maybeSingle();
+      router.push(profile?.role === "admin" ? "/admin" : "/paciente");
+    }
+  };
 
   const passwordStrength = evaluatePasswordStrength(password);
 
@@ -254,7 +305,7 @@ export function EntrarContent() {
       if (tab === "reset") {
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(
           normalizedEmail,
-          { redirectTo: `${window.location.origin}/entrar` }
+          { redirectTo: `${window.location.origin}/entrar?redefinir=1` }
         );
         setLoading(false);
         if (resetErr) {
@@ -355,7 +406,7 @@ export function EntrarContent() {
     if (tab === "magic") {
       setLoading(false);
       setInfoMessage(
-        "No Modo Demonstração, use a aba 'E-mail e senha' para entrar como Dra. Letícia ou Paciente."
+        "Na demonstração, use os botões abaixo para ver o painel."
       );
       return;
     }
@@ -407,17 +458,10 @@ export function EntrarContent() {
     setActiveSession(null);
   };
 
-  const fillDemoCreds = (who: "admin" | "patient") => {
-    setTab("password");
-    setError(null);
-    setInfoMessage(null);
-    if (who === "admin") {
-      setEmail(INITIAL_DEMO_ADMIN_EMAIL);
-      setPassword(INITIAL_DEMO_ADMIN_PASSWORD);
-    } else {
-      setEmail(INITIAL_DEMO_PATIENT_EMAIL);
-      setPassword(INITIAL_DEMO_PATIENT_PASSWORD);
-    }
+  const enterDemo = async (who: "admin" | "patient") => {
+    const session = await startDemoSession(who);
+    if (!session) return;
+    router.push(who === "admin" ? "/admin" : "/paciente");
   };
 
   return (
@@ -439,7 +483,48 @@ export function EntrarContent() {
             </span>
           </div>
 
-          {mfaPendingFactorId ? (
+          {loginUnavailable ? (
+            <div className="mt-6 space-y-3">
+              <h1 className="font-display text-3xl font-medium text-wine-900">
+                Acesso temporariamente indisponível
+              </h1>
+              <p className="text-sm leading-relaxed text-ink-700">
+                A área de login está em manutenção. Se você já é paciente, fale com a
+                Dra. Letícia pelo WhatsApp que ela te ajuda.
+              </p>
+            </div>
+          ) : recoveryMode ? (
+            <form onSubmit={handleSetNewPassword} className="mt-5 space-y-4">
+              <h1 className="font-display text-3xl font-medium text-wine-900">
+                Crie sua nova senha
+              </h1>
+              <p className="text-xs leading-relaxed text-ink-700">
+                Use pelo menos 8 caracteres, com 1 letra maiúscula e 1 número.
+              </p>
+              {error && (
+                <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800">
+                  {error}
+                </p>
+              )}
+              <input
+                type="password"
+                required
+                autoComplete="new-password"
+                autoFocus
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Nova senha"
+                className="w-full rounded-2xl border border-cream-300 bg-cream-50/50 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-full bg-wine-900 py-3.5 font-sans text-xs font-bold tracking-[0.14em] text-cream-50 uppercase shadow-soft hover:bg-wine-800 disabled:opacity-60"
+              >
+                {loading ? "Salvando..." : "Salvar nova senha"}
+              </button>
+            </form>
+          ) : mfaPendingFactorId ? (
             <form
               onSubmit={async (e) => {
                 e.preventDefault();
@@ -750,50 +835,27 @@ export function EntrarContent() {
                 )}
               </form>
 
-              {/* Atalho exclusivo do Modo Demonstração (desaparece automaticamente em produção com Supabase) */}
-              {!supabaseReady && (
+              {/* Atalho do Modo Demonstração: só aparece com NEXT_PUBLIC_DEMO_MODE=true e sem Supabase */}
+              {demoMode && (
                 <div className="mt-6 rounded-2xl border border-wine-900/15 bg-cream-50 p-4">
                   <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.14em] text-wine-900 uppercase">
                     <Sparkles className="h-3.5 w-3.5" />
-                    Acesso Rápido de Teste (Modo Demonstração)
-                  </p>
-                  <p className="mt-1 text-[11px] leading-relaxed text-ink-700">
-                    Como o Supabase ainda não está conectado, use os acessos
-                    iniciais abaixo (a Dra. Letícia pode alterar o login e a
-                    senha dela dentro do painel em{" "}
-                    <strong>Minha Conta & Segurança</strong>):
+                    Demonstração (dados fictícios)
                   </p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     <button
                       type="button"
-                      onClick={() => fillDemoCreds("admin")}
-                      className="rounded-xl border border-wine-900/20 bg-white px-3 py-2 text-left text-[11px] transition-colors hover:border-wine-900"
+                      onClick={() => enterDemo("admin")}
+                      className="rounded-xl border border-wine-900/20 bg-white px-3 py-2 text-left text-[11px] font-bold text-wine-900 transition-colors hover:border-wine-900"
                     >
-                      <span className="block font-bold text-wine-900">
-                        Dra. Letícia (Nutricionista)
-                      </span>
-                      <span className="block truncate text-ink-600">
-                        {INITIAL_DEMO_ADMIN_EMAIL}
-                      </span>
-                      <span className="block text-[10px] text-ink-500">
-                        Senha inicial: {INITIAL_DEMO_ADMIN_PASSWORD}
-                      </span>
+                      Ver painel da nutricionista
                     </button>
-
                     <button
                       type="button"
-                      onClick={() => fillDemoCreds("patient")}
-                      className="rounded-xl border border-wine-900/20 bg-white px-3 py-2 text-left text-[11px] transition-colors hover:border-wine-900"
+                      onClick={() => enterDemo("patient")}
+                      className="rounded-xl border border-wine-900/20 bg-white px-3 py-2 text-left text-[11px] font-bold text-wine-900 transition-colors hover:border-wine-900"
                     >
-                      <span className="block font-bold text-wine-900">
-                        Paciente (Teste)
-                      </span>
-                      <span className="block truncate text-ink-600">
-                        {INITIAL_DEMO_PATIENT_EMAIL}
-                      </span>
-                      <span className="block text-[10px] text-ink-500">
-                        Senha: {INITIAL_DEMO_PATIENT_PASSWORD}
-                      </span>
+                      Ver área do paciente
                     </button>
                   </div>
                 </div>

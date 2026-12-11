@@ -173,3 +173,52 @@ export async function DELETE(request: Request) {
 
   return NextResponse.json({ ok: true, mode: "live" });
 }
+
+const updatePatientSchema = z.object({
+  orderId: z.string().uuid(),
+  clinicalStatus: z
+    .enum([
+      "awaiting_payment",
+      "awaiting_anamnesis",
+      "awaiting_schedule",
+      "in_preparation",
+      "delivered_dietsystem",
+      "completed",
+      "cancelled",
+    ])
+    .optional(),
+  notes: z.string().max(600).optional(),
+});
+
+/** PATCH /api/admin/patients — atualiza status clínico e/ou anotações do pedido. */
+export async function PATCH(request: Request) {
+  const ctx = await requireAdminApiContext();
+  if (ctx.status === "preview") {
+    return NextResponse.json({ ok: true, mode: "preview" });
+  }
+  if (ctx.status !== "ok") {
+    return NextResponse.json({ ok: false, error: "Acesso restrito." }, { status: 403 });
+  }
+
+  const parsed = updatePatientSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success || (!parsed.data.clinicalStatus && parsed.data.notes === undefined)) {
+    return NextResponse.json({ ok: false, error: "Dados inválidos." }, { status: 400 });
+  }
+
+  const update: Record<string, unknown> = {};
+  if (parsed.data.clinicalStatus) update.clinical_status = parsed.data.clinicalStatus;
+  if (parsed.data.notes !== undefined) update.admin_notes = parsed.data.notes;
+
+  const { data, error } = await ctx.admin
+    .from("orders")
+    .update(update)
+    .eq("id", parsed.data.orderId)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return NextResponse.json({ ok: false, error: "Erro ao atualizar paciente." }, { status: 500 });
+  }
+
+  return NextResponse.json({ ok: true, mode: "live" });
+}

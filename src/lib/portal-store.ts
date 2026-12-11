@@ -36,6 +36,7 @@ export interface AdminPatientRecord {
   planName: string;
   amountCents: number;
   clinicalStatus:
+    | "awaiting_payment"
     | "awaiting_anamnesis"
     | "awaiting_schedule"
     | "in_preparation"

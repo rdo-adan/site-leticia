@@ -5,8 +5,16 @@ export async function requireAdminApiContext() {
   const supabase = await createServerSupabase();
   const admin = createAdminSupabase();
 
-  if (!supabase || !admin) {
+  // "preview" só quando o Supabase público nem foi configurado (site estático / demo).
+  if (!supabase) {
     return { status: "preview" as const, userId: null, admin: null };
+  }
+
+  // Supabase configurado mas sem SUPABASE_SERVICE_ROLE_KEY no servidor: é erro de
+  // configuração do deploy, não modo demonstração. Bloqueia em vez de "fingir" sucesso.
+  if (!admin) {
+    console.error("[admin-auth] SUPABASE_SERVICE_ROLE_KEY ausente no servidor.");
+    return { status: "misconfigured" as const, userId: null, admin: null };
   }
 
   const {

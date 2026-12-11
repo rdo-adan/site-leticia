@@ -75,19 +75,25 @@ export async function POST(request: Request) {
       const found = items?.find(
         (m) => m.id === input.materialId || m.slug === input.materialId
       );
-      if (found) {
-        if (found.pricingMode !== "paid_store") {
-          return NextResponse.json(
-            { ok: false, error: "Este material não está configurado para venda avulsa." },
-            { status: 400 }
-          );
-        }
-        officialTitle = found.title;
-        officialPriceCents =
-          found.promoPriceCents && found.promoPriceCents > 0
-            ? found.promoPriceCents
-            : found.priceCents;
+      // Sem material cadastrado no servidor não há preço oficial: nunca cobra o
+      // valor enviado pelo navegador (permitiria pagar R$ 5 por qualquer item).
+      if (!found || !found.isPublished) {
+        return NextResponse.json(
+          { ok: false, error: "Material não encontrado ou indisponível para venda." },
+          { status: 404 }
+        );
       }
+      if (found.pricingMode !== "paid_store") {
+        return NextResponse.json(
+          { ok: false, error: "Este material não está configurado para venda avulsa." },
+          { status: 400 }
+        );
+      }
+      officialTitle = found.title;
+      officialPriceCents =
+        found.promoPriceCents && found.promoPriceCents > 0
+          ? found.promoPriceCents
+          : found.priceCents;
 
       // Registra lead da compra em `public.leads`
       await admin.from("leads").insert({
@@ -98,6 +104,14 @@ export async function POST(request: Request) {
         message: `Compra de material: ${officialTitle} (${input.billingType} · R$ ${(officialPriceCents / 100).toFixed(2)})`,
         lgpd_consent: true,
       });
+    }
+
+    if (!admin && asaasReady) {
+      // Cobrança real exige preço conferido no banco.
+      return NextResponse.json(
+        { ok: false, error: "Venda de materiais indisponível no momento." },
+        { status: 503 }
+      );
     }
 
     const purchaseCode = `MAT-${Date.now().toString(36).toUpperCase()}`;

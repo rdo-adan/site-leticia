@@ -111,3 +111,56 @@ export async function PATCH(request: Request) {
 
   return NextResponse.json({ ok: true, mode: "live", invoice: updated });
 }
+
+const createInvoiceSchema = z.object({
+  orderId: z.string().uuid(),
+  referenceYear: z.number().int().min(2024).max(2100),
+  referenceMonth: z.number().int().min(1).max(12),
+  amountCents: z.number().int().min(0).max(500_000),
+});
+
+/** POST /api/admin/invoices — Dra. Letícia lança uma fatura mensal manual para um pedido. */
+export async function POST(request: Request) {
+  const ctx = await requireAdminApiContext();
+  if (ctx.status === "preview") {
+    return NextResponse.json({ ok: true, mode: "preview" });
+  }
+  if (ctx.status !== "ok") {
+    return NextResponse.json({ ok: false, error: "Acesso restrito." }, { status: 403 });
+  }
+
+  const parsed = createInvoiceSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ ok: false, error: "Dados da fatura inválidos." }, { status: 400 });
+  }
+  const p = parsed.data;
+
+  const { data: order } = await ctx.admin
+    .from("orders")
+    .select("id, user_id, plans(name)")
+    .eq("id", p.orderId)
+    .maybeSingle();
+  if (!order) {
+    return NextResponse.json({ ok: false, error: "Pedido não encontrado." }, { status: 404 });
+  }
+  const plan = Array.isArray(order.plans) ? order.plans[0] : order.plans;
+
+  const { error } = await ctx.admin.from("invoices").insert({
+    order_id: order.id,
+    user_id: order.user_id,
+    reference_year: p.referenceYear,
+    reference_month: p.referenceMonth,
+    plan_name: plan?.name ?? "Plano",
+    amount_cents: p.amountCents,
+    due_date: `${p.referenceYear}-${String(p.referenceMonth).padStart(2, "0")}-10`,
+  });
+
+  if (error) {
+    return NextResponse.json(
+      { ok: false, error: "Já existe fatura deste mês para o paciente, ou houve erro ao salvar." },
+      { status: 409 }
+    );
+  }
+
+  return NextResponse.json({ ok: true, mode: "live" });
+}

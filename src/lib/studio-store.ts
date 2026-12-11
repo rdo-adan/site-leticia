@@ -9,6 +9,8 @@
  * e faz fallback transparente para `localStorage` + `BroadcastChannel` no modo demo.
  */
 
+import { isSupabaseConfigured } from "@/lib/supabase/client";
+
 export type StudioThemeId =
   | "wine"
   | "champagne"
@@ -636,6 +638,13 @@ export function saveLocalSetting<T>(
 ) {
   if (typeof window === "undefined") return;
   try {
+    // No site real, a agenda (com nome/e-mail/WhatsApp de pacientes) não fica
+    // gravada no navegador: só o Supabase guarda esses dados.
+    if (key === "scheduling" && isSupabaseConfigured()) {
+      window.localStorage.removeItem(`${LS_PREFIX}${key}`);
+      if (broadcast) broadcastStudioUpdate(key);
+      return;
+    }
     window.localStorage.setItem(`${LS_PREFIX}${key}`, JSON.stringify(value));
     if (broadcast) {
       broadcastStudioUpdate(key);
@@ -685,5 +694,7 @@ export async function saveStudioSetting<T>(
   } catch {
     // fallback local
   }
+  // No site real, falha ao salvar no servidor é erro (não "salvo só no navegador").
+  if (isSupabaseConfigured()) return { ok: false, mode: "live" };
   return { ok: true, mode: "preview" };
 }
