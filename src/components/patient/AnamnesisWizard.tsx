@@ -2226,6 +2226,38 @@ export function AnamnesisWizard({
       {/* ================================================================= */}
       {step === 1 && (
         <div className="mt-6 space-y-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block font-sans text-xs font-semibold text-wine-900">
+                Qual sua profissão?
+              </label>
+              <input
+                type="text"
+                value={answers.profession ?? ""}
+                onChange={(e) => updateField("profession", e.target.value)}
+                placeholder="Ex.: professora, enfermeira, estudante"
+                maxLength={120}
+                className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/50 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block font-sans text-xs font-semibold text-wine-900">
+                Estado civil
+              </label>
+              <select
+                value={answers.maritalStatus ?? ""}
+                onChange={(e) => updateField("maritalStatus", e.target.value)}
+                className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/50 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+              >
+                <option value="">Prefiro não informar</option>
+                <option value="Solteira(o)">Solteira(o)</option>
+                <option value="Casada(o) / união estável">Casada(o) / união estável</option>
+                <option value="Divorciada(o) / separada(o)">Divorciada(o) / separada(o)</option>
+                <option value="Viúva(o)">Viúva(o)</option>
+              </select>
+            </div>
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="block font-sans text-xs font-semibold text-wine-900">
@@ -2297,6 +2329,21 @@ export function AnamnesisWizard({
             </div>
           </div>
 
+          <div className="max-w-xs">
+            <label className="block font-sans text-xs font-semibold text-wine-900">
+              Quantas horas de sono por noite?
+            </label>
+            <input
+              type="text"
+              inputMode="decimal"
+              value={answers.sleepHours ?? ""}
+              onChange={(e) => updateField("sleepHours", e.target.value)}
+              placeholder="Ex.: 7"
+              maxLength={10}
+              className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/50 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+            />
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block font-sans text-xs font-semibold text-wine-900">
@@ -2339,6 +2386,20 @@ export function AnamnesisWizard({
                 ))}
               </div>
             </div>
+          </div>
+
+          <div>
+            <label className="block font-sans text-xs font-semibold text-wine-900">
+              Descreva sua rotina de trabalho
+            </label>
+            <textarea
+              rows={3}
+              value={answers.workRoutineDetails ?? ""}
+              onChange={(e) => updateField("workRoutineDetails", e.target.value)}
+              placeholder="Ex.: trabalho das 8h às 17h sentada, almoço fora, 2 plantões noturnos por semana"
+              maxLength={1200}
+              className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/50 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+            />
           </div>
 
           {/* Álcool, Cafeína e Tabagismo */}

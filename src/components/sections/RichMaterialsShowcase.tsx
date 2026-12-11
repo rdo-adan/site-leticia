@@ -31,6 +31,7 @@ import {
   BRAND_RGB,
   drawLeticiaPdfFooter,
   drawLeticiaPdfHeader,
+  loadBrandAssets,
 } from "@/lib/pdf-brand";
 import { sanitizeSafeHref } from "@/lib/security";
 import {
@@ -162,6 +163,7 @@ function RecursiveBlockViewer({
 
 async function downloadRichMaterialPdf(mat: RichCustomMaterial) {
   const { jsPDF } = await import("jspdf");
+  await loadBrandAssets();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const marginX = 16;
   const maxWidth = 178;

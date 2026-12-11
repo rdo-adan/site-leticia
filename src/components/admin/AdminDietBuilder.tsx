@@ -28,6 +28,7 @@ import {
   type MealItemRecord,
   type MealPlanRecord,
 } from "@/lib/diet-pdf";
+import { MealIngredientsEditor } from "@/components/admin/MealIngredientsEditor";
 import {
   createDefaultDemoMealPlan,
   loadDemoComments,
@@ -1161,6 +1162,20 @@ export function AdminDietBuilder({
                       className="min-w-[240px] flex-1 rounded-xl border border-cream-200 bg-cream-50/40 px-3 py-1.5 text-[11px] text-ink-700"
                     />
                   </div>
+
+                  <MealIngredientsEditor
+                    mealName={meal.name}
+                    ingredients={meal.ingredients ?? []}
+                    mealItems={meal.items}
+                    onChange={(next) =>
+                      setMealPlan((prev) => ({
+                        ...prev,
+                        meals: prev.meals.map((m) =>
+                          m.id === meal.id ? { ...m, ingredients: next } : m
+                        ),
+                      }))
+                    }
+                  />
                 </div>
               </div>
             );

@@ -2,6 +2,7 @@ import {
   BRAND_RGB,
   drawLeticiaPdfFooter,
   drawLeticiaPdfHeader,
+  loadBrandAssets,
 } from "@/lib/pdf-brand";
 import { SITE_CONFIG } from "@/lib/site-config";
 import { formatBRL } from "@/lib/utils";
@@ -29,6 +30,8 @@ export interface MealBlockRecord {
   kcal: number;
   notes?: string;
   items: MealItemRecord[];
+  /** Insumos para compra desta refeição (informados pela Dra. Letícia) */
+  ingredients?: ShoppingItemRecord[];
 }
 
 export interface ShoppingItemRecord {
@@ -75,6 +78,52 @@ export interface InvoiceRecord {
   nutritionistNotes?: string | null;
 }
 
+/**
+ * Lista de compras: com mealId, só os insumos daquela refeição;
+ * sem mealId, a lista geral do plano somada aos insumos de todas as refeições
+ * (itens iguais na mesma seção são agrupados).
+ */
+export function buildShoppingList(
+  mealPlan: MealPlanRecord,
+  mealId?: string | null
+): ShoppingItemRecord[] {
+  if (mealId) {
+    const meal = mealPlan.meals.find((m) => m.id === mealId);
+    return (meal?.ingredients ?? []).filter((i) => i.item.trim());
+  }
+  const merged = new Map<string, ShoppingItemRecord>();
+  const all = [
+    ...mealPlan.shoppingList,
+    ...mealPlan.meals.flatMap((m) => m.ingredients ?? []),
+  ];
+  for (const row of all) {
+    if (!row.item.trim()) continue;
+    const key = `${row.category.trim().toLowerCase()}|${row.item.trim().toLowerCase()}`;
+    const prev = merged.get(key);
+    if (!prev) {
+      merged.set(key, { ...row });
+    } else if (row.quantity.trim() && row.quantity.trim() !== prev.quantity.trim()) {
+      merged.set(key, {
+        ...prev,
+        quantity: [prev.quantity, row.quantity].filter((q) => q.trim()).join(" + "),
+      });
+    }
+  }
+  return Array.from(merged.values());
+}
+
+function slugifyFilePart(text: string): string {
+  return (
+    text
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 40) || "refeicao"
+  );
+}
+
 const MONTH_NAMES_PT = [
   "Janeiro",
   "Fevereiro",
@@ -109,16 +158,25 @@ export async function downloadMealPlanPdf(params: {
   patientName: string;
   planName: string;
   mealPlan: MealPlanRecord;
+  /** Exporta só o cardápio desta refeição */
+  mealId?: string | null;
 }): Promise<void> {
   const { jsPDF } = await import("jspdf");
+  await loadBrandAssets();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const { patientName, planName, mealPlan } = params;
+  const { patientName, planName, mealPlan, mealId } = params;
   const marginX = 16;
   const maxWidth = 178;
+  const onlyMeal = mealId
+    ? mealPlan.meals.find((m) => m.id === mealId) ?? null
+    : null;
+  const mealsToPrint = onlyMeal ? [onlyMeal] : mealPlan.meals;
 
   let y = drawLeticiaPdfHeader(
     doc,
-    mealPlan.title || "Plano Alimentar Individualizado",
+    onlyMeal
+      ? `Cardápio · ${onlyMeal.name}`
+      : mealPlan.title || "Plano Alimentar Individualizado",
     `${patientName} · Plano ${planName} · Versão ${mealPlan.version}`
   );
 
@@ -152,7 +210,7 @@ export async function downloadMealPlanPdf(params: {
   y += 21;
 
   // Blocos de Refeição
-  for (const meal of mealPlan.meals) {
+  for (const meal of mealsToPrint) {
     ensureSpace(28);
     doc.setFillColor(...BRAND_RGB.wine);
     doc.roundedRect(marginX, y, maxWidth, 8, 2, 2, "F");
@@ -221,11 +279,32 @@ export async function downloadMealPlanPdf(params: {
 
       y += blockH + 1.8;
     }
+
+    const mealIngredients = (meal.ingredients ?? []).filter((i) => i.item.trim());
+    if (mealIngredients.length > 0) {
+      ensureSpace(10);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(7.6);
+      doc.setTextColor(...BRAND_RGB.wine);
+      doc.text("INSUMOS PARA COMPRA", marginX + 3.5, y + 1);
+      y += 5;
+      for (const ing of mealIngredients) {
+        ensureSpace(5);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+        doc.setTextColor(...BRAND_RGB.ink);
+        doc.text(`– ${ing.item}`, marginX + 5, y);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(...BRAND_RGB.wine);
+        doc.text(ing.quantity, marginX + maxWidth - 3.5, y, { align: "right" });
+        y += 4.4;
+      }
+    }
     y += 3;
   }
 
   // Orientações Gerais da Dra. Letícia
-  if (mealPlan.generalNotes.trim()) {
+  if (!onlyMeal && mealPlan.generalNotes.trim()) {
     const noteLines = doc.splitTextToSize(mealPlan.generalNotes, maxWidth - 8);
     ensureSpace(14 + noteLines.length * 4.2);
     doc.setFillColor(...BRAND_RGB.cream);
@@ -251,7 +330,9 @@ export async function downloadMealPlanPdf(params: {
   drawLeticiaPdfFooter(doc);
   triggerDownload(
     new Uint8Array(doc.output("arraybuffer")),
-    `dieta-dra-leticia-v${mealPlan.version}.pdf`
+    onlyMeal
+      ? `cardapio-${slugifyFilePart(onlyMeal.name)}-v${mealPlan.version}.pdf`
+      : `dieta-dra-leticia-v${mealPlan.version}.pdf`
   );
 }
 
@@ -259,16 +340,23 @@ export async function downloadMealPlanPdf(params: {
 export async function downloadShoppingListPdf(params: {
   patientName: string;
   mealPlan: MealPlanRecord;
+  /** Só os insumos desta refeição (ex.: café da manhã) */
+  mealId?: string | null;
 }): Promise<void> {
   const { jsPDF } = await import("jspdf");
+  await loadBrandAssets();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const { patientName, mealPlan } = params;
+  const { patientName, mealPlan, mealId } = params;
   const marginX = 16;
   const maxWidth = 178;
+  const onlyMeal = mealId
+    ? mealPlan.meals.find((m) => m.id === mealId) ?? null
+    : null;
+  const rows = buildShoppingList(mealPlan, onlyMeal?.id ?? null);
 
   let y = drawLeticiaPdfHeader(
     doc,
-    "Lista de Compras da Dieta",
+    onlyMeal ? `Lista de Compras · ${onlyMeal.name}` : "Lista de Compras da Dieta",
     `Organizada por seção de mercado · Paciente: ${patientName} · Versão ${mealPlan.version}`
   );
 
@@ -281,7 +369,7 @@ export async function downloadShoppingListPdf(params: {
 
   // Agrupa por categoria
   const grouped = new Map<string, ShoppingItemRecord[]>();
-  for (const row of mealPlan.shoppingList) {
+  for (const row of rows) {
     const list = grouped.get(row.category) ?? [];
     list.push(row);
     grouped.set(row.category, list);
@@ -326,7 +414,9 @@ export async function downloadShoppingListPdf(params: {
   drawLeticiaPdfFooter(doc);
   triggerDownload(
     new Uint8Array(doc.output("arraybuffer")),
-    `lista-de-compras-dra-leticia-v${mealPlan.version}.pdf`
+    onlyMeal
+      ? `lista-de-compras-${slugifyFilePart(onlyMeal.name)}-v${mealPlan.version}.pdf`
+      : `lista-de-compras-dra-leticia-v${mealPlan.version}.pdf`
   );
 }
 
@@ -337,6 +427,7 @@ export async function downloadPaymentReceiptPdf(params: {
   invoice: InvoiceRecord;
 }): Promise<void> {
   const { jsPDF } = await import("jspdf");
+  await loadBrandAssets();
   const doc = new jsPDF({ unit: "mm", format: "a4" });
   const { patientName, patientEmail, invoice } = params;
   const marginX = 16;
