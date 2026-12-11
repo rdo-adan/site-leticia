@@ -28,6 +28,7 @@ import { formatCpf, formatPhoneBR, isValidCpf, stripDigits } from "@/lib/cpf";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
 import { type PlanRecord } from "@/lib/plans-data";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 export const DEMO_ORDER_STORAGE_KEY = "dra-leticia-demo-order";
@@ -528,8 +529,9 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         return;
       }
 
-      // 404 ou ambiente estático (GitHub Pages): fallback preview local limpo
-      if (res.status === 404 || res.status === 405) {
+      // 404 em ambiente estático (GitHub Pages, sem Supabase): fallback preview local.
+      // No site real, nunca finge que a inscrição deu certo.
+      if ((res.status === 404 || res.status === 405) && !isSupabaseConfigured()) {
         const previewRes: CheckoutResult = {
           mode: "preview",
           orderId: `PREVIEW-${Date.now().toString(36).toUpperCase()}`,
@@ -552,6 +554,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       const errData = await res.json().catch(() => null);
       setFormError(errData?.error || ui.validationError);
     } catch {
+      if (isSupabaseConfigured()) {
+        setFormError(
+          "Não conseguimos falar com o servidor agora. Confira sua internet e tente de novo, ou finalize pelo WhatsApp."
+        );
+        return;
+      }
       const previewRes: CheckoutResult = {
         mode: "preview",
         orderId: `PREVIEW-${Date.now().toString(36).toUpperCase()}`,
@@ -573,6 +581,9 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
   };
 
   function saveDemoOrder(order: CheckoutResult) {
+    // Só guarda o pedido no navegador na demonstração (evita deixar nome/e-mail
+    // do paciente salvos em computador compartilhado).
+    if (order.mode !== "preview") return;
     try {
       window.localStorage.setItem(
         DEMO_ORDER_STORAGE_KEY,
@@ -737,7 +748,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-7 grid items-start gap-8 lg:grid-cols-12"
+      className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
     >
       {/* Coluna principal (8 colunas): Plano + Dados Pessoais + Pagamento + LGPD */}
       <div className="space-y-8 rounded-[30px] bg-white p-6 shadow-card sm:p-10 lg:col-span-8">

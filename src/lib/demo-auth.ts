@@ -1,9 +1,22 @@
 /**
- * Sessão e credenciais de demonstração local (usado SOMENTE quando Supabase
- * ainda não está configurado no .env.local).
- * Em produção (com Supabase conectado), 100% da autenticação ocorre via
- * Supabase Auth + cookies HttpOnly + RLS no PostgreSQL.
+ * Sessão de demonstração local (dados fictícios no navegador).
+ *
+ * Só existe quando o Supabase NÃO está configurado E a variável
+ * NEXT_PUBLIC_DEMO_MODE=true foi definida no build. Em qualquer outro caso
+ * (inclusive se alguém esquecer as variáveis do Supabase no deploy) o login
+ * mostra "indisponível" em vez de abrir um modo de teste.
+ *
+ * Não há senha fixa no código: a entrada na demonstração é por botão.
+ * Em produção, 100% da autenticação ocorre via Supabase Auth + RLS.
  */
+
+export function isDemoModeEnabled(): boolean {
+  const supabaseConfigured = Boolean(
+    process.env.NEXT_PUBLIC_SUPABASE_URL &&
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
+  return !supabaseConfigured && process.env.NEXT_PUBLIC_DEMO_MODE === "true";
+}
 
 export interface DemoSession {
   role: "admin" | "patient";
@@ -24,10 +37,22 @@ const DEMO_SESSION_KEY = "dra-leticia-demo-session-v1";
 const DEMO_ADMIN_CREDS_KEY = "dra-leticia-demo-admin-creds-v1";
 const DEMO_PATIENT_USERS_KEY = "dra-leticia-demo-patient-users-v1";
 
-export const INITIAL_DEMO_ADMIN_EMAIL = "draleticiacabeca@gmail.com";
-export const INITIAL_DEMO_ADMIN_PASSWORD = "Leticia@2026";
+export const INITIAL_DEMO_ADMIN_EMAIL = "nutricionista@demo.local";
 export const INITIAL_DEMO_PATIENT_EMAIL = "paciente@exemplo.com";
-export const INITIAL_DEMO_PATIENT_PASSWORD = "Paciente@2026";
+
+/** Entra na demonstração sem senha (só funciona com isDemoModeEnabled()). */
+export async function startDemoSession(role: "admin" | "patient"): Promise<DemoSession | null> {
+  if (!isDemoModeEnabled()) return null;
+  const creds = role === "admin" ? await getDemoAdminCreds() : null;
+  const session: DemoSession = {
+    role,
+    email: role === "admin" ? creds!.email : INITIAL_DEMO_PATIENT_EMAIL,
+    name: role === "admin" ? creds!.name : "Paciente Demonstração",
+    loggedInAt: new Date().toISOString(),
+  };
+  setDemoSession(session);
+  return session;
+}
 
 export async function sha256Hex(text: string): Promise<string> {
   if (typeof window !== "undefined" && window.crypto?.subtle) {
@@ -81,11 +106,12 @@ export async function getDemoAdminCreds(): Promise<StoredDemoAdminCreds> {
       // noop
     }
   }
-  const passwordHash = await sha256Hex(INITIAL_DEMO_ADMIN_PASSWORD);
+  // Sem senha inicial: a demonstração entra por botão. Uma senha só passa a
+  // existir se for definida em "Minha Conta & Segurança" dentro da demo.
   const initial: StoredDemoAdminCreds = {
     email: INITIAL_DEMO_ADMIN_EMAIL,
-    name: "Dra. Letícia Cabeça",
-    passwordHash,
+    name: "Dra. Letícia Cabeça (demonstração)",
+    passwordHash: "",
     isDefaultPassword: true,
     updatedAt: new Date().toISOString(),
   };
@@ -150,6 +176,9 @@ export async function registerDemoPatientAccount(params: {
   email: string;
   password: string;
 }): Promise<{ ok: boolean; error?: string }> {
+  if (!isDemoModeEnabled()) {
+    return { ok: false, error: "Cadastro indisponível no momento." };
+  }
   const email = params.email.trim().toLowerCase();
   if (!email.includes("@") || params.name.trim().length < 2) {
     return { ok: false, error: "Preencha nome completo e e-mail válido." };
@@ -198,12 +227,19 @@ export async function authenticateDemoUser(
   emailRaw: string,
   password: string
 ): Promise<{ ok: boolean; session?: DemoSession; error?: string }> {
+  if (!isDemoModeEnabled()) {
+    return { ok: false, error: "Login indisponível no momento." };
+  }
   const email = emailRaw.trim().toLowerCase();
   const inputHash = await sha256Hex(password);
 
-  // 1. Verifica credenciais da Dra. Letícia (admin)
+  // 1. Verifica credenciais da Dra. Letícia (admin) — só se uma senha foi definida na demo
   const adminCreds = await getDemoAdminCreds();
-  if (email === adminCreds.email && inputHash === adminCreds.passwordHash) {
+  if (
+    adminCreds.passwordHash &&
+    email === adminCreds.email &&
+    inputHash === adminCreds.passwordHash
+  ) {
     const session: DemoSession = {
       role: "admin",
       email: adminCreds.email,
@@ -214,20 +250,7 @@ export async function authenticateDemoUser(
     return { ok: true, session };
   }
 
-  // 2. Verifica paciente padrão de demonstração
-  const defaultPatientHash = await sha256Hex(INITIAL_DEMO_PATIENT_PASSWORD);
-  if (email === INITIAL_DEMO_PATIENT_EMAIL && inputHash === defaultPatientHash) {
-    const session: DemoSession = {
-      role: "patient",
-      email,
-      name: "Paciente Demonstração",
-      loggedInAt: new Date().toISOString(),
-    };
-    setDemoSession(session);
-    return { ok: true, session };
-  }
-
-  // 3. Verifica pacientes cadastrados localmente no modo demo
+  // 2. Verifica pacientes cadastrados localmente no modo demo
   const customPatients = loadDemoPatientUsers();
   const match = customPatients.find(
     (u) => u.email === email && u.passwordHash === inputHash
@@ -245,12 +268,12 @@ export async function authenticateDemoUser(
 
   return {
     ok: false,
-    error: "E-mail ou senha incorretos. Confira seus dados ou use o acesso rápido de teste.",
+    error: "E-mail ou senha incorretos.",
   };
 }
 
 export function getDemoSession(): DemoSession | null {
-  if (typeof window === "undefined") return null;
+  if (typeof window === "undefined" || !isDemoModeEnabled()) return null;
   try {
     const raw = window.localStorage.getItem(DEMO_SESSION_KEY);
     if (raw) return JSON.parse(raw) as DemoSession;

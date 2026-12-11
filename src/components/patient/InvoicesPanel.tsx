@@ -57,8 +57,9 @@ export function InvoicesPanel({
   patientEmail,
   onBack,
 }: InvoicesPanelProps) {
+  // No site real, começa vazio: nunca mostra faturas de demonstração ao paciente.
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(() =>
-    loadDemoInvoices(orderId, planName, amountCents)
+    isSupabaseConfigured() ? [] : loadDemoInvoices(orderId, planName, amountCents)
   );
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
@@ -261,6 +262,12 @@ export function InvoicesPanel({
 
       {/* Lista de Faturas agrupada por Ano -> Mês */}
       <div className="mt-7 space-y-6">
+        {groupedByYear.length === 0 && (
+          <p className="rounded-2xl border border-cream-200 bg-cream-50 px-5 py-6 text-center text-sm text-ink-700">
+            Nenhuma fatura por aqui ainda. Quando houver uma cobrança do seu plano,
+            ela aparece nesta lista.
+          </p>
+        )}
         {groupedByYear.map(([year, list]) => (
           <div key={year}>
             <div className="flex items-center gap-3">

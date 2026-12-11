@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminContent } from "@/components/sections/AdminContent";
 import { requireAdminApiContext } from "@/lib/admin-auth-server";
+import { isDemoModeEnabled } from "@/lib/demo-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,8 @@ export const metadata = {
 export default async function AdminPage() {
   const ctx = await requireAdminApiContext();
 
-  if (ctx.status !== "ok" && ctx.status !== "preview") {
+  // Painel só abre para admin real, ou na demonstração explícita (NEXT_PUBLIC_DEMO_MODE=true).
+  if (ctx.status !== "ok" && !(ctx.status === "preview" && isDemoModeEnabled())) {
     notFound();
   }
 

@@ -48,6 +48,7 @@ import { SectionEyebrow } from "@/components/ui/EditorialElements";
 import {
   EMPTY_ANAMNESIS_ANSWERS,
   type AnamnesisRecord,
+  type PatientUploadedFile,
 } from "@/lib/anamnesis-schema";
 import {
   clearDemoSession,
@@ -114,6 +115,7 @@ const MONTHS_PT = [
 ];
 
 const STATUS_LABELS: Record<AdminPatientRecord["clinicalStatus"], string> = {
+  awaiting_payment: "Aguardando pagamento",
   awaiting_anamnesis: "Aguardando anamnese",
   awaiting_schedule: "Aguardando agendamento",
   in_preparation: "Em elaboração",
@@ -187,25 +189,31 @@ export function AdminContent() {
 
   // Navegação e estado global sincronizado
   const [activeTab, setActiveTab] = useState<AdminTab>("patients");
+  // No site real (Supabase) a lista começa vazia e é preenchida pelas APIs:
+  // pacientes, faturas e cupons de demonstração nunca aparecem para a Dra. Letícia.
   const [patients, setPatients] = useState<AdminPatientRecord[]>(() =>
-    loadDemoPatients()
+    supabaseReady ? [] : loadDemoPatients()
   );
   const [invoices, setInvoices] = useState<InvoiceRecord[]>(() =>
-    loadDemoInvoices("DEMO-LC60-01", "LC60", 32400)
+    supabaseReady ? [] : loadDemoInvoices("DEMO-LC60-01", "LC60", 32400)
   );
   const [mealPlan, setMealPlan] = useState<MealPlanRecord>(() =>
     loadDemoMealPlan("DEMO-LC60-01")
   );
   const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
-    loadDemoComments()
+    supabaseReady ? [] : loadDemoComments()
   );
   const [customMaterials, setCustomMaterials] = useState<AdminCustomMaterial[]>(
-    () => loadDemoCustomMaterials()
+    () => (supabaseReady ? [] : loadDemoCustomMaterials())
   );
   const [coupons, setCoupons] = useState<AdminCouponRecord[]>(() =>
-    loadDemoCoupons()
+    supabaseReady ? [] : loadDemoCoupons()
   );
-  const [agendaItems] = useState<AdminAgendaItem[]>(() => buildSampleAgenda());
+  const [agendaItems] = useState<AdminAgendaItem[]>(() =>
+    supabaseReady ? [] : buildSampleAgenda()
+  );
+  // Incrementar recarrega pacientes/faturas/cupons reais depois de uma alteração.
+  const [liveReloadKey, setLiveReloadKey] = useState(0);
 
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [errorNotice, setErrorNotice] = useState<string | null>(null);
@@ -230,7 +238,7 @@ export function AdminContent() {
     "all" | "awaiting" | "pending" | "ok"
   >("all");
   const [showAddInvoice, setShowAddInvoice] = useState(false);
-  const [invPatientId, setInvPatientId] = useState("pat-demo-1");
+  const [invPatientId, setInvPatientId] = useState(supabaseReady ? "" : "pat-demo-1");
   const [invMonth, setInvMonth] = useState(new Date().getMonth() + 1);
   const [invYear, setInvYear] = useState(new Date().getFullYear());
   const [invAmount, setInvAmount] = useState("200");
@@ -274,6 +282,20 @@ export function AdminContent() {
     setSaveNotice(null);
     setErrorNotice(msg);
     setTimeout(() => setErrorNotice(null), 5000);
+  };
+
+  /** Chama uma rota /api/admin e só considera sucesso se o servidor confirmar. */
+  const callAdminApi = async (url: string, init?: RequestInit): Promise<boolean> => {
+    const res = await fetch(url, { cache: "no-store", ...init }).catch(() => null);
+    const data = res
+      ? ((await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null)
+      : null;
+    if (res?.ok && data?.ok !== false) return true;
+    flashError(
+      data?.error ||
+        "Não foi possível salvar no servidor. Confira a conexão e tente de novo."
+    );
+    return false;
   };
 
   // Auto-bloqueio de segurança: encerra sessão após 30 minutos de inatividade no /admin
@@ -393,6 +415,7 @@ export function AdminContent() {
                   : "start-nutri";
               const status = (
                 [
+                  "awaiting_payment",
                   "awaiting_anamnesis",
                   "awaiting_schedule",
                   "in_preparation",
@@ -467,7 +490,7 @@ export function AdminContent() {
       channel?.close();
       window.removeEventListener("storage", syncAll);
     };
-  }, [supabaseReady, isAuthorizedAdmin]);
+  }, [supabaseReady, isAuthorizedAdmin, liveReloadKey]);
 
   // Cálculos Financeiros da Dra. Letícia
   const financeStats = useMemo(() => {
@@ -647,7 +670,7 @@ export function AdminContent() {
     };
 
     if (supabaseReady) {
-      await fetch("/api/admin/patients", {
+      const ok = await callAdminApi("/api/admin/patients", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -659,6 +682,15 @@ export function AdminContent() {
           notes: created.notes,
         }),
       });
+      if (!ok) return;
+      setNewPatName("");
+      setNewPatEmail("");
+      setNewPatWhatsapp("");
+      setNewPatNotes("");
+      setShowAddPatient(false);
+      setLiveReloadKey((k) => k + 1);
+      flashSuccess(`Paciente ${created.fullName} adicionado(a)!`);
+      return;
     }
 
     const nextPatients = [created, ...patients];
@@ -695,10 +727,20 @@ export function AdminContent() {
     );
   };
 
-  const handleUpdatePatientStatus = (
+  const handleUpdatePatientStatus = async (
     patientId: string,
     clinicalStatus: AdminPatientRecord["clinicalStatus"]
   ) => {
+    if (supabaseReady) {
+      const target = patients.find((p) => p.id === patientId);
+      if (!target) return;
+      const ok = await callAdminApi("/api/admin/patients", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ orderId: target.orderId, clinicalStatus }),
+      });
+      if (!ok) return;
+    }
     const next = patients.map((p) =>
       p.id === patientId ? { ...p, clinicalStatus } : p
     );
@@ -714,10 +756,11 @@ export function AdminContent() {
     if (!ok) return;
 
     if (supabaseReady) {
-      await fetch(
+      const okDel = await callAdminApi(
         `/api/admin/patients?orderId=${encodeURIComponent(patient.orderId)}`,
         { method: "DELETE" }
       );
+      if (!okDel) return;
     }
 
     const next = patients.filter((p) => p.id !== patient.id);
@@ -734,11 +777,12 @@ export function AdminContent() {
     const nextVerified = !target?.nutritionistVerified;
 
     if (supabaseReady && target) {
-      await fetch("/api/admin/invoices", {
+      const ok = await callAdminApi("/api/admin/invoices", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ invoiceId, verified: nextVerified }),
       });
+      if (!ok) return;
     }
 
     const next = invoices.map((inv) => {
@@ -761,13 +805,30 @@ export function AdminContent() {
     );
   };
 
-  const handleCreateInvoice = (e: React.FormEvent) => {
+  const handleCreateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
     const pat = patients.find((p) => p.id === invPatientId) ?? patients[0];
     if (!pat) return;
     const cents = Math.round(
       (Number.parseFloat(invAmount.replace(",", ".")) || 0) * 100
     );
+    if (supabaseReady) {
+      const ok = await callAdminApi("/api/admin/invoices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: pat.orderId,
+          referenceYear: invYear,
+          referenceMonth: invMonth,
+          amountCents: cents,
+        }),
+      });
+      if (!ok) return;
+      setShowAddInvoice(false);
+      setLiveReloadKey((k) => k + 1);
+      flashSuccess(`Fatura de ${MONTHS_PT[invMonth - 1]}/${invYear} criada para ${pat.fullName}!`);
+      return;
+    }
     const dueDate = `${invYear}-${String(invMonth).padStart(2, "0")}-10`;
     const created: InvoiceRecord = {
       id: `INV-${invYear}-${String(invMonth).padStart(2, "0")}-${Date.now().toString(36).slice(-4).toUpperCase()}`,
@@ -1041,7 +1102,7 @@ export function AdminContent() {
     const pct = Math.max(1, Math.min(80, Number(newCouponPct) || 10));
     if (!code) return;
     if (supabaseReady) {
-      await fetch("/api/admin/coupons", {
+      const ok = await callAdminApi("/api/admin/coupons", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1049,7 +1110,12 @@ export function AdminContent() {
           discountPercent: pct,
           appliesTo: newCouponScope,
         }),
-      }).catch(() => null);
+      });
+      if (!ok) return;
+      setNewCouponCode("");
+      setLiveReloadKey((k) => k + 1);
+      flashSuccess(`Cupom ${code} (${pct}% OFF) criado!`);
+      return;
     }
     const next: AdminCouponRecord[] = [
       {
@@ -1071,11 +1137,12 @@ export function AdminContent() {
   const handleToggleCoupon = async (id: string) => {
     const target = coupons.find((c) => c.id === id);
     if (supabaseReady && target) {
-      await fetch("/api/admin/coupons", {
+      const ok = await callAdminApi("/api/admin/coupons", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, isActive: !target.isActive }),
-      }).catch(() => null);
+      });
+      if (!ok) return;
     }
     const next = coupons.map((c) =>
       c.id === id ? { ...c, isActive: !c.isActive } : c
@@ -1086,9 +1153,10 @@ export function AdminContent() {
 
   const handleDeleteCoupon = async (id: string) => {
     if (supabaseReady) {
-      await fetch(`/api/admin/coupons?id=${encodeURIComponent(id)}`, {
+      const ok = await callAdminApi(`/api/admin/coupons?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-      }).catch(() => null);
+      });
+      if (!ok) return;
     }
     const next = coupons.filter((c) => c.id !== id);
     setCoupons(next);
@@ -1171,6 +1239,81 @@ export function AdminContent() {
   };
 
   const handleDownloadPatientZip = async (patient: AdminPatientRecord) => {
+    if (supabaseReady) {
+      // Site real: baixa a anamnese e os arquivos verdadeiros do paciente.
+      const res = await fetch(
+        `/api/admin/dossier?orderId=${encodeURIComponent(patient.orderId)}`,
+        { cache: "no-store" }
+      ).catch(() => null);
+      const data = res
+        ? ((await res.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: string;
+            anamnesis?: {
+              answers?: Partial<AnamnesisRecord["answers"]>;
+              aiBodyAnalysis?: AnamnesisRecord["aiAnalysis"];
+              submittedAt?: string | null;
+            } | null;
+            files?: Array<{
+              id: string;
+              category: PatientUploadedFile["category"];
+              fileName: string;
+              mimeType: string;
+              sizeBytes: number;
+              storagePath: string;
+              uploadedAt: string;
+              signedUrl: string | null;
+            }>;
+          } | null)
+        : null;
+      if (!data?.ok) {
+        flashError(data?.error || "Não foi possível carregar a pasta do paciente.");
+        return;
+      }
+      if (!data.anamnesis) {
+        flashError("Este paciente ainda não preencheu o questionário de saúde.");
+        return;
+      }
+      const files: PatientUploadedFile[] = [];
+      for (const f of data.files ?? []) {
+        let dataUrl: string | undefined;
+        if (f.signedUrl) {
+          const blob = await fetch(f.signedUrl)
+            .then((r) => (r.ok ? r.blob() : null))
+            .catch(() => null);
+          if (blob) {
+            dataUrl = await new Promise<string>((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(String(reader.result));
+              reader.readAsDataURL(blob);
+            });
+          }
+        }
+        files.push({
+          id: f.id,
+          category: f.category,
+          fileName: f.fileName,
+          mimeType: f.mimeType,
+          sizeBytes: f.sizeBytes,
+          storagePath: f.storagePath,
+          uploadedAt: f.uploadedAt,
+          dataUrl,
+        });
+      }
+      await downloadPatientDossierZip({
+        patientName: patient.fullName,
+        patientEmail: patient.email,
+        planName: patient.planName,
+        orderId: patient.orderId,
+        answers: { ...EMPTY_ANAMNESIS_ANSWERS, ...(data.anamnesis.answers ?? {}) },
+        aiAnalysis: data.anamnesis.aiBodyAnalysis ?? null,
+        files,
+        submittedAt: data.anamnesis.submittedAt ?? new Date().toISOString(),
+        locale: "pt-BR",
+      });
+      return;
+    }
+
     let savedRecord: AnamnesisRecord | null = null;
     try {
       const raw =

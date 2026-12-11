@@ -154,7 +154,7 @@ export function AdminDietBuilder({
     loadDemoMealPlan(selectedOrderId)
   );
   const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
-    loadDemoComments(selectedOrderId)
+    supabaseReady ? [] : loadDemoComments(selectedOrderId)
   );
   const [loadingPatientDiet, setLoadingPatientDiet] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -201,6 +201,13 @@ export function AdminDietBuilder({
             return;
           }
         }
+      }
+      if (supabaseReady) {
+        // Falha ao carregar no site real: não mistura dados de demonstração
+        // (publicar isso enviaria uma dieta fictícia ao paciente).
+        setComments([]);
+        setLoadingPatientDiet(false);
+        return;
       }
       setMealPlan(loadDemoMealPlan(orderId));
       setComments(loadDemoComments(orderId));
