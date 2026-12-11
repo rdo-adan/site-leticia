@@ -27,6 +27,9 @@ export interface BodyEstimateInput {
   waistCm?: number | null;
   hipCm?: number | null;
   neckCm?: number | null;
+  /** Circunferências estimadas pela silhueta das fotos (usadas só sem fita). */
+  photoWaistCm?: number | null;
+  photoHipCm?: number | null;
 }
 
 export interface BodyEstimate {
@@ -39,6 +42,8 @@ export interface BodyEstimate {
   hipCm: number | null;
   waistHeightRatio: number | null;
   waistHipRatio: number | null;
+  /** De onde veio a cintura/quadril: fita, foto ou nenhum. */
+  measurementSource: "fita" | "foto" | "fita+foto" | "nenhuma";
 }
 
 const METHOD_LABEL: Record<BodyEstimateMethod, string> = {
@@ -64,8 +69,15 @@ const round1 = (n: number) => Number(n.toFixed(1));
 
 export function estimateBodyComposition(input: BodyEstimateInput): BodyEstimate {
   const female = input.biologicalSex === "female";
-  const waist = plausibleCm(input.waistCm, 40, 220);
-  const hip = plausibleCm(input.hipCm, 50, 230);
+  const tapeWaist = plausibleCm(input.waistCm, 40, 220);
+  const tapeHip = plausibleCm(input.hipCm, 50, 230);
+  const photoWaist = plausibleCm(input.photoWaistCm, 45, 200);
+  const photoHip = plausibleCm(input.photoHipCm, 60, 210);
+  const waist = tapeWaist ?? photoWaist;
+  const hip = tapeHip ?? photoHip;
+  const usedPhoto =
+    (!tapeWaist && !!photoWaist) || (!tapeHip && !!photoHip && !!waist);
+  const usedTape = !!tapeWaist || !!tapeHip;
   const neck = plausibleCm(input.neckCm, 20, 70);
 
   let method: BodyEstimateMethod = "deurenberg-bmi";
@@ -110,11 +122,15 @@ export function estimateBodyComposition(input: BodyEstimateInput): BodyEstimate 
   }
 
   const bodyFatMid = round1(Math.max(4, Math.min(60, mid)));
-  const half = HALF_RANGE[method];
+  // Medida pela foto soma incerteza à da equação.
+  const half = HALF_RANGE[method] + (usedPhoto && method !== "deurenberg-bmi" ? 2.5 : 0);
 
   return {
     method,
-    methodLabel: METHOD_LABEL[method],
+    methodLabel:
+      usedPhoto && method !== "deurenberg-bmi"
+        ? `${METHOD_LABEL[method]} — com medida estimada pela foto`
+        : METHOD_LABEL[method],
     bodyFatMid,
     bodyFatMin: round1(Math.max(3, bodyFatMid - half)),
     bodyFatMax: round1(Math.min(65, bodyFatMid + half)),
@@ -122,6 +138,13 @@ export function estimateBodyComposition(input: BodyEstimateInput): BodyEstimate 
     hipCm: hip,
     waistHeightRatio: waist ? Number((waist / input.heightCm).toFixed(2)) : null,
     waistHipRatio: waist && hip ? Number((waist / hip).toFixed(2)) : null,
+    measurementSource: usedPhoto
+      ? usedTape
+        ? "fita+foto"
+        : "foto"
+      : usedTape
+        ? "fita"
+        : "nenhuma",
   };
 }
 
@@ -149,7 +172,9 @@ export function confidenceFromInputs(
   estimate: BodyEstimate,
   goodPhotos: number
 ): AiBodyAnalysisResult["confidenceLevel"] {
-  if (estimate.method === "us-navy" && goodPhotos >= 2) return "alta";
+  if (estimate.measurementSource === "foto") return "preliminar";
+  if (estimate.method === "us-navy" && estimate.measurementSource === "fita" && goodPhotos >= 2)
+    return "alta";
   if (estimate.method !== "deurenberg-bmi") return "moderada";
   return "preliminar";
 }
@@ -167,7 +192,8 @@ const ANGLE_LABEL = {
 export function buildAnthropometricResult(
   input: BodyEstimateInput,
   photoCategories: Array<keyof typeof ANGLE_LABEL>,
-  extraObservation?: string
+  extraObservation?: string,
+  photoMeasurement?: AiBodyAnalysisResult["photoMeasurement"]
 ): AiBodyAnalysisResult {
   const est = estimateBodyComposition(input);
   const angles = photoCategories.map((c) => ANGLE_LABEL[c]).join(", ");
@@ -179,6 +205,8 @@ export function buildAnthropometricResult(
       "Para uma estimativa mais precisa, meça cintura, quadril e pescoço com fita seguindo as instruções da Etapa 1."
     );
   }
+  const photoObs = describePhotoMeasurement(photoMeasurement, input);
+  if (photoObs) observations.push(photoObs);
   if (extraObservation) observations.push(extraObservation);
 
   return {
@@ -200,5 +228,32 @@ export function buildAnthropometricResult(
     method: est.method,
     methodLabel: est.methodLabel,
     photoQuality: [],
+    photoMeasurement: photoMeasurement ?? null,
   };
+}
+
+/** Frase sobre as medidas da silhueta, comparando com a fita quando houver. */
+export function describePhotoMeasurement(
+  pm: AiBodyAnalysisResult["photoMeasurement"] | undefined,
+  input: BodyEstimateInput
+): string | null {
+  if (!pm || (pm.waistCm === null && pm.hipCm === null)) return null;
+  const parts: string[] = [];
+  if (pm.waistCm !== null) {
+    const tape = plausibleCm(input.waistCm, 40, 220);
+    parts.push(
+      tape
+        ? `cintura ${pm.waistCm} cm (fita: ${tape} cm, diferença ${round1(pm.waistCm - tape)} cm)`
+        : `cintura ${pm.waistCm} cm`
+    );
+  }
+  if (pm.hipCm !== null) {
+    const tape = plausibleCm(input.hipCm, 50, 230);
+    parts.push(
+      tape
+        ? `quadril ${pm.hipCm} cm (fita: ${tape} cm, diferença ${round1(pm.hipCm - tape)} cm)`
+        : `quadril ${pm.hipCm} cm`
+    );
+  }
+  return `Estimativa pela silhueta das fotos: ${parts.join(" · ")}. Medida aproximada; a fita é a referência.`;
 }

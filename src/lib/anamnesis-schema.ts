@@ -154,6 +154,12 @@ export interface AiBodyAnalysisResult {
     usable: boolean;
     issues: string[];
   }>;
+  /** Circunferências estimadas pela silhueta das fotos (MediaPipe, no navegador). */
+  photoMeasurement?: {
+    waistCm: number | null;
+    hipCm: number | null;
+    warnings: string[];
+  } | null;
 }
 
 export interface AnamnesisAnswers {

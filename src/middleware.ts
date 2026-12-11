@@ -53,11 +53,13 @@ export function middleware(request: NextRequest) {
   const isDev = process.env.NODE_ENV !== "production";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    // 'wasm-unsafe-eval': libera só WebAssembly (medição da silhueta com MediaPipe).
+    `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
+    // storage.googleapis.com: download do modelo de pose do MediaPipe (nenhuma foto é enviada).
+    `connect-src 'self' https://storage.googleapis.com ${supabaseOrigin} ${supabaseWs}`.trim(),
     `frame-src 'self' https://cal.com https://*.cal.com ${calOrigins}`.trim(),
     "object-src 'none'",
     "base-uri 'self'",

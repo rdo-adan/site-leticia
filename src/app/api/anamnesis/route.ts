@@ -46,6 +46,14 @@ const aiAnalysisSchema = z.object({
     )
     .max(3)
     .optional(),
+  photoMeasurement: z
+    .object({
+      waistCm: z.number().min(0).max(300).nullable(),
+      hipCm: z.number().min(0).max(300).nullable(),
+      warnings: z.array(z.string().max(300)).max(8),
+    })
+    .nullable()
+    .optional(),
 });
 
 export async function GET(request: Request) {

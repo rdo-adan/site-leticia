@@ -1245,6 +1245,30 @@ export function AnamnesisWizard({
         base64: (p.dataUrl || "").split(",")[1] || "",
       }));
 
+    // Medição da silhueta no próprio navegador (MediaPipe): precisa de frente + lado.
+    let photoMeasurement: AiBodyAnalysisResult["photoMeasurement"] = null;
+    const front = bodyPhotos.find((p) => p.category === "photo_front")?.dataUrl;
+    const side = bodyPhotos.find((p) => p.category === "photo_side")?.dataUrl;
+    if (front && side) {
+      try {
+        const { measureFromPhotos } = await import("@/lib/photo-silhouette");
+        const m = await measureFromPhotos({
+          frontDataUrl: front,
+          sideDataUrl: side,
+          heightCm: height,
+        });
+        if (m) {
+          photoMeasurement = {
+            waistCm: m.waistCm,
+            hipCm: m.hipCm,
+            warnings: m.warnings.slice(0, 8),
+          };
+        }
+      } catch {
+        // Sem suporte a WebAssembly ou falha ao baixar o modelo: segue sem a silhueta.
+      }
+    }
+
     try {
       const res = await fetch("/api/anamnesis/analyze-photos", {
         method: "POST",
@@ -1257,6 +1281,7 @@ export function AnamnesisWizard({
           waistCm: parseNumericField(answers.waistCm),
           hipCm: parseNumericField(answers.hipCm),
           neckCm: parseNumericField(answers.neckCm),
+          photoMeasurement,
           photos: payloadPhotos,
         }),
       });
@@ -1287,8 +1312,12 @@ export function AnamnesisWizard({
           waistCm: parseNumericField(answers.waistCm),
           hipCm: parseNumericField(answers.hipCm),
           neckCm: parseNumericField(answers.neckCm),
+          photoWaistCm: photoMeasurement?.waistCm ?? null,
+          photoHipCm: photoMeasurement?.hipCm ?? null,
         },
-        payloadPhotos.map((p) => p.category)
+        payloadPhotos.map((p) => p.category),
+        undefined,
+        photoMeasurement
       )
     );
     setAnalyzingAi(false);
@@ -3058,9 +3087,10 @@ export function AnamnesisWizard({
                   Análise Antropométrica pelas Fotos
                 </p>
                 <p className="mt-1 text-xs text-ink-700">
-                  Usa suas fotos + altura ({answers.heightCm || "—"} cm) + peso (
-                  {answers.weightKg || "—"} kg) para auxiliar nos índices de
-                  composição corporal e proporções.
+                  Com as fotos de frente e de lado, estimamos cintura e quadril
+                  pela silhueta usando sua altura ({answers.heightCm || "—"} cm)
+                  como régua. A medição roda no seu próprio aparelho. As
+                  medidas com fita, quando informadas, têm prioridade.
                 </p>
               </div>
               <button
@@ -3092,10 +3122,20 @@ export function AnamnesisWizard({
                 </p>
                 {aiAnalysis.estimatedWaistCm && aiAnalysis.estimatedHipCm && (
                   <p className="mt-1 text-emerald-900">
-                    <strong>Medidas informadas:</strong> Cintura{" "}
+                    <strong>Medidas usadas no cálculo:</strong> Cintura{" "}
                     {aiAnalysis.estimatedWaistCm} cm · Quadril{" "}
                     {aiAnalysis.estimatedHipCm} cm
                   </p>
+                )}
+                {aiAnalysis.photoMeasurement && aiAnalysis.photoMeasurement.warnings.length > 0 && (
+                  <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-amber-950">
+                    <p className="font-semibold">Medição pela silhueta:</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {aiAnalysis.photoMeasurement.warnings.map((w) => (
+                        <li key={w}>• {w}</li>
+                      ))}
+                    </ul>
+                  </div>
                 )}
                 {aiAnalysis.photoQuality && aiAnalysis.photoQuality.some((q) => !q.usable || q.issues.length > 0) && (
                   <div className="mt-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-amber-950">

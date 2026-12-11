@@ -5,6 +5,7 @@ import {
   buildAnthropometricResult,
   confidenceFromInputs,
   describeFatDistribution,
+  describePhotoMeasurement,
   estimateBodyComposition,
   PHOTO_ANALYSIS_DISCLAIMER,
 } from "@/lib/body-photo-estimates";
@@ -25,6 +26,15 @@ const analyzeBodySchema = z.object({
   waistCm: z.number().nullable().optional(),
   hipCm: z.number().nullable().optional(),
   neckCm: z.number().nullable().optional(),
+  // Medidas da silhueta calculadas no navegador (MediaPipe); a foto não é usada para isso no servidor.
+  photoMeasurement: z
+    .object({
+      waistCm: z.number().min(0).max(300).nullable(),
+      hipCm: z.number().min(0).max(300).nullable(),
+      warnings: z.array(z.string().max(300)).max(8),
+    })
+    .nullable()
+    .optional(),
   photos: z.array(photoItemSchema).min(1).max(3),
 });
 
@@ -74,7 +84,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const input = parsed.data;
+  const input = {
+    ...parsed.data,
+    photoWaistCm: parsed.data.photoMeasurement?.waistCm ?? null,
+    photoHipCm: parsed.data.photoMeasurement?.hipCm ?? null,
+  };
+  const photoMeasurement = parsed.data.photoMeasurement ?? null;
   const categories = input.photos.map((p) => p.category);
   const geminiKey = process.env.GEMINI_API_KEY?.trim();
 
@@ -95,7 +110,8 @@ export async function POST(request: Request) {
         categories,
         isMinor
           ? "Paciente menor de 18 anos: as fotos não são enviadas para IA e ficam apenas para a avaliação da Dra. Letícia."
-          : undefined
+          : undefined,
+        photoMeasurement
       ),
     });
   }
@@ -195,6 +211,8 @@ Regras obrigatórias:
       `Faixa estimada de gordura corporal: ${est.bodyFatMin}% a ${est.bodyFatMax}% (método: ${est.methodLabel}).`,
       ...ai.clinicalObservations,
     ];
+    const photoObs = describePhotoMeasurement(photoMeasurement, input);
+    if (photoObs) observations.splice(1, 0, photoObs);
     const badPhotos = photoQuality.filter((q) => !q.usable);
     if (badPhotos.length > 0) {
       observations.push(
@@ -228,6 +246,7 @@ Regras obrigatórias:
       method: est.method,
       methodLabel: est.methodLabel,
       photoQuality,
+      photoMeasurement,
     };
 
     return NextResponse.json({ ok: true, analysis: result });
@@ -237,7 +256,8 @@ Regras obrigatórias:
       analysis: buildAnthropometricResult(
         input,
         categories,
-        "A leitura visual por IA não respondeu agora; as fotos seguem na pasta para a Dra. Letícia."
+        "A leitura visual por IA não respondeu agora; as fotos seguem na pasta para a Dra. Letícia.",
+        photoMeasurement
       ),
     });
   }
