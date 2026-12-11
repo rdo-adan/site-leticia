@@ -255,7 +255,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       heroSubtitlePrefix: "Unindo a base científica do ",
       heroSubtitleBold: "Doutorado em Bioquímica",
       heroSubtitleSuffix:
-        " ao atendimento clínico humanizado, você aprende a se alimentar com equilíbrio, clareza e constância — sem terrorismo nutricional.",
+        " ao atendimento clínico humanizado, você aprende a se alimentar com equilíbrio, clareza e constância, sem terrorismo nutricional.",
       heroCta: "Conheça os planos",
       heroAboutLink: "Quem sou eu",
       heroBadgeSub: "Doutora em Bioquímica · UEM",
@@ -276,7 +276,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP2Bold:
         "Nutricionista Clínica (CRN-7 20308) e Doutora em Bioquímica pela UEM",
       approachP2Suffix:
-        ", investigo como nutrientes, compostos bioativos, exames e hábitos interagem no seu corpo — traduzindo essa ciência densa em orientações simples de aplicar.",
+        ", investigo como nutrientes, compostos bioativos, exames e hábitos interagem no seu corpo, traduzindo essa ciência densa em orientações simples de aplicar.",
       approachP3Prefix: "Seja no ",
       approachP3Mid: " ou no acompanhamento por videochamada (",
       approachP3Suffix:
@@ -304,7 +304,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Autonomia e constância",
           description:
-            "Você aprende a fazer boas escolhas fora de casa, no mercado e em viagens — sem depender de radicalismos.",
+            "Você aprende a fazer boas escolhas fora de casa, no mercado e em viagens, sem depender de radicalismos.",
         },
       ],
       advantagesEyebrow: "Vantagens",
@@ -371,7 +371,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: o próximo passo do acompanhamento nutricional",
       nutrilhaSlogan: "“Cada refeição, um passo.”",
       nutrilhaIntro:
-        "Além do atendimento clínico (hoje entregue pelo app DietSystem), sou cofundadora da Nutrilha — uma plataforma tecnológica em desenvolvimento para transformar a constância diária entre nutricionistas e pacientes.",
+        "Além do atendimento clínico (hoje entregue pelo app DietSystem), sou cofundadora da Nutrilha, uma plataforma tecnológica em desenvolvimento para transformar a constância diária entre nutricionistas e pacientes.",
       nutrilhaForPatientsTitle: "Para meus pacientes",
       nutrilhaForPatientsBody:
         "Em breve, você terá uma experiência ainda mais próxima: plano alimentar, check-ins diários, evolução contínua e acompanhamento centralizado em um só app multiplataforma.",
@@ -574,7 +574,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       bioMid: " e a ",
       bioBold2: "vida real no seu prato",
       bioSuffix:
-        ". Acredito em uma nutrição acolhedora, baseada em evidências e totalmente adaptada à sua rotina — sem dietas restritivas extremas e sem terrorismo nutricional.",
+        ". Acredito em uma nutrição acolhedora, baseada em evidências e totalmente adaptada à sua rotina, sem dietas restritivas extremas e sem terrorismo nutricional.",
       ctaStart: "Iniciar acompanhamento",
       ctaLattes: "Currículo Lattes",
       credentialsLabel: "Perfis científicos e profissionais",
@@ -587,10 +587,10 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Suffix:
         " me permite olhar além da superfície: analisar o metabolismo, a absorção real de nutrientes, a resposta glicêmica e os exames bioquímicos com rigor científico.",
       diffP2Prefix:
-        "Mas a ciência só transforma vidas quando cabe na sua rotina. Por isso, cada plano alimentar — entregue de forma organizada no app ",
+        "Mas a ciência só transforma vidas quando cabe na sua rotina. Por isso, cada plano alimentar, entregue de forma organizada no app ",
       diffP2Bold: "DietSystem",
       diffP2Suffix:
-        " com lista de substituições e materiais de apoio — é pensado para gerar constância, prazer em comer bem e resultados sustentáveis.",
+        " com lista de substituições e materiais de apoio, é pensado para gerar constância, prazer em comer bem e resultados sustentáveis.",
       stat1Sub: "Registro 20308",
       stat2Sub: "Mestrado & Doutorado",
       stat3Sub: "Evidência clínica",
@@ -601,7 +601,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           number: "1",
           title: "Emagrecimento Sustentável",
           description:
-            "Estratégias com base metabólica real para perda de gordura com saciedade, preservação de massa muscular e liberdade alimentar — longe do efeito sanfona.",
+            "Estratégias com base metabólica real para perda de gordura com saciedade, preservação de massa muscular e liberdade alimentar, longe do efeito sanfona.",
         },
         {
           number: "2",
@@ -637,13 +637,13 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           badge: "Metabolismo Glicêmico",
           title: "Controle Glicêmico e Adoçantes Naturais",
           description:
-            "Investigações científicas sobre atividade antidiabética de extratos naturais e substituição inteligente de açúcares adicionados — trazendo clareza baseada em evidências, sem terrorismo nutricional.",
+            "Investigações científicas sobre atividade antidiabética de extratos naturais e substituição inteligente de açúcares adicionados, trazendo clareza baseada em evidências, sem terrorismo nutricional.",
         },
         {
           badge: "PubMed · ORCID",
           title: "Bioacessibilidade e Suplementação",
           description:
-            "Estudos publicados em periódicos científicos internacionais sobre microencapsulação, estabilidade durante a digestão (bioacessibilidade) e fortificação de proteínas (whey protein) — garantindo prescrição criteriosa.",
+            "Estudos publicados em periódicos científicos internacionais sobre microencapsulação, estabilidade durante a digestão (bioacessibilidade) e fortificação de proteínas (whey protein), garantindo prescrição criteriosa.",
         },
       ],
       timelineEyebrow: "Formação e trajetória",
@@ -651,14 +651,14 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       timeline: [
         {
           period: "Empreendedorismo & Inovação",
-          title: "Cofundadora — Nutrilha",
+          title: "Cofundadora · Nutrilha",
           institution: "Plataforma de Acompanhamento Nutricional (Em breve)",
           detail:
             "Cocriação de uma plataforma tecnológica multiplataforma voltada para nutricionistas e pacientes, unindo rigor clínico, engajamento diário e gestão inteligente de planos alimentares.",
         },
         {
           period: "Atuação Clínica Atual",
-          title: "Nutricionista Clínica Online — CRN-7 20308",
+          title: "Nutricionista Clínica Online · CRN-7 20308",
           institution: "Consultório Digital · DietSystem",
           detail:
             "Atendimentos individualizados (Start Nutri, LC30 e LC60) com foco em emagrecimento, hipertrofia, saúde da mulher e produção de materiais educativos práticos.",
@@ -680,9 +680,9 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Formação Científica Base",
           title: "Licenciatura em Ciências Biológicas",
-          institution: "Instituto Federal do Pará (IFPA) — Campus Belém",
+          institution: "Instituto Federal do Pará (IFPA) · Campus Belém",
           detail:
-            "Sólida base em biologia celular, fisiologia humana e didática — fundamento que torna as orientações clínicas claras e fáceis de entender.",
+            "Sólida base em biologia celular, fisiologia humana e didática, fundamento que torna as orientações clínicas claras e fáceis de entender.",
         },
       ],
       ctaLattesFull: "Consultar Currículo Lattes completo no CNPq",
@@ -700,7 +700,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       backHome: "Voltar para a página inicial",
       eyebrow: "Central de conteúdo",
       title: "Materiais e Guias Nutricionais",
-      body: "Guias práticos e e-books preparados pela Dra. Letícia Cabeça para facilitar suas compras, organização semanal e escolhas alimentares no dia a dia — com materiais gratuitos e conteúdos exclusivos para pacientes.",
+      body: "Guias práticos e e-books preparados pela Dra. Letícia Cabeça para facilitar suas compras, organização semanal e escolhas alimentares no dia a dia, com materiais gratuitos e conteúdos exclusivos para pacientes.",
       ctaPlans: "Conhecer os planos",
       freeBadge: "Materiais Gratuitos · Em breve",
       freeTitle: "Download imediato com cadastro rápido",
@@ -778,7 +778,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     admin: {
       backHome: "Voltar para a página inicial",
       badge: "Acesso restrito",
-      title: "Painel Profissional — Dra. Letícia",
+      title: "Painel Profissional · Dra. Letícia",
       body: "Área exclusiva da Dra. Letícia para gestão de pacientes, consultas e materiais. Se você é paciente, use a Área do Paciente.",
     },
   },
@@ -818,7 +818,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       heroSubtitlePrefix: "Combining the scientific rigor of a ",
       heroSubtitleBold: "PhD in Biochemistry",
       heroSubtitleSuffix:
-        " with compassionate clinical care, you will learn to eat with balance, clarity, and consistency — free from food guilt or fear-mongering.",
+        " with compassionate clinical care, you will learn to eat with balance, clarity, and consistency, free from food guilt or fear-mongering.",
       heroCta: "Explore plans",
       heroAboutLink: "About me",
       heroBadgeSub: "PhD in Biochemistry · UEM",
@@ -826,7 +826,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       objectivesTitle:
         "Picture your future with personalized, evidence-based nutrition",
       objectives: [
-        "Build a peaceful relationship with food — free from guilt and endless lists of forbidden items.",
+        "Build a peaceful relationship with food, free from guilt and endless lists of forbidden items.",
         "Achieve sustainable fat loss or muscle gain by respecting your unique metabolism.",
         "Gain steady energy, vitality, and clearer lab biomarkers through thorough clinical investigation.",
         "Enjoy daily autonomy with a practical meal plan and food-swap lists right on your phone.",
@@ -839,7 +839,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP2Bold:
         "Clinical Dietitian (CRN-7 20308) with a PhD in Biochemistry (UEM)",
       approachP2Suffix:
-        ", I examine how nutrients, bioactive compounds, blood work, and lifestyle habits interact in your body — turning complex science into simple everyday guidance.",
+        ", I examine how nutrients, bioactive compounds, blood work, and lifestyle habits interact in your body, turning complex science into simple everyday guidance.",
       approachP3Prefix: "Whether through ",
       approachP3Mid: " or live video-call care (",
       approachP3Suffix:
@@ -867,7 +867,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Autonomy & consistency",
           description:
-            "Learn how to make confident choices dining out, grocery shopping, and traveling — without extremes.",
+            "Learn how to make confident choices dining out, grocery shopping, and traveling, without extremes.",
         },
       ],
       advantagesEyebrow: "Benefits",
@@ -934,7 +934,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: the next chapter of nutritional care",
       nutrilhaSlogan: "“Every meal, a step forward.”",
       nutrilhaIntro:
-        "Alongside my clinical practice (currently delivered through the DietSystem app), I am the Co-founder of Nutrilha — an upcoming cross-platform nutrition ecosystem built to elevate daily consistency between dietitians and clients.",
+        "Alongside my clinical practice (currently delivered through the DietSystem app), I am the Co-founder of Nutrilha, an upcoming cross-platform nutrition ecosystem built to elevate daily consistency between dietitians and clients.",
       nutrilhaForPatientsTitle: "For my clients",
       nutrilhaForPatientsBody:
         "Soon, you will enjoy an even closer experience: individualized meal plans, daily check-ins, progress tracking, and streamlined care in one unified app.",
@@ -1133,7 +1133,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       bioMid: " and ",
       bioBold2: "real food on your plate",
       bioSuffix:
-        ". I believe in welcoming, evidence-based nutrition completely tailored to your routine — free from extreme restriction and food fear-mongering.",
+        ". I believe in welcoming, evidence-based nutrition completely tailored to your routine, free from extreme restriction and food fear-mongering.",
       ctaStart: "Start your plan",
       ctaLattes: "Lattes CV",
       credentialsLabel: "Academic & professional profiles",
@@ -1145,12 +1145,12 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Bold:
         "MSc and PhD in Biochemistry from the State University of Maringá (UEM)",
       diffP1Suffix:
-        " allows me to look beneath the surface — analyzing metabolism, nutrient bioaccessibility, glycemic response, and lab markers with scientific rigor.",
+        " allows me to look beneath the surface, analyzing metabolism, nutrient bioaccessibility, glycemic response, and lab markers with scientific rigor.",
       diffP2Prefix:
-        "Yet science only changes lives when it fits your daily routine. Every nutrition plan — neatly organized inside the ",
+        "Yet science only changes lives when it fits your daily routine. Every nutrition plan, neatly organized inside the ",
       diffP2Bold: "DietSystem",
       diffP2Suffix:
-        " app with substitution lists and practical guides — is designed for consistency, enjoyment, and lasting health.",
+        " app with substitution lists and practical guides, is designed for consistency, enjoyment, and lasting health.",
       stat1Sub: "License 20308",
       stat2Sub: "MSc & PhD (UEM)",
       stat3Sub: "Evidence-based",
@@ -1161,7 +1161,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           number: "1",
           title: "Sustainable Fat Loss",
           description:
-            "Metabolism-informed strategies for fat loss with satiety, lean-mass protection, and food freedom — far from yo-yo dieting.",
+            "Metabolism-informed strategies for fat loss with satiety, lean-mass protection, and food freedom, far from yo-yo dieting.",
         },
         {
           number: "2",
@@ -1197,13 +1197,13 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           badge: "Glycemic Metabolism",
           title: "Glycemic Control & Natural Sweeteners",
           description:
-            "Scientific studies on the antidiabetic potential of natural extracts and smart replacement of added sugars — bringing clarity grounded in data rather than nutrition myths.",
+            "Scientific studies on the antidiabetic potential of natural extracts and smart replacement of added sugars, bringing clarity grounded in data rather than nutrition myths.",
         },
         {
           badge: "PubMed · ORCID",
           title: "Digestive Bioaccessibility & Supplementation",
           description:
-            "International peer-reviewed publications (indexed in PubMed & ORCID) on microencapsulation, digestive stability (bioaccessibility), and whey-protein fortification — ensuring responsible supplementation.",
+            "International peer-reviewed publications (indexed in PubMed & ORCID) on microencapsulation, digestive stability (bioaccessibility), and whey-protein fortification, ensuring responsible supplementation.",
         },
       ],
       timelineEyebrow: "Education & career",
@@ -1211,14 +1211,14 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       timeline: [
         {
           period: "HealthTech & Leadership",
-          title: "Co-founder — Nutrilha",
+          title: "Co-founder · Nutrilha",
           institution: "Cross-Platform Nutrition Care SaaS (Coming soon)",
           detail:
             "Co-building a dedicated digital platform for nutritionists and clients that brings together clinical rigor, daily meal adherence, and intuitive practice management.",
         },
         {
           period: "Current Clinical Practice",
-          title: "Online Clinical Dietitian — CRN-7 20308",
+          title: "Online Clinical Dietitian · CRN-7 20308",
           institution: "Digital Practice · DietSystem",
           detail:
             "Individualized nutrition programs (Start Nutri, LC30, and LC60) focused on fat loss, hypertrophy, women’s health, and practical educational e-books.",
@@ -1240,9 +1240,9 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Undergraduate Foundation",
           title: "B.Sc. in Biological Sciences",
-          institution: "Federal Institute of Pará (IFPA) — Belém, Brazil",
+          institution: "Federal Institute of Pará (IFPA) · Belém, Brazil",
           detail:
-            "Strong foundation in cell biology, human physiology, and science education — helping translate clinical guidance clearly for every patient.",
+            "Strong foundation in cell biology, human physiology, and science education, helping translate clinical guidance clearly for every patient.",
         },
       ],
       ctaLattesFull: "View full Lattes CV (CNPq)",
@@ -1260,7 +1260,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       backHome: "Back to home",
       eyebrow: "Resource library",
       title: "Nutrition Guides & Resources",
-      body: "Practical guides and e-books authored by Dr. Letícia Cabeça to simplify grocery shopping, weekly meal prep, and confident everyday food choices — featuring free downloads and exclusive patient materials.",
+      body: "Practical guides and e-books authored by Dr. Letícia Cabeça to simplify grocery shopping, weekly meal prep, and confident everyday food choices, featuring free downloads and exclusive patient materials.",
       ctaPlans: "Explore plans",
       freeBadge: "Free Guides · Coming soon",
       freeTitle: "Instant download with quick sign-up",
@@ -1338,7 +1338,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     admin: {
       backHome: "Back to home",
       badge: "Restricted access",
-      title: "Professional Panel — Dr. Letícia",
+      title: "Professional Panel · Dr. Letícia",
       body: "Private area for Dr. Letícia to manage patients, appointments, and resources. If you are a patient, please use the Patient Area.",
     },
   },
@@ -1379,7 +1379,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       heroSubtitlePrefix: "Uniendo el rigor científico del ",
       heroSubtitleBold: "Doctorado en Bioquímica",
       heroSubtitleSuffix:
-        " con un acompañamiento clínico cercano, aprenderás a alimentarte con equilibrio, claridad y constancia — sin culpas ni terrorismo nutricional.",
+        " con un acompañamiento clínico cercano, aprenderás a alimentarte con equilibrio, claridad y constancia, sin culpas ni terrorismo nutricional.",
       heroCta: "Ver los planes",
       heroAboutLink: "Sobre mí",
       heroBadgeSub: "Doctora en Bioquímica · UEM",
@@ -1400,7 +1400,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP2Bold:
         "Dietista-Nutricionista Clínica (CRN-7 20308) y Doctora en Bioquímica por la UEM",
       approachP2Suffix:
-        ", analizo cómo interactúan los nutrientes, los compuestos bioactivos, tus analíticas y tus hábitos en el organismo — traduciendo la ciencia compleja en pautas sencillas de aplicar.",
+        ", analizo cómo interactúan los nutrientes, los compuestos bioactivos, tus analíticas y tus hábitos en el organismo, traduciendo la ciencia compleja en pautas sencillas de aplicar.",
       approachP3Prefix: "Tanto en ",
       approachP3Mid: " como en el seguimiento por videollamada (",
       approachP3Suffix:
@@ -1428,7 +1428,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Autonomía y constancia",
           description:
-            "Aprende a elegir bien al comer fuera, hacer la compra o viajar — sin caer en extremos ni obsesiones.",
+            "Aprende a elegir bien al comer fuera, hacer la compra o viajar, sin caer en extremos ni obsesiones.",
         },
       ],
       advantagesEyebrow: "Ventajas",
@@ -1495,7 +1495,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: el siguiente paso del seguimiento nutricional",
       nutrilhaSlogan: "«Cada comida, un paso.»",
       nutrilhaIntro:
-        "Además de mi consulta clínica (actualmente gestionada mediante la app DietSystem), soy cofundadora de Nutrilha — una plataforma tecnológica multiplataforma en desarrollo para impulsar la constancia diaria entre nutricionistas y pacientes.",
+        "Además de mi consulta clínica (actualmente gestionada mediante la app DietSystem), soy cofundadora de Nutrilha, una plataforma tecnológica multiplataforma en desarrollo para impulsar la constancia diaria entre nutricionistas y pacientes.",
       nutrilhaForPatientsTitle: "Para mis pacientes",
       nutrilhaForPatientsBody:
         "Muy pronto disfrutarás de una experiencia aún más cercana: plan nutricional, registros diarios, evolución continua y seguimiento centralizado en una sola app.",
@@ -1694,7 +1694,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       bioMid: " y la ",
       bioBold2: "comida real en tu plato",
       bioSuffix:
-        ". Creo en una nutrición cercana, basada en evidencia científica y adaptada a tu rutina — sin dietas extremas ni terrorismo nutricional.",
+        ". Creo en una nutrición cercana, basada en evidencia científica y adaptada a tu rutina, sin dietas extremas ni terrorismo nutricional.",
       ctaStart: "Empezar acompañamiento",
       ctaLattes: "Currículo Lattes",
       credentialsLabel: "Perfiles científicos y profesionales",
@@ -1708,10 +1708,10 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Suffix:
         " me permite ir más allá de lo superficial: analizar el metabolismo, la bioaccesibilidad real de los nutrientes, la respuesta glucémica y tus analíticas con rigor.",
       diffP2Prefix:
-        "Pero la ciencia solo transforma vidas cuando encaja en tu rutina. Por eso cada plan — organizado con claridad en la app ",
+        "Pero la ciencia solo transforma vidas cuando encaja en tu rutina. Por eso cada plan, organizado con claridad en la app ",
       diffP2Bold: "DietSystem",
       diffP2Suffix:
-        " con listas de equivalencias y guías prácticas — busca constancia, disfrute al comer y resultados duraderos.",
+        " con listas de equivalencias y guías prácticas, busca constancia, disfrute al comer y resultados duraderos.",
       stat1Sub: "Colegiada 20308",
       stat2Sub: "Máster y Doctorado",
       stat3Sub: "Evidencia clínica",
@@ -1758,7 +1758,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           badge: "Metabolismo Glucémico",
           title: "Control Glucémico y Edulcorantes Naturales",
           description:
-            "Estudios científicos sobre el potencial antidiabético de extractos naturales y la sustitución inteligente de azúcares añadidos — aportando criterio basado en datos, no en mitos.",
+            "Estudios científicos sobre el potencial antidiabético de extractos naturales y la sustitución inteligente de azúcares añadidos, aportando criterio basado en datos, no en mitos.",
         },
         {
           badge: "PubMed · ORCID",
@@ -1772,14 +1772,14 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       timeline: [
         {
           period: "Emprendimiento e Innovación",
-          title: "Cofundadora — Nutrilha",
+          title: "Cofundadora · Nutrilha",
           institution: "Plataforma SaaS de Seguimiento Nutricional (Próximamente)",
           detail:
             "Cocreadora de una plataforma multiplataforma para nutricionistas y pacientes que une rigor clínico, seguimiento diario y gestión inteligente de planes alimentarios.",
         },
         {
           period: "Práctica Clínica Actual",
-          title: "Dietista-Nutricionista Clínica Online — CRN-7 20308",
+          title: "Dietista-Nutricionista Clínica Online · CRN-7 20308",
           institution: "Consulta Digital · DietSystem",
           detail:
             "Acompañamientos individualizados (Start Nutri, LC30 y LC60) enfocados en pérdida de peso, hipertrofia, salud femenina y materiales educativos prácticos.",
@@ -1801,7 +1801,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Formación Científica Base",
           title: "Graduada en Ciencias Biológicas",
-          institution: "Instituto Federal do Pará (IFPA) — Belém, Brasil",
+          institution: "Instituto Federal do Pará (IFPA) · Belém, Brasil",
           detail:
             "Sólida base en biología celular, fisiología humana y didáctica para explicar cada recomendación nutricional con cercanía y claridad.",
         },
@@ -1821,7 +1821,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       backHome: "Volver al inicio",
       eyebrow: "Biblioteca de recursos",
       title: "Guías y Materiales Nutricionales",
-      body: "Guías prácticas y e-books elaborados por la Dra. Letícia Cabeça para facilitar la compra, la organización semanal y tus decisiones diarias — con descargas gratuitas y materiales exclusivos para pacientes.",
+      body: "Guías prácticas y e-books elaborados por la Dra. Letícia Cabeça para facilitar la compra, la organización semanal y tus decisiones diarias, con descargas gratuitas y materiales exclusivos para pacientes.",
       ctaPlans: "Ver los planes",
       freeBadge: "Guías Gratuitas · Próximamente",
       freeTitle: "Descarga inmediata con registro rápido",
@@ -1899,7 +1899,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     admin: {
       backHome: "Volver al inicio",
       badge: "Acceso restringido",
-      title: "Panel Profesional — Dra. Letícia",
+      title: "Panel Profesional · Dra. Letícia",
       body: "Área privada de la Dra. Letícia para gestionar pacientes, consultas y materiales. Si eres paciente, utiliza el Área de Paciente.",
     },
   },

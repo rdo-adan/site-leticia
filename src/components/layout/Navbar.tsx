@@ -133,7 +133,7 @@ export function Navbar() {
             </Link>
             <Link
               href="/inscricao"
-              className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition hover:-translate-y-0.5 hover:bg-wine-800"
+              className="fx-magnetic inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold tracking-[0.12em] text-cream-50 uppercase shadow-xs transition hover:-translate-y-0.5 hover:bg-wine-800"
             >
               {t.enroll}
             </Link>
