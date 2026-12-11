@@ -40,6 +40,8 @@ export function FadeIn({
   const ref = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(false);
   const [transitionReady, setTransitionReady] = useState(false);
+  // Desfoque só em aparelhos com mouse: no celular custa quadros e bateria.
+  const [softBlur, setSoftBlur] = useState(false);
 
   useEffect(() => {
     if (immediate) return;
@@ -52,6 +54,7 @@ export function FadeIn({
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.94) return;
 
+    setSoftBlur(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     setHidden(true);
 
     const observer = new IntersectionObserver(
@@ -91,7 +94,7 @@ export function FadeIn({
           ? {
               opacity: 0,
               transform: hiddenTransform,
-              filter: "blur(8px)",
+              filter: softBlur ? "blur(8px)" : undefined,
             }
           : transitionReady && delay > 0
             ? { transitionDelay: `${Math.round(delay * 1000)}ms` }

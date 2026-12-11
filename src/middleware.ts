@@ -52,14 +52,30 @@ export function middleware(request: NextRequest) {
     .filter(Boolean)
     .join(" ");
   const isDev = process.env.NODE_ENV !== "production";
+  // Anúncios: libera Google (gtag/Ads) e Meta Pixel só quando configurados.
+  const hasGoogle = Boolean(
+    process.env.NEXT_PUBLIC_GA4_ID || process.env.NEXT_PUBLIC_GOOGLE_ADS_ID
+  );
+  const hasMeta = Boolean(process.env.NEXT_PUBLIC_META_PIXEL_ID);
+  const adScripts = [
+    hasGoogle ? "https://www.googletagmanager.com" : "",
+    hasMeta ? "https://connect.facebook.net" : "",
+  ].filter(Boolean).join(" ");
+  const adConnect = [
+    hasGoogle
+      ? "https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.g.doubleclick.net https://www.google.com https://googleads.g.doubleclick.net"
+      : "",
+    hasMeta ? "https://www.facebook.com https://connect.facebook.net" : "",
+  ].filter(Boolean).join(" ");
+  const adFrames = hasGoogle ? "https://td.doubleclick.net https://www.googletagmanager.com" : "";
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} ${adScripts}`.trim(),
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
-    `frame-src 'self' https://cal.com https://*.cal.com ${calOrigins}`.trim(),
+    `connect-src 'self' ${supabaseOrigin} ${supabaseWs} ${adConnect}`.replace(/\s+/g, " ").trim(),
+    `frame-src 'self' https://cal.com https://*.cal.com ${calOrigins} ${adFrames}`.replace(/\s+/g, " ").trim(),
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

@@ -5,9 +5,9 @@ import { useEffect } from "react";
 /** Quanto um botão `.fx-magnetic` acompanha o cursor (fração da distância). */
 const MAGNET_STRENGTH = 0.18;
 /** Deslocamento máximo do botão, em px. */
-const MAGNET_MAX = 6;
+const MAGNET_MAX = 4;
 /** Inclinação máxima da foto `.fx-tilt`, em graus. */
-const TILT_MAX = 4;
+const TILT_MAX = 2.5;
 
 const clamp = (value: number, max: number) =>
   Math.max(-max, Math.min(max, value));

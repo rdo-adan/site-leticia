@@ -1,11 +1,24 @@
+// Configuração do Cloudflare Workers (site completo, com APIs, checkout e webhooks).
+// Segredos NÃO ficam aqui: cadastre-os no painel da Cloudflare
+// (Workers & Pages → dra-leticia-cabeca → Settings → Variables and Secrets)
+// ou com `npx wrangler secret put NOME`.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dra-leticia-cabeca",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2025-05-05",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "dra-leticia-cabeca"
+    }
+  ],
+  "observability": {
+    "enabled": true
   }
 }

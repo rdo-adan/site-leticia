@@ -19,3 +19,8 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Em `npm run dev`, disponibiliza os bindings da Cloudflare (ignorado no build).
+if (process.env.NODE_ENV === "development" && process.env.GITHUB_PAGES !== "true") {
+  import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev()).catch(() => {});
+}

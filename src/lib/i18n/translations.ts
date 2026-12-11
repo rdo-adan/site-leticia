@@ -46,6 +46,7 @@ export interface SiteDictionary {
     heroSubtitleSuffix: string;
     heroCta: string;
     heroAboutLink: string;
+    heroTrust: string[];
     heroBadgeSub: string;
     objectivesEyebrow: string;
     objectivesTitle: string;
@@ -249,7 +250,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       adminPanel: "Painel Profissional",
     },
     home: {
-      heroEyebrow: "Dra. Letícia Cabeça · Nutricionista CRN-7 20308",
+      heroEyebrow: "Nutricionista clínica · CRN-7 20308",
       heroTitle:
         "Liberte-se das dietas restritivas e alcance resultados que cabem na sua rotina",
       heroSubtitlePrefix: "Unindo a base científica do ",
@@ -258,6 +259,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         " ao atendimento clínico humanizado, você aprende a se alimentar com equilíbrio, clareza e constância, sem terrorismo nutricional.",
       heroCta: "Conheça os planos",
       heroAboutLink: "Quem sou eu",
+      heroTrust: ["Doutora em Bioquímica (UEM)", "100% online, em todo o Brasil", "Planos a partir de R$ 100", "Pix ou cartão"],
       heroBadgeSub: "Doutora em Bioquímica · UEM",
       objectivesEyebrow: "Objetivos",
       objectivesTitle:
@@ -812,7 +814,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       adminPanel: "Admin Panel",
     },
     home: {
-      heroEyebrow: "Dr. Letícia Cabeça · Clinical Dietitian (CRN-7 20308)",
+      heroEyebrow: "Clinical Dietitian · CRN-7 20308",
       heroTitle:
         "Break free from restrictive diets and achieve results that fit your real life",
       heroSubtitlePrefix: "Combining the scientific rigor of a ",
@@ -821,6 +823,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         " with compassionate clinical care, you will learn to eat with balance, clarity, and consistency, free from food guilt or fear-mongering.",
       heroCta: "Explore plans",
       heroAboutLink: "About me",
+      heroTrust: ["PhD in Biochemistry (UEM)", "100% online, worldwide", "Plans from R$ 100", "Pix or credit card"],
       heroBadgeSub: "PhD in Biochemistry · UEM",
       objectivesEyebrow: "Goals",
       objectivesTitle:
@@ -1372,8 +1375,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       adminPanel: "Panel Profesional",
     },
     home: {
-      heroEyebrow:
-        "Dra. Letícia Cabeça · Dietista-Nutricionista (CRN-7 20308)",
+      heroEyebrow: "Dietista-Nutricionista · CRN-7 20308",
       heroTitle:
         "Libérate de las dietas restrictivas y consigue resultados que encajen en tu día a día",
       heroSubtitlePrefix: "Uniendo el rigor científico del ",
@@ -1382,6 +1384,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         " con un acompañamiento clínico cercano, aprenderás a alimentarte con equilibrio, claridad y constancia, sin culpas ni terrorismo nutricional.",
       heroCta: "Ver los planes",
       heroAboutLink: "Sobre mí",
+      heroTrust: ["Doctora en Bioquímica (UEM)", "100% online, desde cualquier lugar", "Planes desde R$ 100", "Pix o tarjeta"],
       heroBadgeSub: "Doctora en Bioquímica · UEM",
       objectivesEyebrow: "Objetivos",
       objectivesTitle:

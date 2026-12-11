@@ -11,6 +11,14 @@ import {
 import { LCMonogram } from "@/components/brand/LCMonogram";
 import { useLanguage } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
+import { openCookiePreferences } from "@/lib/consent";
+import { trackingEnabled } from "@/lib/tracking";
+
+const LEGAL = {
+  "pt-BR": { privacy: "Política de privacidade", cookies: "Preferências de cookies" },
+  "en-US": { privacy: "Privacy policy", cookies: "Cookie preferences" },
+  "es-ES": { privacy: "Política de privacidad", cookies: "Preferencias de cookies" },
+} as const;
 import { SITE_CONFIG } from "@/lib/site-config";
 import { buildWhatsAppUrl } from "@/lib/utils";
 
@@ -125,6 +133,22 @@ export function Footer() {
           <span>
             © {year} {t.rights}
           </span>
+          <span className="hidden sm:inline">·</span>
+          <Link href="/privacidade" className="transition-colors hover:text-cream-100">
+            {(LEGAL[locale] ?? LEGAL["pt-BR"]).privacy}
+          </Link>
+          {trackingEnabled && (
+            <>
+              <span className="hidden sm:inline">·</span>
+              <button
+                type="button"
+                onClick={openCookiePreferences}
+                className="transition-colors hover:text-cream-100"
+              >
+                {(LEGAL[locale] ?? LEGAL["pt-BR"]).cookies}
+              </button>
+            </>
+          )}
         </div>
       </div>
     </footer>

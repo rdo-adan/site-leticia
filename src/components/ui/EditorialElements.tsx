@@ -118,3 +118,34 @@ export function PillCta({
     </Link>
   );
 }
+
+interface SplitWordsProps {
+  text: string;
+  /** "rise": cada palavra sobe ao carregar. "ink": palavras acendem com a rolagem. */
+  effect: "rise" | "ink";
+}
+
+/**
+ * Divide um texto em palavras para animá-las em sequência (só CSS).
+ * Os espaços continuam no texto, então leitores de tela leem a frase normal.
+ */
+export function SplitWords({ text, effect }: SplitWordsProps) {
+  const words = text.split(/\s+/).filter(Boolean);
+  return (
+    <>
+      {words.map((word, i) => (
+        // --i é herdado pelos filhos e define o atraso/posição de cada palavra.
+        <span key={`${word}-${i}`} style={{ "--i": i } as React.CSSProperties}>
+          {effect === "rise" ? (
+            <span className="fx-word">
+              <span>{word}</span>
+            </span>
+          ) : (
+            word
+          )}
+          {i < words.length - 1 ? " " : null}
+        </span>
+      ))}
+    </>
+  );
+}

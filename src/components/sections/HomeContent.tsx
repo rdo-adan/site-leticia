@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import {
   Activity,
+  BadgeCheck,
   Compass,
+  CornerDownRight,
   Dumbbell,
   HeartHandshake,
   HeartPulse,
@@ -62,7 +63,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         className="bg-cream-editorial relative overflow-hidden pb-24 pt-10 sm:pb-32 sm:pt-14 lg:pt-16"
       >
         <div className="fx-aurora" aria-hidden="true" />
-        <div className="relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="fx-hero-exit relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <FadeIn immediate className="lg:col-span-7">
             <p className="fx-rise font-sans text-[11px] font-semibold tracking-[0.2em] text-wine-700 uppercase">
               {t.heroEyebrow}
@@ -84,13 +85,22 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               <PillCta href="#planos" variant="wine">
                 {t.heroCta}
               </PillCta>
-              <Link
-                href="/quem-sou-eu"
-                className="font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase underline decoration-wine-900/30 underline-offset-4 transition-colors hover:decoration-wine-900"
-              >
-                {t.heroAboutLink}
-              </Link>
+              <PillCta href={whatsappUrl} variant="outline" external>
+                {t.finalCtaWhatsapp}
+              </PillCta>
             </div>
+
+            <ul className="fx-rise fx-delay-3 mt-8 grid max-w-xl grid-cols-1 gap-x-6 gap-y-2.5 border-t border-wine-900/10 pt-6 sm:grid-cols-2">
+              {t.heroTrust.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-2.5 font-sans text-[13px] font-medium text-ink-700"
+                >
+                  <BadgeCheck className="h-4 w-4 shrink-0 text-wine-700" aria-hidden="true" />
+                  {item}
+                </li>
+              ))}
+            </ul>
           </FadeIn>
 
           <FadeIn immediate className="relative lg:col-span-5">
@@ -136,7 +146,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       <section className="relative z-10 -mt-12 px-4 sm:-mt-16 sm:px-6 lg:px-8">
         <FadeIn
           immediate
-          className="bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
+          className="fx-grow bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
         >
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-medium leading-tight text-cream-50 sm:text-4xl lg:text-[44px]">
@@ -251,9 +261,9 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
                       {item.description}
                     </p>
                   </div>
-                </StaggerItem>
-              );
-            })}
+                </div>
+              </StaggerItem>
+            ))}
           </StaggerContainer>
         </div>
       </section>
@@ -329,18 +339,18 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
                     <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
                       <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
                     </span>
-                    <div className="pt-1">
-                      <h3 className="font-display text-2xl font-medium leading-snug text-wine-900">
+                    <div>
+                      <h3 className="font-display text-xl font-medium text-cream-50 sm:text-2xl">
                         {step.title}
                       </h3>
-                      <p className="mt-1.5 max-w-[52ch] text-sm leading-relaxed text-ink-700">
+                      <p className="mt-1.5 text-xs leading-relaxed text-cream-200/85 sm:text-[13px]">
                         {step.description}
                       </p>
                     </div>
-                  </li>
-                ))}
-              </ol>
-            </FadeIn>
+                  </div>
+                </StaggerItem>
+              ))}
+            </StaggerContainer>
           </div>
 
           <FadeIn direction="right" delay={0.12} className="lg:col-span-6">
