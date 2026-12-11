@@ -291,6 +291,7 @@ function RecursiveBlockEditor({
 
 interface AdminMaterialsStudioProps {
   onFlashSuccess: (msg: string) => void;
+  onFlashError?: (msg: string) => void;
 }
 
 function convertDefaultToRichMaterial(m: MaterialItem): RichCustomMaterial {
@@ -356,6 +357,7 @@ function convertDefaultToRichMaterial(m: MaterialItem): RichCustomMaterial {
 
 export function AdminMaterialsStudio({
   onFlashSuccess,
+  onFlashError,
 }: AdminMaterialsStudioProps) {
   const [materials, setMaterials] = useState<RichCustomMaterial[]>([]);
   const [hiddenDefaultSlugs, setHiddenDefaultSlugs] = useState<string[]>([]);
@@ -390,11 +392,15 @@ export function AdminMaterialsStudio({
     setSaving(true);
     setMaterials(nextItems);
     setHiddenDefaultSlugs(nextHidden);
-    await saveStudioSetting("custom_materials_studio", {
+    const res = await saveStudioSetting("custom_materials_studio", {
       items: nextItems,
       hiddenDefaultSlugs: nextHidden,
     });
     setSaving(false);
+    if (!res.ok) {
+      onFlashError?.("Não foi possível salvar no servidor. Confira a conexão e tente de novo.");
+      return;
+    }
     onFlashSuccess(msg);
   };
 

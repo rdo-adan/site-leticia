@@ -2028,21 +2028,21 @@ export function AdminContent() {
         {/* ABA 4: ESTÚDIO DE MATERIAIS RECURSIVOS & LOJA AVULSA ASAAS */}
         {activeTab === "materials" && (
           <div className="mt-6">
-            <AdminMaterialsStudio onFlashSuccess={flashSuccess} />
+            <AdminMaterialsStudio onFlashSuccess={flashSuccess} onFlashError={flashError} />
           </div>
         )}
 
         {/* ABA 4B: GESTÃO DE NOTÍCIAS & PAINEL ROLLERCOASTER DA HOME */}
         {activeTab === "news" && (
           <div className="mt-6">
-            <AdminNewsManager onFlashSuccess={flashSuccess} />
+            <AdminNewsManager onFlashSuccess={flashSuccess} onFlashError={flashError} />
           </div>
         )}
 
         {/* ABA 5: ESTÚDIO DE AGENDA & REGRAS PERSONALIZÁVEIS */}
         {activeTab === "agenda" && (
           <div className="mt-6">
-            <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} />
+            <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} onFlashError={flashError} />
           </div>
         )}
 
@@ -2151,6 +2151,7 @@ export function AdminContent() {
               currentLoginEmail={adminEmail}
               onLoginEmailUpdated={(email) => setAdminEmail(email)}
               onFlashSuccess={flashSuccess}
+              onFlashError={flashError}
             />
           </div>
         )}
