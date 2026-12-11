@@ -725,3 +725,149 @@ h3 {
   }
 }
 } /* fim @layer components (redesenho) */
+
+/* =============================================================================
+   Refinamento de movimento (dez/2026)
+   Referências de princípio, não de visual: rolagem que conduz a leitura
+   (páginas de produto da Apple), bordas finas e respostas rápidas (Linear),
+   calma e espaço (Muji). Cores da marca inalteradas.
+   - Só transform, opacity e clip-path; nada disso roda com "reduzir movimento".
+   - Efeitos de rolagem só onde o navegador suporta animation-timeline;
+     nos outros, a página fica estática e completa.
+   ============================================================================= */
+
+@layer components {
+/* Borda fina com luz no alto, no lugar do "pulo" ao passar o mouse. */
+.fx-hairline {
+  position: relative;
+}
+.fx-hairline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.95),
+    rgba(90, 5, 29, 0.07) 45%,
+    rgba(90, 5, 29, 0.14)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  transition: opacity 0.3s ease, background 0.3s ease;
+}
+.fx-hairline--dark::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.04) 45%,
+    rgba(255, 255, 255, 0.08)
+  );
+}
+.fx-lift {
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-hairline:hover::after {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 1),
+      rgba(135, 22, 54, 0.18) 45%,
+      rgba(135, 22, 54, 0.3)
+    );
+  }
+  .fx-hairline--dark:hover::after {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.08) 45%,
+      rgba(255, 255, 255, 0.16)
+    );
+  }
+  .fx-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 28px 56px -32px rgba(45, 2, 14, 0.42);
+  }
+}
+
+/* Anel de foco que "encosta" suavemente (resposta de teclado mais polida). */
+a:focus-visible,
+button:focus-visible {
+  transition: outline-offset 0.15s ease;
+}
+
+/* Muji: luzes de fundo mais lentas e discretas. */
+.fx-aurora::before { animation-duration: 40s; opacity: 0.85; }
+.fx-aurora::after { animation-duration: 48s; opacity: 0.85; }
+
+/* Celular: luzes paradas (desfoque grande animado pesa na bateria e no FPS). */
+@media (max-width: 767px), (pointer: coarse) {
+  .fx-aurora::before,
+  .fx-aurora::after {
+    animation: none;
+    filter: blur(48px);
+    will-change: auto;
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Apple: o topo recua com calma enquanto a página sobe. */
+    @keyframes fx-hero-recede {
+      to {
+        opacity: 0.35;
+        transform: translate3d(0, -3%, 0) scale(0.96);
+      }
+    }
+    /* Só em tela larga, onde o topo cabe inteiro; no celular ele é longo
+       e empilhado, e apagá-lo esconderia a foto ainda em leitura. */
+    @media (min-width: 1024px) {
+      .fx-hero-exit {
+        transform-origin: 50% 0;
+        animation: fx-hero-recede linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 85vh;
+      }
+    }
+
+    /* Apple: o bloco bordô "cresce" até a largura total ao entrar. */
+    @keyframes fx-grow-in {
+      from { transform: scale(0.94); }
+      to { transform: none; }
+    }
+    .fx-grow {
+      animation: fx-grow-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+
+    /* Apple: a moldura da foto se abre enquanto a imagem assenta. */
+    @keyframes fx-frame-open {
+      from { clip-path: inset(7% 7% 7% 7% round 40px); }
+      to { clip-path: inset(0 0 0 0 round 0); }
+    }
+    .fx-photo-settle {
+      animation: fx-frame-open linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-lift,
+  .fx-hairline::after {
+    transition: none;
+  }
+  .fx-lift:hover {
+    transform: none;
+  }
+}
+} /* fim @layer components (refinamento) */

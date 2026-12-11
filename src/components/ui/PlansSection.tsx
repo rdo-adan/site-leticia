@@ -82,10 +82,10 @@ export function PlansSection({ plans }: { plans: PlanRecord[] }) {
                 <article
                   id={plan.slug}
                   className={cn(
-                    "fx-spotlight scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px] transition duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-card",
+                    "fx-spotlight fx-hairline fx-lift scroll-mt-24 flex w-full flex-col overflow-hidden rounded-[26px]",
                     isFeatured
-                      ? "card-wine-sheen text-cream-50 shadow-card"
-                      : "fx-spotlight--light border border-cream-300/70 bg-cream-50 text-ink-900 shadow-soft"
+                      ? "card-wine-sheen fx-hairline--dark text-cream-50 shadow-card"
+                      : "fx-spotlight--light bg-cream-50 text-ink-900 shadow-soft"
                   )}
                 >
                   <div className="relative aspect-[4/3.6] w-full overflow-hidden">

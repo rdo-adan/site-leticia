@@ -30,13 +30,15 @@ interface FadeInProps {
 export function FadeIn({
   children,
   delay = 0,
-  y = 14,
+  y = 20,
   immediate = false,
   className,
 }: FadeInProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [hidden, setHidden] = useState(false);
   const [transitionReady, setTransitionReady] = useState(false);
+  // Desfoque só em aparelhos com mouse: no celular custa quadros e bateria.
+  const [softBlur, setSoftBlur] = useState(false);
 
   useEffect(() => {
     if (immediate) return;
@@ -50,6 +52,7 @@ export function FadeIn({
     const rect = el.getBoundingClientRect();
     if (rect.top < window.innerHeight * 0.95) return;
 
+    setSoftBlur(window.matchMedia("(hover: hover) and (pointer: fine)").matches);
     setHidden(true);
 
     const observer = new IntersectionObserver(
@@ -72,7 +75,7 @@ export function FadeIn({
       ref={ref}
       className={cn(
         transitionReady &&
-          "transition-[opacity,transform,filter] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]",
+          "transition-[opacity,transform,filter] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]",
         className
       )}
       style={
@@ -80,7 +83,7 @@ export function FadeIn({
           ? {
               opacity: 0,
               transform: `translateY(${y}px) scale(0.985)`,
-              filter: "blur(6px)",
+              filter: softBlur ? "blur(4px)" : undefined,
             }
           : transitionReady && delay > 0
             ? { transitionDelay: `${Math.round(delay * 1000)}ms` }

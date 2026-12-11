@@ -56,7 +56,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
         className="bg-cream-editorial relative overflow-hidden pb-24 pt-10 sm:pb-32 sm:pt-14 lg:pt-16"
       >
         <div className="fx-aurora" aria-hidden="true" />
-        <div className="relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
+        <div className="fx-hero-exit relative z-[1] mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8">
           <FadeIn immediate className="lg:col-span-7">
             <p className="fx-rise font-sans text-[11px] font-semibold tracking-[0.2em] text-wine-700 uppercase">
               {t.heroEyebrow}
@@ -115,7 +115,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
                 />
               </div>
 
-              <div className="fx-float absolute -bottom-4 left-4 fx-glass rounded-2xl px-4 py-2.5 sm:-left-5">
+              <div className="absolute -bottom-4 left-4 fx-glass rounded-2xl px-4 py-2.5 sm:-left-5">
                 <p className="font-display text-lg font-semibold italic leading-none text-wine-900">
                   Dra. Letícia Cabeça
                 </p>
@@ -132,7 +132,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       <section className="relative z-10 -mt-12 px-4 sm:-mt-16 sm:px-6 lg:px-8">
         <FadeIn
           immediate
-          className="bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
+          className="fx-grow bg-wine-editorial mx-auto max-w-6xl rounded-[32px] px-6 py-14 text-cream-50 shadow-card sm:px-10 sm:py-16 lg:px-14"
         >
           <div className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-3xl font-medium leading-tight text-cream-50 sm:text-4xl lg:text-[44px]">
@@ -145,7 +145,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               const Icon = OBJECTIVE_ICONS[idx % OBJECTIVE_ICONS.length];
               return (
                 <StaggerItem key={text}>
-                  <div className="fx-glass-dark fx-spotlight flex h-full items-center gap-5 rounded-[22px] px-6 py-6 transition duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
+                  <div className="fx-glass-dark fx-spotlight flex h-full items-center gap-5 rounded-[22px] px-6 py-6 transition-colors duration-300 hover:border-cream-200/25 hover:bg-white/[0.1]">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-cream-200/20 text-cream-100">
                       <Icon className="h-5 w-5" strokeWidth={1.6} />
                     </span>
@@ -272,7 +272,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
           <StaggerContainer className="relative z-10 grid gap-5 sm:grid-cols-2 lg:col-span-8 lg:-mb-16">
             {t.advantages.map((adv) => (
               <StaggerItem key={adv.number}>
-                <div className="fx-spotlight fx-spotlight--light flex h-full flex-col rounded-[24px] bg-cream-200/95 p-7 shadow-soft transition-transform duration-300 hover:-translate-y-1 sm:p-8">
+                <div className="fx-spotlight fx-spotlight--light fx-hairline fx-lift flex h-full flex-col rounded-[24px] bg-cream-200/95 p-7 shadow-soft sm:p-8">
                   <span className="flex h-11 w-11 items-center justify-center rounded-full bg-wine-900 font-display text-xl font-medium text-cream-50">
                     {adv.number}
                   </span>
