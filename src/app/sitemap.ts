@@ -3,7 +3,7 @@ import { absoluteUrl } from "@/lib/site-config";
 
 export const dynamic = "force-static";
 
-const ROUTES = ["/", "/quem-sou-eu/", "/materiais/", "/contato/", "/inscricao/"];
+const ROUTES = ["/", "/quem-sou-eu/", "/materiais/", "/contato/", "/inscricao/", "/privacidade/"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();

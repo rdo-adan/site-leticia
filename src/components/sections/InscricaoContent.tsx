@@ -1,5 +1,6 @@
 "use client";
 
+import { trackEvent } from "@/lib/tracking";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -27,12 +28,14 @@ import { formatCpf, formatPhoneBR, isValidCpf, stripDigits } from "@/lib/cpf";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
 import { type PlanRecord } from "@/lib/plans-data";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 export const DEMO_ORDER_STORAGE_KEY = "dra-leticia-demo-order";
 
 interface CheckoutResult {
   mode: "live" | "preview";
+  isSandbox?: boolean;
   orderId: string;
   planSlug: "start-nutri" | "lc30" | "lc60";
   planName: string;
@@ -65,6 +68,9 @@ const COPY: Record<
     whatsappLabel: string;
     cityStateLabel: string;
     cityStatePlaceholder: string;
+    countryLabel: string;
+    countryPlaceholder: string;
+    sandboxPixNote: string;
     genderLabel: string;
     genders: { female: string; male: string; other: string };
     genderOtherPlaceholder: string;
@@ -114,6 +120,10 @@ const COPY: Record<
     whatsappLabel: "WhatsApp com DDD *",
     cityStateLabel: "Cidade / Estado *",
     cityStatePlaceholder: "Ex.: Belém - PA",
+    countryLabel: "País *",
+    countryPlaceholder: "Ex.: Brasil",
+    sandboxPixNote:
+      "Ambiente de teste (Asaas Sandbox): este QR Code é fictício e não é aceito por bancos reais. Para simular a aprovação, confirme o recebimento no painel do Asaas Sandbox.",
     genderLabel: "Gênero *",
     genders: { female: "Feminino", male: "Masculino", other: "Outro" },
     genderOtherPlaceholder: "Como prefere informar?",
@@ -168,8 +178,12 @@ const COPY: Record<
     cpfInvalid: "Invalid CPF — please verify the 11 digits.",
     birthDateLabel: "Date of birth *",
     whatsappLabel: "WhatsApp (with area/country code) *",
-    cityStateLabel: "City / State or Country *",
-    cityStatePlaceholder: "e.g., São Paulo - SP / New York, US",
+    cityStateLabel: "City / State *",
+    cityStatePlaceholder: "e.g., São Paulo - SP / New York, NY",
+    countryLabel: "Country *",
+    countryPlaceholder: "e.g., Brazil / United States",
+    sandboxPixNote:
+      "Test environment (Asaas Sandbox): this QR Code is simulated and cannot be scanned by real banking apps. Confirm the payment inside the Asaas Sandbox dashboard.",
     genderLabel: "Gender *",
     genders: { female: "Female", male: "Male", other: "Other" },
     genderOtherPlaceholder: "Please specify",
@@ -224,8 +238,12 @@ const COPY: Record<
     cpfInvalid: "CPF no válido — revisa los 11 dígitos.",
     birthDateLabel: "Fecha de nacimiento *",
     whatsappLabel: "WhatsApp (con prefijo) *",
-    cityStateLabel: "Ciudad / País *",
-    cityStatePlaceholder: "Ej.: Madrid, España / Belém - PA",
+    cityStateLabel: "Ciudad / Estado o Provincia *",
+    cityStatePlaceholder: "Ej.: Madrid / Belém - PA",
+    countryLabel: "País *",
+    countryPlaceholder: "Ej.: Brasil / España",
+    sandboxPixNote:
+      "Entorno de prueba (Asaas Sandbox): este código QR es simulado y los bancos reales no lo reconocen. Simula el pago desde el panel de Asaas Sandbox.",
     genderLabel: "Género *",
     genders: { female: "Femenino", male: "Masculino", other: "Otro" },
     genderOtherPlaceholder: "¿Cómo prefieres indicarlo?",
@@ -307,6 +325,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
   const [birthDate, setBirthDate] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [cityState, setCityState] = useState("");
+  const [country, setCountry] = useState("Brasil");
   const [genderChoice, setGenderChoice] = useState<"female" | "male" | "other">(
     "female"
   );
@@ -445,6 +464,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       !birthDate ||
       stripDigits(whatsapp).length < 10 ||
       cityState.trim().length < 2 ||
+      country.trim().length < 2 ||
       !lgpdConsent
     ) {
       setFormError(ui.validationError);
@@ -463,9 +483,15 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       birthDate,
       whatsapp,
       cityState: cityState.trim(),
+      country: country.trim(),
       gender: resolvedGender,
       lgpdConsent: true as const,
     };
+
+    trackEvent("begin_checkout", {
+      plan: selectedSlug,
+      value: Math.round(finalAmountCents) / 100,
+    });
 
     try {
       const res = await fetch("/api/checkout", {
@@ -479,6 +505,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         if (data?.ok) {
           const checkoutRes: CheckoutResult = {
             mode: data.mode === "live" ? "live" : "preview",
+            isSandbox: Boolean(data.isSandbox),
             orderId: data.orderId,
             planSlug: selectedSlug,
             planName: selectedPlan.name,
@@ -502,8 +529,9 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         return;
       }
 
-      // 404 ou ambiente estático (GitHub Pages): fallback preview local limpo
-      if (res.status === 404 || res.status === 405) {
+      // 404 em ambiente estático (GitHub Pages, sem Supabase): fallback preview local.
+      // No site real, nunca finge que a inscrição deu certo.
+      if ((res.status === 404 || res.status === 405) && !isSupabaseConfigured()) {
         const previewRes: CheckoutResult = {
           mode: "preview",
           orderId: `PREVIEW-${Date.now().toString(36).toUpperCase()}`,
@@ -526,6 +554,12 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       const errData = await res.json().catch(() => null);
       setFormError(errData?.error || ui.validationError);
     } catch {
+      if (isSupabaseConfigured()) {
+        setFormError(
+          "Não conseguimos falar com o servidor agora. Confira sua internet e tente de novo, ou finalize pelo WhatsApp."
+        );
+        return;
+      }
       const previewRes: CheckoutResult = {
         mode: "preview",
         orderId: `PREVIEW-${Date.now().toString(36).toUpperCase()}`,
@@ -547,6 +581,9 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
   };
 
   function saveDemoOrder(order: CheckoutResult) {
+    // Só guarda o pedido no navegador na demonstração (evita deixar nome/e-mail
+    // do paciente salvos em computador compartilhado).
+    if (order.mode !== "preview") return;
     try {
       window.localStorage.setItem(
         DEMO_ORDER_STORAGE_KEY,
@@ -647,6 +684,11 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                 )}
                 {copiedPix ? ui.copiedPixBtn : ui.copyPixBtn}
               </button>
+              {result.isSandbox && (
+                <p className="mt-4 max-w-md rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-2.5 text-[11px] leading-relaxed text-amber-900">
+                  {ui.sandboxPixNote}
+                </p>
+              )}
             </div>
           ) : result.mode === "preview" ? (
             <p className="mt-4 text-xs leading-relaxed text-ink-700">
@@ -706,7 +748,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-7 grid items-start gap-8 lg:grid-cols-12"
+      className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-12"
     >
       {/* Coluna principal (8 colunas): Plano + Dados Pessoais + Pagamento + LGPD */}
       <div className="space-y-8 rounded-[30px] bg-white p-6 shadow-card sm:p-10 lg:col-span-8">
@@ -854,7 +896,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
               <label htmlFor="inscricao-cityState" className="block font-sans text-xs font-semibold text-wine-900">
                 {ui.cityStateLabel}
               </label>
@@ -868,6 +910,41 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                 placeholder={ui.cityStatePlaceholder}
                 className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/40 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
               />
+            </div>
+
+            <div>
+              <label htmlFor="inscricao-country" className="block font-sans text-xs font-semibold text-wine-900">
+                {ui.countryLabel}
+              </label>
+              <input
+                id="inscricao-country"
+                name="country" autoComplete="country-name"
+                list="inscricao-country-list"
+                type="text"
+                required
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                placeholder={ui.countryPlaceholder}
+                className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/40 px-4 py-3 text-sm text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+              />
+              <datalist id="inscricao-country-list">
+                <option value="Brasil" />
+                <option value="Portugal" />
+                <option value="Estados Unidos" />
+                <option value="Espanha" />
+                <option value="Reino Unido" />
+                <option value="Canadá" />
+                <option value="Irlanda" />
+                <option value="Alemanha" />
+                <option value="França" />
+                <option value="Itália" />
+                <option value="Suíça" />
+                <option value="Japão" />
+                <option value="Austrália" />
+                <option value="Argentina" />
+                <option value="Uruguai" />
+                <option value="Chile" />
+              </datalist>
             </div>
 
             <div className="sm:col-span-2">

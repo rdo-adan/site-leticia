@@ -1656,6 +1656,23 @@ export function AnamnesisWizard({
               </p>
               <dl className="mt-3 space-y-2 text-xs">
                 <div className="flex justify-between gap-2">
+                  <dt className="text-ink-600">US Navy (Circunferências)</dt>
+                  <dd className="font-semibold text-wine-900">
+                    {liveReport.bodyFatUsNavyPercent !== null
+                      ? `${liveReport.bodyFatUsNavyPercent}%`
+                      : "Informe pescoço, cintura" +
+                        (answers.biologicalSex === "female" ? " e quadril" : "")}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <dt className="text-ink-600">Deurenberg (IMC + Idade)</dt>
+                  <dd className="font-semibold text-ink-900">
+                    {liveReport.bodyFatDeurenbergPercent !== null
+                      ? `${liveReport.bodyFatDeurenbergPercent}%`
+                      : "—"}
+                  </dd>
+                </div>
+                <div className="flex justify-between gap-2">
                   <dt className="text-ink-600">Massa Magra / Massa Gorda</dt>
                   <dd className="font-semibold text-wine-900">
                     {liveReport.leanMassKg ?? "—"} kg /{" "}
@@ -1951,11 +1968,34 @@ export function AnamnesisWizard({
             </div>
           </div>
 
-          {/* Circunferências (Destravam % Gordura US Navy, RCQ e RCE estilo DietSystem) */}
+          {/* Circunferências com Guia Oficial de Medição (US Navy + RCQ + RCE) */}
           <div className="rounded-2xl border border-cream-200 bg-cream-50/60 p-4">
             <p className="font-sans text-[10.5px] font-bold tracking-[0.14em] text-wine-900 uppercase">
-              Circunferências Corporais (Recomendadas — desbloqueiam % Gordura US Navy, RCQ e RCE)
+              Circunferências Corporais (Fórmula US Navy, RCQ e RCE — informe em cm)
             </p>
+            <div className="mt-2 rounded-xl border border-wine-900/10 bg-white/90 p-3 text-[11px] leading-relaxed text-ink-700">
+              <p className="font-semibold text-wine-900">
+                Como medir corretamente com fita métrica:
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                <li>
+                  • <strong>Pescoço:</strong> logo abaixo do pomo de adão (gogó),
+                  com os ombros relaxados e olhando para frente.
+                </li>
+                <li>
+                  • <strong>Cintura:</strong>{" "}
+                  {answers.biologicalSex === "female"
+                    ? "na parte mais estreita da cintura (um pouco acima do umbigo), sem puxar a barriga."
+                    : "na altura do umbigo (ou no maior perímetro abdominal), soltando o ar sem puxar a barriga."}
+                </li>
+                {answers.biologicalSex === "female" && (
+                  <li>
+                    • <strong>Quadril:</strong> na parte mais larga das nádegas,
+                    com os pés juntos e a fita bem nivelada.
+                  </li>
+                )}
+              </ul>
+            </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
               <div>
                 <label className="block font-sans text-[11px] font-semibold text-ink-700">

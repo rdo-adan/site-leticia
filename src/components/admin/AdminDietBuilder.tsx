@@ -1,0 +1,1388 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  CheckCircle2,
+  Copy,
+  Download,
+  Flame,
+  MessageCircle,
+  MessageSquare,
+  Plus,
+  Printer,
+  RefreshCw,
+  Save,
+  Send,
+  ShoppingCart,
+  Sparkles,
+  Trash2,
+  User,
+  Utensils,
+} from "lucide-react";
+import {
+  downloadMealPlanPdf,
+  downloadShoppingListPdf,
+  type MealBlockRecord,
+  type MealItemRecord,
+  type MealPlanRecord,
+} from "@/lib/diet-pdf";
+import {
+  createDefaultDemoMealPlan,
+  loadDemoComments,
+  loadDemoMealPlan,
+  PORTAL_SYNC_CHANNEL,
+  saveDemoComments,
+  saveDemoMealPlan,
+  type AdminPatientRecord,
+  type MealPlanCommentRecord,
+} from "@/lib/portal-store";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
+import { cn } from "@/lib/utils";
+
+const UNITS = [
+  "g",
+  "mL",
+  "unid",
+  "col. sopa",
+  "col. chá",
+  "xícara",
+  "fatia",
+  "concha",
+  "scoop",
+  "porção",
+  "pote",
+  "à vontade",
+];
+
+const MEAL_PRESETS: Array<{ name: string; time: string }> = [
+  { name: "Café da Manhã", time: "07:30" },
+  { name: "Colação / Lanche da Manhã", time: "10:00" },
+  { name: "Almoço", time: "12:30" },
+  { name: "Lanche da Tarde", time: "16:00" },
+  { name: "Pré-Treino", time: "18:00" },
+  { name: "Jantar", time: "20:00" },
+  { name: "Ceia", time: "22:00" },
+  { name: "Refeição Extra", time: "21:30" },
+];
+
+function createEmptyFoodItem(): MealItemRecord {
+  return {
+    id: `food-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    food: "",
+    quantity: "",
+    qty: 1,
+    unit: "porção",
+    weightGrams: 100,
+    kcal: 0,
+    proteinG: 0,
+    carbsG: 0,
+    fatG: 0,
+    substitutions: "",
+  };
+}
+
+function createEmptyMeal(index: number): MealBlockRecord {
+  const preset = MEAL_PRESETS[index % MEAL_PRESETS.length];
+  return {
+    id: `meal-${Date.now()}-${index}-${Math.random().toString(36).slice(2, 5)}`,
+    time: preset.time,
+    name: preset.name,
+    kcal: 0,
+    notes: "",
+    items: [createEmptyFoodItem()],
+  };
+}
+
+function formatStructuredQuantity(item: MealItemRecord): string {
+  const parts: string[] = [];
+  if (item.qty !== undefined && item.qty > 0 && item.unit) {
+    parts.push(`${item.qty} ${item.unit}`);
+  } else if (item.unit === "à vontade") {
+    parts.push("À vontade");
+  }
+  if (
+    item.weightGrams !== undefined &&
+    item.weightGrams > 0 &&
+    item.unit !== "g" &&
+    item.unit !== "mL"
+  ) {
+    parts.push(`(${item.weightGrams} g)`);
+  } else if (parts.length === 0 && item.weightGrams && item.weightGrams > 0) {
+    parts.push(`${item.weightGrams} g`);
+  }
+  return parts.join(" ") || item.quantity || "";
+}
+
+function calcMealKcal(meal: MealBlockRecord): number {
+  const sum = meal.items.reduce((acc, it) => acc + (Number(it.kcal) || 0), 0);
+  return sum > 0 ? Math.round(sum) : Math.round(Number(meal.kcal) || 0);
+}
+
+interface AdminDietBuilderProps {
+  patients: AdminPatientRecord[];
+  onFlashSuccess: (msg: string) => void;
+}
+
+export function AdminDietBuilder({
+  patients,
+  onFlashSuccess,
+}: AdminDietBuilderProps) {
+  const supabaseReady = isSupabaseConfigured();
+  const [selectedOrderId, setSelectedOrderId] = useState<string>(
+    () => patients[0]?.orderId ?? "DEMO-LC60-01"
+  );
+
+  // Mantém seleção válida caso a lista de pacientes mude
+  useEffect(() => {
+    if (
+      patients.length > 0 &&
+      !patients.some((p) => p.orderId === selectedOrderId)
+    ) {
+      setSelectedOrderId(patients[0].orderId);
+    }
+  }, [patients, selectedOrderId]);
+
+  const selectedPatient = useMemo(
+    () =>
+      patients.find((p) => p.orderId === selectedOrderId) ?? patients[0] ?? null,
+    [patients, selectedOrderId]
+  );
+
+  const [mealPlan, setMealPlan] = useState<MealPlanRecord>(() =>
+    loadDemoMealPlan(selectedOrderId)
+  );
+  const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
+    supabaseReady ? [] : loadDemoComments(selectedOrderId)
+  );
+  const [loadingPatientDiet, setLoadingPatientDiet] = useState(false);
+  const [publishing, setPublishing] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [replyMealId, setReplyMealId] = useState<string>("all");
+  const [liveBadge, setLiveBadge] = useState(false);
+
+  // Lista de compras quick add
+  const [newShopCat, setNewShopCat] = useState("Proteínas");
+  const [newShopItem, setNewShopItem] = useState("");
+  const [newShopQty, setNewShopQty] = useState("");
+
+  const loadPatientPlanAndComments = useCallback(
+    async (orderId: string) => {
+      setLoadingPatientDiet(true);
+      if (supabaseReady) {
+        const res = await fetch(
+          `/api/admin/meal-plan?orderId=${encodeURIComponent(orderId)}`,
+          { cache: "no-store" }
+        ).catch(() => null);
+        if (res?.ok) {
+          const data = (await res.json()) as {
+            ok?: boolean;
+            mode?: string;
+            mealPlan?: MealPlanRecord | null;
+            comments?: MealPlanCommentRecord[];
+          };
+          if (data.ok && data.mode === "live") {
+            if (data.mealPlan) {
+              setMealPlan(data.mealPlan);
+              setComments(data.comments ?? []);
+            } else {
+              const blank = createDefaultDemoMealPlan(orderId);
+              setMealPlan({
+                ...blank,
+                id: `new-${orderId}`,
+                orderId,
+                version: 1,
+                title: `Plano Alimentar — ${selectedPatient?.fullName ?? "Paciente"}`,
+              });
+              setComments([]);
+            }
+            setLoadingPatientDiet(false);
+            return;
+          }
+        }
+      }
+      if (supabaseReady) {
+        // Falha ao carregar no site real: não mistura dados de demonstração
+        // (publicar isso enviaria uma dieta fictícia ao paciente).
+        setComments([]);
+        setLoadingPatientDiet(false);
+        return;
+      }
+      setMealPlan(loadDemoMealPlan(orderId));
+      setComments(loadDemoComments(orderId));
+      setLoadingPatientDiet(false);
+    },
+    [supabaseReady, selectedPatient?.fullName]
+  );
+
+  useEffect(() => {
+    if (!selectedOrderId) return;
+    loadPatientPlanAndComments(selectedOrderId);
+
+    if (supabaseReady) {
+      const supabase = createClient();
+      if (!supabase) return;
+      const ch = supabase
+        .channel(`admin-diet-rt-${selectedOrderId}`)
+        .on(
+          "postgres_changes",
+          { event: "*", schema: "public", table: "meal_plan_comments" },
+          () => {
+            loadPatientPlanAndComments(selectedOrderId);
+            setLiveBadge(true);
+            setTimeout(() => setLiveBadge(false), 3000);
+          }
+        )
+        .subscribe();
+      return () => {
+        supabase.removeChannel(ch);
+      };
+    }
+
+    let bc: BroadcastChannel | null = null;
+    try {
+      bc = new BroadcastChannel(PORTAL_SYNC_CHANNEL);
+      bc.onmessage = (ev) => {
+        if (ev.data?.topic === "comments") {
+          setComments(loadDemoComments(selectedOrderId));
+          setLiveBadge(true);
+          setTimeout(() => setLiveBadge(false), 3000);
+        }
+      };
+    } catch {
+      // noop
+    }
+    return () => {
+      bc?.close();
+    };
+  }, [selectedOrderId, supabaseReady, loadPatientPlanAndComments]);
+
+  // Totais calculados ao vivo de todas as refeições/alimentos
+  const liveTotals = useMemo(() => {
+    let kcal = 0;
+    let protein = 0;
+    let carbs = 0;
+    let fat = 0;
+    let totalFoods = 0;
+    for (const meal of mealPlan.meals) {
+      kcal += calcMealKcal(meal);
+      for (const it of meal.items) {
+        totalFoods += 1;
+        protein += Number(it.proteinG) || 0;
+        carbs += Number(it.carbsG) || 0;
+        fat += Number(it.fatG) || 0;
+      }
+    }
+    return {
+      kcal: Math.round(kcal),
+      protein: Math.round(protein),
+      carbs: Math.round(carbs),
+      fat: Math.round(fat),
+      totalFoods,
+    };
+  }, [mealPlan.meals]);
+
+  // Ajusta o número total de refeições em 1 clique
+  const handleSetMealCount = (count: number) => {
+    setMealPlan((prev) => {
+      const current = prev.meals;
+      if (count === current.length) return prev;
+      if (count < current.length) {
+        return { ...prev, meals: current.slice(0, count) };
+      }
+      const extras: MealBlockRecord[] = [];
+      for (let i = current.length; i < count; i++) {
+        extras.push(createEmptyMeal(i));
+      }
+      return { ...prev, meals: [...current, ...extras] };
+    });
+  };
+
+  const handleAddMeal = () => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: [...prev.meals, createEmptyMeal(prev.meals.length)],
+    }));
+  };
+
+  const handleDuplicateMeal = (mealId: string) => {
+    setMealPlan((prev) => {
+      const idx = prev.meals.findIndex((m) => m.id === mealId);
+      if (idx < 0) return prev;
+      const orig = prev.meals[idx];
+      const clone: MealBlockRecord = {
+        ...orig,
+        id: `meal-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name: `${orig.name} (cópia)`,
+        items: orig.items.map((it, j) => ({
+          ...it,
+          id: `food-${Date.now()}-${j}`,
+        })),
+      };
+      const copy = [...prev.meals];
+      copy.splice(idx + 1, 0, clone);
+      return { ...prev, meals: copy };
+    });
+  };
+
+  const handleRemoveMeal = (mealId: string) => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.filter((m) => m.id !== mealId),
+    }));
+  };
+
+  const handleMoveMeal = (idx: number, dir: -1 | 1) => {
+    setMealPlan((prev) => {
+      const target = idx + dir;
+      if (target < 0 || target >= prev.meals.length) return prev;
+      const next = [...prev.meals];
+      [next[idx], next[target]] = [next[target], next[idx]];
+      return { ...prev, meals: next };
+    });
+  };
+
+  const handleUpdateMealField = (
+    mealId: string,
+    field: "name" | "time" | "kcal" | "notes",
+    value: string | number
+  ) => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.map((m) =>
+        m.id === mealId ? { ...m, [field]: value } : m
+      ),
+    }));
+  };
+
+  const handleAddFoodItem = (mealId: string) => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.map((m) =>
+        m.id === mealId
+          ? { ...m, items: [...m.items, createEmptyFoodItem()] }
+          : m
+      ),
+    }));
+  };
+
+  const handleRemoveFoodItem = (mealId: string, itemId: string) => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.map((m) => {
+        if (m.id !== mealId) return m;
+        const remaining = m.items.filter((it) => it.id !== itemId);
+        const kcalSum = remaining.reduce(
+          (acc, it) => acc + (Number(it.kcal) || 0),
+          0
+        );
+        return {
+          ...m,
+          items: remaining,
+          kcal: kcalSum > 0 ? Math.round(kcalSum) : m.kcal,
+        };
+      }),
+    }));
+  };
+
+  const handleUpdateFoodItem = (
+    mealId: string,
+    itemId: string,
+    patch: Partial<MealItemRecord>
+  ) => {
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.map((m) => {
+        if (m.id !== mealId) return m;
+        const nextItems = m.items.map((it) => {
+          if (it.id !== itemId) return it;
+          const merged = { ...it, ...patch };
+          // Atualiza texto amigável `quantity` sempre que mexer em qty/unit/weightGrams
+          if (
+            "qty" in patch ||
+            "unit" in patch ||
+            "weightGrams" in patch
+          ) {
+            merged.quantity = formatStructuredQuantity(merged);
+          }
+          return merged;
+        });
+        const sumKcal = nextItems.reduce(
+          (acc, it) => acc + (Number(it.kcal) || 0),
+          0
+        );
+        return {
+          ...m,
+          items: nextItems,
+          kcal: sumKcal > 0 ? Math.round(sumKcal) : m.kcal,
+        };
+      }),
+    }));
+  };
+
+  const handleSyncTargetsFromFoods = () => {
+    setMealPlan((prev) => ({
+      ...prev,
+      dailyKcalTarget: Math.max(800, liveTotals.kcal || prev.dailyKcalTarget),
+      proteinTargetG: Math.max(20, liveTotals.protein || prev.proteinTargetG),
+      carbsTargetG: Math.max(20, liveTotals.carbs || prev.carbsTargetG),
+      fatTargetG: Math.max(15, liveTotals.fat || prev.fatTargetG),
+    }));
+    onFlashSuccess("Metas diárias sincronizadas com a soma dos alimentos!");
+  };
+
+  const handleAutoBuildShoppingList = () => {
+    const existing = new Set(
+      mealPlan.shoppingList.map((s) => s.item.toLowerCase().trim())
+    );
+    const additions = mealPlan.meals.flatMap((m) =>
+      m.items
+        .filter((it) => it.food.trim() && !existing.has(it.food.toLowerCase().trim()))
+        .map((it) => {
+          existing.add(it.food.toLowerCase().trim());
+          return {
+            id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            category: "Itens do Plano",
+            item: it.food.trim(),
+            quantity: it.quantity || `${it.weightGrams ?? 100} g / dia`,
+          };
+        })
+    );
+    if (additions.length === 0) {
+      onFlashSuccess("Todos os alimentos já constam na lista de compras!");
+      return;
+    }
+    setMealPlan((prev) => ({
+      ...prev,
+      shoppingList: [...prev.shoppingList, ...additions],
+    }));
+    onFlashSuccess(`${additions.length} alimento(s) adicionados à lista de compras!`);
+  };
+
+  const handleAddShoppingItem = () => {
+    if (!newShopItem.trim()) return;
+    setMealPlan((prev) => ({
+      ...prev,
+      shoppingList: [
+        ...prev.shoppingList,
+        {
+          id: `s-${Date.now()}`,
+          category: newShopCat,
+          item: newShopItem.trim(),
+          quantity: newShopQty.trim() || "1 unid.",
+        },
+      ],
+    }));
+    setNewShopItem("");
+    setNewShopQty("");
+  };
+
+  const handlePublish = async () => {
+    setPublishing(true);
+    const normalizedMeals = mealPlan.meals.map((m) => ({
+      ...m,
+      kcal: calcMealKcal(m),
+      items: m.items.map((it) => ({
+        ...it,
+        quantity: it.quantity?.trim() || formatStructuredQuantity(it),
+      })),
+    }));
+
+    const payload = {
+      orderId: selectedOrderId,
+      title: mealPlan.title.trim() || "Plano Alimentar Individualizado",
+      subtitle: mealPlan.subtitle,
+      dailyKcalTarget: Math.max(800, Number(mealPlan.dailyKcalTarget) || 1800),
+      proteinTargetG: Math.max(20, Number(mealPlan.proteinTargetG) || 120),
+      carbsTargetG: Math.max(20, Number(mealPlan.carbsTargetG) || 180),
+      fatTargetG: Math.max(15, Number(mealPlan.fatTargetG) || 60),
+      waterTargetLiters: Math.max(0.5, Number(mealPlan.waterTargetLiters) || 2.2),
+      generalNotes: mealPlan.generalNotes,
+      meals: normalizedMeals,
+      shoppingList: mealPlan.shoppingList,
+    };
+
+    let savedId = mealPlan.id;
+    let savedVersion = mealPlan.version + 1;
+
+    if (supabaseReady) {
+      const res = await fetch("/api/admin/meal-plan", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      }).catch(() => null);
+      if (res?.ok) {
+        const data = (await res.json()) as {
+          ok?: boolean;
+          mealPlan?: { id: string; version: number };
+        };
+        if (data.mealPlan) {
+          savedId = data.mealPlan.id;
+          savedVersion = data.mealPlan.version;
+        }
+      }
+    }
+
+    const published: MealPlanRecord = {
+      ...mealPlan,
+      id: savedId,
+      orderId: selectedOrderId,
+      meals: normalizedMeals,
+      version: savedVersion,
+      updatedAt: new Date().toISOString(),
+    };
+    setMealPlan(published);
+    saveDemoMealPlan(published);
+    setPublishing(false);
+    onFlashSuccess(
+      `Dieta v${published.version} publicada para ${selectedPatient?.fullName ?? "o paciente"}! Atualizada em tempo real.`
+    );
+  };
+
+  const handleReplyComment = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (replyText.trim().length < 2) return;
+    const targetMeal = replyMealId === "all" ? null : replyMealId;
+
+    if (supabaseReady) {
+      await fetch("/api/admin/meal-plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          mealPlanId: mealPlan.id.startsWith("new-") ? undefined : mealPlan.id,
+          orderId: selectedOrderId,
+          mealId: targetMeal,
+          message: replyText.trim(),
+        }),
+      }).catch(() => null);
+    }
+
+    const updated: MealPlanCommentRecord[] = [
+      ...comments.map((c) =>
+        c.authorRole === "patient" ? { ...c, resolved: true } : c
+      ),
+      {
+        id: `c-admin-${Date.now()}`,
+        mealId: targetMeal,
+        authorRole: "admin",
+        authorName: "Dra. Letícia Cabeça",
+        tag: "nutritionist_reply",
+        message: replyText.trim(),
+        resolved: false,
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    setComments(updated);
+    saveDemoComments(updated, selectedOrderId);
+    setReplyText("");
+    onFlashSuccess(
+      `Mensagem enviada em tempo real para ${selectedPatient?.fullName ?? "o paciente"}!`
+    );
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* 1. SELETOR DE PACIENTE + AÇÕES PRINCIPAIS */}
+      <div className="rounded-[26px] border border-wine-900/15 bg-gradient-to-br from-white via-cream-50 to-cream-100/70 p-6 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="min-w-[260px] flex-1">
+            <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.16em] text-wine-700 uppercase">
+              <User className="h-3.5 w-3.5" />
+              Prescrição Individualizada em Tempo Real
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-3">
+              <select
+                value={selectedOrderId}
+                onChange={(e) => setSelectedOrderId(e.target.value)}
+                className="min-w-[260px] rounded-2xl border border-wine-900/20 bg-white px-4 py-2.5 text-sm font-semibold text-wine-900 shadow-xs focus:border-wine-900 focus:outline-none"
+              >
+                {patients.map((p) => (
+                  <option key={p.orderId} value={p.orderId}>
+                    {p.fullName} · {p.planName} ({p.email})
+                  </option>
+                ))}
+              </select>
+              {selectedPatient && (
+                <span className="rounded-full bg-emerald-100 px-3 py-1 font-sans text-[10px] font-bold text-emerald-900 uppercase">
+                  Plano {selectedPatient.planName} · v{mealPlan.version}
+                </span>
+              )}
+              {loadingPatientDiet && (
+                <span className="inline-flex items-center gap-1 text-xs text-ink-500">
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  Carregando dieta...
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() =>
+                downloadMealPlanPdf({
+                  patientName: selectedPatient?.fullName ?? "Paciente",
+                  planName: selectedPatient?.planName ?? "Plano",
+                  mealPlan,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200"
+            >
+              <Download className="h-3.5 w-3.5" />
+              PDF Dieta
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                downloadShoppingListPdf({
+                  patientName: selectedPatient?.fullName ?? "Paciente",
+                  mealPlan,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              PDF Compras
+            </button>
+            <button
+              type="button"
+              disabled={publishing}
+              onClick={handlePublish}
+              className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-5 py-2 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase shadow-soft hover:bg-wine-800 disabled:opacity-60"
+            >
+              <Save className="h-3.5 w-3.5" />
+              {publishing ? "Publicando..." : "Publicar Dieta ao Paciente"}
+            </button>
+          </div>
+        </div>
+
+        {/* BARRA DE METAS VS SOMA AO VIVO DOS ALIMENTOS */}
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="rounded-2xl border border-cream-300 bg-white p-3">
+            <label className="text-[10px] font-bold text-ink-500 uppercase">
+              Meta Calórica (kcal)
+            </label>
+            <input
+              type="number"
+              value={mealPlan.dailyKcalTarget}
+              onChange={(e) =>
+                setMealPlan((p) => ({
+                  ...p,
+                  dailyKcalTarget: Number(e.target.value) || 0,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50/40 px-2.5 py-1.5 text-sm font-bold text-wine-900"
+            />
+            <p className="mt-1 text-[10px] text-ink-500">
+              Soma atual:{" "}
+              <strong
+                className={
+                  Math.abs(liveTotals.kcal - mealPlan.dailyKcalTarget) <= 120
+                    ? "text-emerald-700"
+                    : "text-amber-700"
+                }
+              >
+                {liveTotals.kcal} kcal
+              </strong>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-cream-300 bg-white p-3">
+            <label className="text-[10px] font-bold text-ink-500 uppercase">
+              Proteínas (g/dia)
+            </label>
+            <input
+              type="number"
+              value={mealPlan.proteinTargetG}
+              onChange={(e) =>
+                setMealPlan((p) => ({
+                  ...p,
+                  proteinTargetG: Number(e.target.value) || 0,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50/40 px-2.5 py-1.5 text-sm font-bold text-wine-900"
+            />
+            <p className="mt-1 text-[10px] text-ink-500">
+              Soma: <strong className="text-wine-900">{liveTotals.protein} g</strong>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-cream-300 bg-white p-3">
+            <label className="text-[10px] font-bold text-ink-500 uppercase">
+              Carboidratos (g/dia)
+            </label>
+            <input
+              type="number"
+              value={mealPlan.carbsTargetG}
+              onChange={(e) =>
+                setMealPlan((p) => ({
+                  ...p,
+                  carbsTargetG: Number(e.target.value) || 0,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50/40 px-2.5 py-1.5 text-sm font-bold text-wine-900"
+            />
+            <p className="mt-1 text-[10px] text-ink-500">
+              Soma: <strong className="text-wine-900">{liveTotals.carbs} g</strong>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-cream-300 bg-white p-3">
+            <label className="text-[10px] font-bold text-ink-500 uppercase">
+              Gorduras (g/dia)
+            </label>
+            <input
+              type="number"
+              value={mealPlan.fatTargetG}
+              onChange={(e) =>
+                setMealPlan((p) => ({
+                  ...p,
+                  fatTargetG: Number(e.target.value) || 0,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50/40 px-2.5 py-1.5 text-sm font-bold text-wine-900"
+            />
+            <p className="mt-1 text-[10px] text-ink-500">
+              Soma: <strong className="text-wine-900">{liveTotals.fat} g</strong>
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-cream-300 bg-white p-3">
+            <label className="text-[10px] font-bold text-ink-500 uppercase">
+              Água (L/dia)
+            </label>
+            <input
+              type="number"
+              step="0.1"
+              value={mealPlan.waterTargetLiters}
+              onChange={(e) =>
+                setMealPlan((p) => ({
+                  ...p,
+                  waterTargetLiters: Number(e.target.value) || 0,
+                }))
+              }
+              className="mt-1 w-full rounded-xl border border-cream-200 bg-cream-50/40 px-2.5 py-1.5 text-sm font-bold text-wine-900"
+            />
+            <p className="mt-1 text-[10px] text-ink-500">
+              {mealPlan.meals.length} ref. · {liveTotals.totalFoods} itens
+            </p>
+          </div>
+
+          <div className="flex flex-col justify-between rounded-2xl border border-wine-900/15 bg-wine-900/5 p-3">
+            <p className="text-[10px] font-bold text-wine-900 uppercase">
+              Cálculo Automático
+            </p>
+            <button
+              type="button"
+              onClick={handleSyncTargetsFromFoods}
+              className="mt-2 inline-flex items-center justify-center gap-1 rounded-xl bg-wine-900 px-3 py-2 text-[10px] font-bold text-cream-50 uppercase hover:bg-wine-800"
+            >
+              <Sparkles className="h-3 w-3" />
+              Sincronizar Metas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. CORPO PRINCIPAL: CONSTRUTOR DE CAIXAS (8 cols) + CHAT TEMPO REAL (4 cols) */}
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="space-y-5 lg:col-span-8">
+          {/* CONTROLE DE QUANTIDADE DE REFEIÇÕES */}
+          <div className="rounded-[24px] bg-white p-5 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="flex items-center gap-2 font-display text-2xl font-medium text-wine-900">
+                  <Utensils className="h-5 w-5 text-wine-700" />
+                  Refeições & Alimentos (em Caixas)
+                </h2>
+                <p className="text-xs text-ink-500">
+                  Escolha quantas refeições o paciente faz no dia ou adicione/remova caixas livremente.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="mr-1 text-[10px] font-bold text-ink-500 uppercase">
+                  Qtd. Refeições:
+                </span>
+                {[2, 3, 4, 5, 6, 7].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => handleSetMealCount(n)}
+                    className={cn(
+                      "h-8 w-8 rounded-full font-sans text-xs font-bold transition",
+                      mealPlan.meals.length === n
+                        ? "bg-wine-900 text-cream-50 shadow-xs"
+                        : "border border-cream-300 bg-cream-50 text-wine-900 hover:bg-cream-200"
+                    )}
+                  >
+                    {n}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={handleAddMeal}
+                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3.5 py-2 font-sans text-[10px] font-bold text-white uppercase hover:bg-emerald-800"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Nova Refeição
+                </button>
+              </div>
+            </div>
+
+            {/* TÍTULO & SUBTÍTULO DO PLANO */}
+            <div className="mt-4 grid gap-3 border-t border-cream-200 pt-4 sm:grid-cols-2">
+              <div>
+                <label className="text-[10px] font-bold text-ink-500 uppercase">
+                  Título do Plano Alimentar
+                </label>
+                <input
+                  type="text"
+                  value={mealPlan.title}
+                  onChange={(e) =>
+                    setMealPlan((p) => ({ ...p, title: e.target.value }))
+                  }
+                  className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/40 px-3 py-2 text-xs font-semibold text-wine-900"
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold text-ink-500 uppercase">
+                  Foco / Estratégia Clínica
+                </label>
+                <input
+                  type="text"
+                  value={mealPlan.subtitle}
+                  onChange={(e) =>
+                    setMealPlan((p) => ({ ...p, subtitle: e.target.value }))
+                  }
+                  className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/40 px-3 py-2 text-xs text-ink-900"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* CAIXAS INDIVIDUAIS DE REFEIÇÃO */}
+          {mealPlan.meals.map((meal, mealIdx) => {
+            const mealKcal = calcMealKcal(meal);
+            return (
+              <div
+                key={meal.id}
+                className="overflow-hidden rounded-[24px] border border-cream-300 bg-white shadow-card"
+              >
+                {/* CABEÇALHO DA CAIXA DE REFEIÇÃO */}
+                <div className="flex flex-wrap items-center justify-between gap-2 bg-wine-900 px-5 py-3.5 text-cream-50">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-cream-50/15 font-sans text-[11px] font-bold">
+                      {mealIdx + 1}
+                    </span>
+                    <input
+                      type="time"
+                      value={meal.time}
+                      onChange={(e) =>
+                        handleUpdateMealField(meal.id, "time", e.target.value)
+                      }
+                      className="rounded-lg border border-cream-100/20 bg-white/10 px-2 py-1 text-xs font-semibold text-cream-50 focus:outline-none"
+                    />
+                    <input
+                      type="text"
+                      value={meal.name}
+                      onChange={(e) =>
+                        handleUpdateMealField(meal.id, "name", e.target.value)
+                      }
+                      placeholder="Nome da refeição"
+                      className="min-w-[180px] rounded-lg border border-cream-100/20 bg-white/10 px-2.5 py-1 text-sm font-semibold text-cream-50 placeholder:text-cream-100/50 focus:outline-none"
+                    />
+                    <span className="inline-flex items-center gap-1 rounded-full bg-cream-50/15 px-2.5 py-1 font-sans text-[10px] font-bold">
+                      <Flame className="h-3 w-3 text-amber-300" />
+                      {mealKcal} kcal · {meal.items.length} alimento(s)
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      title="Mover para cima"
+                      onClick={() => handleMoveMeal(mealIdx, -1)}
+                      disabled={mealIdx === 0}
+                      className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Mover para baixo"
+                      onClick={() => handleMoveMeal(mealIdx, 1)}
+                      disabled={mealIdx === mealPlan.meals.length - 1}
+                      className="rounded-lg p-1.5 hover:bg-white/15 disabled:opacity-30"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Duplicar refeição"
+                      onClick={() => handleDuplicateMeal(meal.id)}
+                      className="rounded-lg p-1.5 hover:bg-white/15"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      title="Excluir refeição"
+                      onClick={() => handleRemoveMeal(meal.id)}
+                      className="rounded-lg p-1.5 text-red-200 hover:bg-red-500/30"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* ALIMENTOS DENTRO DA REFEIÇÃO */}
+                <div className="space-y-3 p-4 sm:p-5">
+                  {meal.items.map((item, itemIdx) => (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-cream-300/90 bg-cream-50/60 p-3.5 transition hover:border-wine-900/30"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-sans text-[10px] font-bold tracking-[0.12em] text-wine-700 uppercase">
+                          Alimento #{itemIdx + 1}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveFoodItem(meal.id, item.id)}
+                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                          Remover
+                        </button>
+                      </div>
+
+                      {/* LINHA 1: ALIMENTO + QTD + UNIDADE + PESO */}
+                      <div className="mt-2 grid gap-2 sm:grid-cols-12">
+                        <div className="sm:col-span-5">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Alimento *
+                          </label>
+                          <input
+                            type="text"
+                            value={item.food}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                food: e.target.value,
+                              })
+                            }
+                            placeholder="Ex.: Filé de frango grelhado"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs font-semibold text-wine-900"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Qtd.
+                          </label>
+                          <input
+                            type="number"
+                            step="0.5"
+                            min={0}
+                            value={item.qty ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                qty: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="2"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-2 text-xs font-semibold text-ink-900"
+                          />
+                        </div>
+
+                        <div className="sm:col-span-3">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Unidade
+                          </label>
+                          <select
+                            value={item.unit ?? "porção"}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                unit: e.target.value,
+                              })
+                            }
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-2 text-xs text-ink-900"
+                          >
+                            {UNITS.map((u) => (
+                              <option key={u} value={u}>
+                                {u}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Peso (g/mL)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.weightGrams ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                weightGrams: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="120"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-2 text-xs text-ink-900"
+                          />
+                        </div>
+                      </div>
+
+                      {/* LINHA 2: CALORIAS + MACROS + EXIBIÇÃO TEXTUAL */}
+                      <div className="mt-2 grid gap-2 sm:grid-cols-12">
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-amber-800">
+                            Kcal
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.kcal ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                kcal: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="180"
+                            className="mt-0.5 w-full rounded-xl border border-amber-200 bg-amber-50/40 px-2.5 py-1.5 text-xs font-bold text-wine-900"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Prot (g)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.proteinG ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                proteinG: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="24"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-1.5 text-xs"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Carb (g)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.carbsG ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                carbsG: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="15"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-1.5 text-xs"
+                          />
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Gord (g)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            value={item.fatG ?? ""}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                fatG: Number(e.target.value) || 0,
+                              })
+                            }
+                            placeholder="5"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-1.5 text-xs"
+                          />
+                        </div>
+                        <div className="sm:col-span-4">
+                          <label className="text-[10px] font-semibold text-ink-500">
+                            Texto exibido na dieta
+                          </label>
+                          <input
+                            type="text"
+                            value={item.quantity}
+                            onChange={(e) =>
+                              handleUpdateFoodItem(meal.id, item.id, {
+                                quantity: e.target.value,
+                              })
+                            }
+                            placeholder="Ex.: 2 unid (100 g)"
+                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-1.5 text-xs text-wine-900"
+                          />
+                        </div>
+                      </div>
+
+                      {/* LINHA 3: SUBSTITUIÇÕES */}
+                      <div className="mt-2">
+                        <input
+                          type="text"
+                          value={item.substitutions}
+                          onChange={(e) =>
+                            handleUpdateFoodItem(meal.id, item.id, {
+                              substitutions: e.target.value,
+                            })
+                          }
+                          placeholder="Substituições equivalentes (ex.: 130 g de tilápia ou 150 g de tofu firme)"
+                          className="w-full rounded-xl border border-cream-200 bg-white px-3 py-1.5 text-[11px] text-ink-700"
+                        />
+                      </div>
+                    </div>
+                  ))}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleAddFoodItem(meal.id)}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-wine-900/40 bg-cream-50 px-4 py-2 font-sans text-[10px] font-bold text-wine-900 uppercase hover:bg-cream-200"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Adicionar Alimento nesta Refeição
+                    </button>
+
+                    <input
+                      type="text"
+                      value={meal.notes ?? ""}
+                      onChange={(e) =>
+                        handleUpdateMealField(meal.id, "notes", e.target.value)
+                      }
+                      placeholder="Nota opcional desta refeição (ex.: temperos livres, modo de preparo)"
+                      className="min-w-[240px] flex-1 rounded-xl border border-cream-200 bg-cream-50/40 px-3 py-1.5 text-[11px] text-ink-700"
+                    />
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* ORIENTAÇÕES GERAIS + LISTA DE COMPRAS */}
+          <div className="rounded-[24px] bg-white p-5 shadow-card">
+            <label className="text-xs font-bold text-wine-900">
+              Orientações Gerais da Dra. Letícia (aparecem na dieta e no PDF)
+            </label>
+            <textarea
+              rows={3}
+              value={mealPlan.generalNotes}
+              onChange={(e) =>
+                setMealPlan((p) => ({ ...p, generalNotes: e.target.value }))
+              }
+              className="mt-1.5 w-full rounded-2xl border border-cream-300 bg-cream-50/40 p-3 text-xs text-ink-900"
+            />
+
+            <div className="mt-5 border-t border-cream-200 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="flex items-center gap-2 font-display text-xl font-medium text-wine-900">
+                  <ShoppingCart className="h-4 w-4 text-wine-700" />
+                  Lista de Compras ({mealPlan.shoppingList.length} itens)
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleAutoBuildShoppingList}
+                  className="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1.5 font-sans text-[10px] font-bold text-wine-900 uppercase hover:bg-cream-300"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  Importar Alimentos das Refeições
+                </button>
+              </div>
+
+              <div className="mt-3 grid gap-2 sm:grid-cols-12">
+                <select
+                  value={newShopCat}
+                  onChange={(e) => setNewShopCat(e.target.value)}
+                  className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs sm:col-span-3"
+                >
+                  <option>Proteínas</option>
+                  <option>Hortifruti</option>
+                  <option>Mercearia & Grãos</option>
+                  <option>Laticínios & Bebidas</option>
+                  <option>Temperos & Extras</option>
+                </select>
+                <input
+                  type="text"
+                  value={newShopItem}
+                  onChange={(e) => setNewShopItem(e.target.value)}
+                  placeholder="Item de supermercado"
+                  className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs sm:col-span-5"
+                />
+                <input
+                  type="text"
+                  value={newShopQty}
+                  onChange={(e) => setNewShopQty(e.target.value)}
+                  placeholder="Qtd. semanal"
+                  className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs sm:col-span-2"
+                />
+                <button
+                  type="button"
+                  onClick={handleAddShoppingItem}
+                  className="rounded-xl bg-wine-900 px-3 py-2 text-xs font-bold text-cream-50 hover:bg-wine-800 sm:col-span-2"
+                >
+                  + Item
+                </button>
+              </div>
+
+              <div className="mt-3 flex flex-wrap gap-2">
+                {mealPlan.shoppingList.map((s) => (
+                  <span
+                    key={s.id}
+                    className="inline-flex items-center gap-2 rounded-full border border-cream-300 bg-cream-50 px-3 py-1 text-xs text-ink-900"
+                  >
+                    <span className="text-[10px] font-bold text-wine-700 uppercase">
+                      {s.category}:
+                    </span>
+                    {s.item} ({s.quantity})
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMealPlan((p) => ({
+                          ...p,
+                          shoppingList: p.shoppingList.filter(
+                            (x) => x.id !== s.id
+                          ),
+                        }))
+                      }
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* COLUNA DIREITA (4 cols): CHAT EM TEMPO REAL COM O PACIENTE SELECIONADO */}
+        <div className="lg:col-span-4">
+          <div className="sticky top-6 rounded-[24px] bg-white p-5 shadow-card">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="flex items-center gap-2 font-display text-2xl font-medium text-wine-900">
+                <MessageSquare className="h-5 w-5 text-wine-700" />
+                Chat da Dieta
+              </h3>
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-sans text-[9px] font-bold uppercase",
+                  liveBadge
+                    ? "bg-emerald-600 text-white"
+                    : "bg-emerald-50 text-emerald-800"
+                )}
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                Tempo real
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-ink-500">
+              Conversa direta com{" "}
+              <strong className="text-wine-900">
+                {selectedPatient?.fullName ?? "Paciente"}
+              </strong>{" "}
+              sobre trocas de ingredientes, quantidades e dúvidas.
+            </p>
+
+            {selectedPatient?.whatsapp && (
+              <a
+                href={`https://wa.me/${selectedPatient.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
+                  `Olá ${selectedPatient.fullName}! Acabei de atualizar o seu plano alimentar na plataforma.`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-2 font-sans text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-100"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Avisar no WhatsApp do Paciente
+              </a>
+            )}
+
+            <div className="mt-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
+              {comments.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-cream-300 bg-cream-50/60 p-5 text-center text-xs text-ink-500">
+                  Nenhuma mensagem ainda neste plano. Quando o paciente comentar ou você enviar um recado, aparece aqui ao vivo!
+                </div>
+              ) : (
+                comments.map((c) => {
+                  const isNutri = c.authorRole === "admin";
+                  const refMeal = c.mealId
+                    ? mealPlan.meals.find((m) => m.id === c.mealId)?.name
+                    : null;
+                  return (
+                    <div
+                      key={c.id}
+                      className={cn(
+                        "rounded-2xl p-3 text-xs",
+                        isNutri
+                          ? "ml-4 bg-wine-900 text-cream-50"
+                          : "mr-4 border border-cream-300 bg-cream-50 text-ink-900"
+                      )}
+                    >
+                      <div className="flex items-center justify-between gap-2 text-[10px] opacity-80">
+                        <span className="font-bold">{c.authorName}</span>
+                        <span>
+                          {new Date(c.createdAt).toLocaleTimeString("pt-BR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </div>
+                      {refMeal && (
+                        <p className="mt-1 text-[10px] font-semibold underline opacity-85">
+                          Ref.: {refMeal}
+                        </p>
+                      )}
+                      <p className="mt-1 leading-relaxed">{c.message}</p>
+                      {!isNutri && c.resolved && (
+                        <p className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 uppercase">
+                          <CheckCircle2 className="h-3 w-3" />
+                          Respondido
+                        </p>
+                      )}
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <form onSubmit={handleReplyComment} className="mt-4 space-y-2">
+              <select
+                value={replyMealId}
+                onChange={(e) => setReplyMealId(e.target.value)}
+                className="w-full rounded-xl border border-cream-300 bg-cream-50/40 px-3 py-1.5 text-[11px] text-ink-700"
+              >
+                <option value="all">Assunto geral da dieta</option>
+                {mealPlan.meals.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    Sobre: {m.time} · {m.name}
+                  </option>
+                ))}
+              </select>
+              <textarea
+                rows={2}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                placeholder="Responder paciente ou sugerir substituição..."
+                className="w-full rounded-2xl border border-cream-300 bg-cream-50/40 p-3 text-xs focus:border-wine-900 focus:bg-white focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 py-2.5 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase hover:bg-wine-800"
+              >
+                <Send className="h-3.5 w-3.5" />
+                Enviar resposta ao vivo
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
