@@ -1388,6 +1388,14 @@ export function AnamnesisWizard({
         }
       }
     } catch {
+      // Falha de rede no site real: avisa em vez de fingir que salvou.
+      if (!isDemoMode) {
+        setFeedback({
+          type: "error",
+          text: "Sem conexão com o servidor. Suas respostas não foram salvas; tente de novo em instantes.",
+        });
+        return;
+      }
       const nextStatus: AnamnesisStatus =
         action === "submit" ? "submitted" : "draft";
       onSaved(

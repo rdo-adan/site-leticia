@@ -5,6 +5,8 @@ const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Não anuncia a tecnologia do site no cabeçalho X-Powered-By.
+  poweredByHeader: false,
   ...(isGithubPages
     ? {
         output: "export",
