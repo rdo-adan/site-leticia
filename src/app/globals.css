@@ -9,6 +9,7 @@
   --color-wine-600: #9C2A49;
   --color-wine-100: #F4E1E6;
 
+  --color-pearl: #FFFBF7; /* branco perolado: levemente creme, no lugar do branco puro */
   --color-cream-50: #FBF2EB;
   --color-cream-100: #F7ECE0;
   --color-cream-200: #F2E5D3;
@@ -33,7 +34,7 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: #ffffff;
+  background-color: #FFFBF7;
   color: var(--color-ink-900);
 }
 
@@ -51,7 +52,7 @@ html.lenis.lenis-stopped {
 
 body {
   font-family: var(--font-sans);
-  background-color: #ffffff;
+  background-color: #FFFBF7;
   color: var(--color-ink-700);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -62,6 +63,7 @@ body {
 .bg-wine-editorial {
   background-color: #5A051D;
   background-image:
+    var(--fx-grain),
     radial-gradient(
       900px circle at 15% 12%,
       rgba(148, 30, 64, 0.42),
@@ -86,7 +88,17 @@ body {
 
 /* Gradiente vertical suave de transição vinho-rosé -> bordô profundo */
 .bg-wine-transition {
-  background: linear-gradient(180deg, #7A3246 0%, #5A051D 45%, #3E0313 100%);
+  background:
+    var(--fx-grain),
+    linear-gradient(180deg, #7A3246 0%, #5A051D 45%, #3E0313 100%);
+}
+
+/* Grão de papel: textura clara e estática (sem animação, custo zero ao rolar). */
+:root {
+  --fx-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .9 0 0 0 .32 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+.fx-grain {
+  background-image: var(--fx-grain);
 }
 
 /* Creme quente limpo */
@@ -342,7 +354,7 @@ h3 {
 .fx-glass {
   background: linear-gradient(
     135deg,
-    rgba(255, 255, 255, 0.72),
+    rgba(255, 251, 247, 0.72),
     rgba(251, 242, 235, 0.48)
   );
   -webkit-backdrop-filter: blur(22px) saturate(190%);
@@ -797,7 +809,7 @@ h3 {
 
 /* Vidro do cabeçalho mais translúcido no topo da página. */
 .fx-header {
-  background-color: rgba(255, 255, 255, 0.72);
+  background-color: rgba(255, 251, 247, 0.72);
 }
 
 @supports (animation-timeline: view()) {
@@ -862,8 +874,8 @@ h3 {
 
     /* Vidro do cabeçalho fica mais opaco depois que a página rola. */
     @keyframes fx-header-glass {
-      from { background-color: rgba(255, 255, 255, 0.72); }
-      to { background-color: rgba(255, 255, 255, 0.88); }
+      from { background-color: rgba(255, 251, 247, 0.72); }
+      to { background-color: rgba(255, 251, 247, 0.88); }
     }
     .fx-header {
       animation:
@@ -1047,3 +1059,327 @@ button:focus-visible {
   }
 }
 } /* fim @layer components (refinamento) */
+
+/* =============================================================================
+   Efeitos novos (dez/2026): marcador do menu, trecho em destaque do título
+   e chat de dúvidas. Todos param com "reduzir movimento".
+   ============================================================================= */
+@layer components {
+/* Marcador deslizante do menu: pílula creme que vai até o link sob o mouse. */
+.fx-nav-pill {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(242, 229, 211, 0.75);
+  box-shadow: inset 0 0 0 1px rgba(90, 5, 29, 0.1), 0 6px 16px -10px rgba(90, 5, 29, 0.35);
+  pointer-events: none;
+  transform: translate3d(var(--pill-x, 0px), -50%, 0);
+  width: var(--pill-w, 0px);
+  opacity: 0;
+  transition:
+    transform 0.45s cubic-bezier(0.34, 1.32, 0.5, 1),
+    width 0.45s cubic-bezier(0.34, 1.32, 0.5, 1),
+    opacity 0.25s ease;
+}
+.fx-nav-pill.is-on {
+  opacity: 1;
+}
+.fx-nav-pill.no-anim {
+  transition: opacity 0.25s ease;
+}
+
+/* Trecho em destaque do título: itálico em degradê vinho → rosé, bem lento. */
+@keyframes fx-accent-flow {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+.fx-accent {
+  font-style: italic;
+  background-image: linear-gradient(100deg, #5A051D 0%, #9C2A49 30%, #B4566F 50%, #9C2A49 70%, #5A051D 100%);
+  background-size: 300% 100%;
+  background-position: 0% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* folga para a inclinação do itálico não ser cortada */
+  padding-right: 0.06em;
+  margin-right: -0.06em;
+  animation: fx-accent-flow 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i, 0) * -0.45s);
+}
+
+/* Chat de dúvidas: janela abre com um pequeno salto, mensagens deslizam. */
+@keyframes fx-chat-pop {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
+  60% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.01); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes fx-chat-in-left {
+  from { opacity: 0; transform: translate3d(-12px, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-chat-in-right {
+  from { opacity: 0; transform: translate3d(12px, 6px, 0); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fx-chat-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.45; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+.fx-chat-pop {
+  transform-origin: 100% 100%;
+  animation: fx-chat-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fx-chat-msg-bot {
+  animation: fx-chat-in-left 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fx-chat-msg-user {
+  animation: fx-chat-in-right 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.fx-chat-dots > span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #871636;
+  animation: fx-chat-dot 1s ease-in-out infinite;
+}
+.fx-chat-dots > span:nth-child(2) { animation-delay: 0.15s; }
+.fx-chat-dots > span:nth-child(3) { animation-delay: 0.3s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-nav-pill,
+  .fx-nav-pill.no-anim {
+    transition: none;
+  }
+  .fx-accent,
+  .fx-chat-pop,
+  .fx-chat-msg-bot,
+  .fx-chat-msg-user,
+  .fx-chat-dots > span {
+    animation: none;
+  }
+}
+} /* fim @layer components (efeitos novos) */
+
+/* =============================================================================
+   Barra superior de vidro
+   - Home: pílula flutuante sobre o topo creme. Outras páginas: barra de ponta a ponta.
+   - Ao trocar de formato os itens "respiram", a barra se estica e um feixe de luz
+     cruza o vidro (cerca de 1 s, sem atrasar a navegação).
+   - Aro de luz vinho/rosé/pêssego dá a volta na borda a cada 9 s.
+   - Brilho que segue o mouse (variáveis --hx/--hy do Navbar).
+   ============================================================================= */
+@property --fx-aro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+.fx-bar-wrap {
+  --bar-h: 68px;
+  --bar-gap: 10px;
+  padding-top: var(--bar-gap);
+  /* Na home a pílula flutua sobre o topo; o espaçador da home ocupa o lugar dela. */
+  margin-bottom: calc(-1 * (var(--bar-h) + var(--bar-gap) + 2px)); /* +2px: bordas do vidro */
+  pointer-events: none;
+  transition: padding-top 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-bar-spacer {
+  height: 80px; /* --bar-h + --bar-gap + bordas */
+}
+.fx-bar-wrap.is-expanded {
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.fx-bar {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  margin-inline: max(12px, (100% - 1200px) / 2);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 252, 249, 0.7), rgba(251, 238, 230, 0.5));
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(90, 5, 29, 0.06),
+    0 14px 34px -20px rgba(58, 2, 17, 0.4);
+  transition:
+    margin-inline 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.fx-bar-row {
+  height: var(--bar-h);
+  padding-inline: 14px 10px;
+  transition:
+    height 0.45s ease,
+    padding 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 640px) {
+  .fx-bar-row { padding-inline: 18px 12px; }
+}
+
+/* Outras páginas: a pílula se abre e ocupa a largura toda, colada no topo. */
+.is-expanded .fx-bar {
+  margin-inline: 0;
+  border-top-color: transparent;
+  border-radius: 0 0 26px 26px;
+}
+.is-expanded .fx-bar-row {
+  padding-inline: clamp(16px, 2.4vw, 40px);
+}
+/* Os links se espaçam conforme a largura da tela (a transição é o "espalhar"). */
+.fx-bar-links {
+  gap: 0;
+  transition: gap 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1280px) {
+  .is-expanded .fx-bar-links {
+    gap: clamp(0px, calc((100vw - 1280px) / 12), 32px);
+  }
+}
+
+/* Depois de rolar: mais baixa e mais opaca. */
+.is-scrolled .fx-bar {
+  --bar-h: 60px;
+  background: linear-gradient(135deg, rgba(255, 252, 249, 0.94), rgba(251, 240, 233, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(90, 5, 29, 0.08),
+    0 18px 40px -22px rgba(58, 2, 17, 0.5);
+}
+.is-scrolled .fx-bar-row {
+  height: 60px;
+}
+
+/* Aro de luz: gradiente cônico visível só na borda, girando devagar. */
+.fx-bar::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--fx-aro),
+    transparent 0 62%,
+    rgba(156, 42, 73, 0.75) 72%,
+    #fff 78%,
+    rgba(232, 176, 150, 0.85) 84%,
+    transparent 94%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Brilho que segue o mouse dentro do vidro. */
+.fx-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--hx, 50%) var(--hy, -40px),
+    rgba(255, 255, 255, 0.8),
+    rgba(232, 190, 175, 0.2) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-bar:hover::after {
+    opacity: 1;
+  }
+}
+
+/* A linha de progresso fica no topo da tela. */
+.fx-bar-wrap .fx-progress {
+  top: 0;
+  bottom: auto;
+  z-index: 1;
+}
+
+/* Marcador do menu: pílula de vidro branca. */
+.fx-bar .fx-nav-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(253, 246, 241, 0.85));
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 5, 29, 0.12),
+    inset 0 1px 0 #fff,
+    0 6px 16px -8px rgba(90, 5, 29, 0.4);
+}
+
+@keyframes fx-bar-breath {
+  0% { transform: none; opacity: 1; }
+  24% { transform: scale(0.94); opacity: 0.7; }
+  72% { transform: scale(1.02); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes fx-bar-beam {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@keyframes fx-aro-girar {
+  to { --fx-aro: 360deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-bar::before {
+    animation: fx-aro-girar 9s linear infinite;
+  }
+}
+
+/* Troca de formato (só no computador; no celular o menu abre direto). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .is-morphing .fx-bar,
+  .is-morphing .fx-bar-row,
+  .is-morphing .fx-bar-links {
+    transition-delay: 0.2s;
+    transition-duration: 0.8s;
+    transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .is-morphing .fx-bar-row > *,
+  .is-morphing .fx-bar-links > a {
+    animation: fx-bar-breath 0.95s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+  .is-morphing .fx-bar::after {
+    opacity: 1;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.85) 45%,
+      rgba(232, 190, 175, 0.45) 55%,
+      transparent 80%
+    );
+    background-size: 250% 100%;
+    animation: fx-bar-beam 1s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .fx-bar,
+  .is-scrolled .fx-bar {
+    background: rgba(255, 251, 247, 0.98);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fx-bar,
+  .is-scrolled .fx-bar {
+    background: rgba(255, 251, 247, 0.97);
+  }
+}
+} /* fim @layer components (barra de vidro) */

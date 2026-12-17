@@ -487,7 +487,7 @@ export function MateriaisContent() {
       </div>
 
       {/* Catálogo com identidade própria por material */}
-      <section className="bg-white py-16 sm:py-24">
+      <section className="bg-pearl py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
             <div>

@@ -141,7 +141,7 @@ export function QuemSouEuContent() {
       </section>
 
       {/* DIFERENCIAL CLÍNICO */}
-      <section className="bg-white py-20 sm:py-28">
+      <section className="bg-pearl py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <FadeIn className="lg:col-span-5">
             <div className="relative mx-auto max-w-sm lg:max-w-none">
@@ -215,7 +215,7 @@ export function QuemSouEuContent() {
       </section>
 
       {/* ÁREAS DE FOCO CLÍNICO */}
-      <section className="bg-white pb-20 pt-4 sm:pb-28">
+      <section className="bg-pearl pb-20 pt-4 sm:pb-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="mx-auto max-w-2xl text-center">
             <SectionEyebrow label={t.clinicalEyebrow} align="center" />
@@ -299,7 +299,7 @@ export function QuemSouEuContent() {
       </section>
 
       {/* LINHA DO TEMPO */}
-      <section className="bg-white py-20 sm:py-24">
+      <section className="bg-pearl py-20 sm:py-24">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="text-center">
             <SectionEyebrow label={t.timelineEyebrow} align="center" />

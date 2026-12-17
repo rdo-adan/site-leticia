@@ -326,7 +326,7 @@ export function ContatoContent() {
       </section>
 
       {/* Formulário real de contato (Supabase leads + resumo WhatsApp) */}
-      <section className="bg-white pb-6 pt-16 sm:pt-24">
+      <section className="bg-pearl pb-6 pt-16 sm:pt-24">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="rounded-[30px] border border-cream-300/80 bg-cream-50/75 p-7 shadow-soft sm:p-10">
             <SectionEyebrow label={f.eyebrow} />
@@ -489,7 +489,7 @@ export function ContatoContent() {
       </section>
 
       {/* Grid de todos os canais oficiais */}
-      <section className="bg-white py-16 sm:py-24">
+      <section className="bg-pearl py-16 sm:py-24">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="text-center">
             <SectionEyebrow label={t.directChannelsEyebrow} align="center" />

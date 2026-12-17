@@ -55,6 +55,8 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
 
   return (
     <>
+      {/* Espaço sob a barra flutuante da home: o topo creme continua atrás do vidro. */}
+      <div aria-hidden="true" className="fx-bar-spacer bg-cream-editorial" />
       <GlobalAnnouncementBar />
 
       {/* 1. HERO */}
@@ -238,7 +240,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       </section>
 
       {/* 4. RESULTADOS: lista editorial clara (sem cartões), linhas que se desenham */}
-      <section className="bg-white pb-20 pt-4 sm:pb-28">
+      <section className="bg-pearl pb-20 pt-4 sm:pb-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="max-w-2xl">
             <h2 className="font-display text-4xl font-medium leading-[1.1] text-wine-900 sm:text-5xl">
@@ -323,7 +325,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       <PlansSection plans={plans} />
 
       {/* 7. SUA JORNADA */}
-      <section className="border-t border-cream-200/70 bg-white py-20 sm:py-28">
+      <section className="border-t border-cream-200/70 bg-pearl py-20 sm:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
           <div className="lg:col-span-6">
             <FadeIn>
@@ -332,25 +334,32 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
               </h2>
             </FadeIn>
 
-            <StaggerContainer className="mt-8 space-y-4">
-              {t.journeySteps.map((step) => (
-                <StaggerItem key={step.title}>
-                  <div className="card-wine-sheen fx-sheen fx-spotlight fx-tilt flex items-start gap-4 rounded-[22px] p-5 text-cream-50 shadow-soft sm:p-6">
-                    <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-cream-200/25 text-cream-200">
-                      <CornerDownRight className="h-4 w-4" strokeWidth={1.7} />
-                    </span>
-                    <div>
-                      <h3 className="font-display text-xl font-medium text-cream-50 sm:text-2xl">
-                        {step.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-cream-200/85 sm:text-[13px]">
-                        {step.description}
-                      </p>
+            {/* Linha do tempo: o trilho se preenche com a rolagem e cada etapa acende ao chegar. */}
+            <div className="fx-timeline mt-8">
+              <span className="fx-timeline-fill" aria-hidden="true" />
+              <StaggerContainer className="relative space-y-4">
+                {t.journeySteps.map((step, index) => (
+                  <StaggerItem key={step.title}>
+                    <div className="flex items-start gap-4">
+                      <span
+                        aria-hidden="true"
+                        className="fx-step-dot mt-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-wine-900/20 bg-pearl font-sans text-sm font-semibold leading-none"
+                      >
+                        {index + 1}
+                      </span>
+                      <div className="card-wine-sheen fx-sheen fx-spotlight fx-tilt min-w-0 flex-1 rounded-[22px] p-5 text-cream-50 shadow-soft sm:p-6">
+                        <h3 className="font-display text-xl font-medium text-cream-50 sm:text-2xl">
+                          {step.title}
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-cream-200/85 sm:text-[13px]">
+                          {step.description}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                </StaggerItem>
-              ))}
-            </StaggerContainer>
+                  </StaggerItem>
+                ))}
+              </StaggerContainer>
+            </div>
           </div>
 
           <FadeIn direction="right" delay={0.12} className="lg:col-span-6">
@@ -374,7 +383,7 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
       </section>
 
       {/* 7.5 NUTRILHA — Ecossistema / Cofundadora (Em breve) */}
-      <section className="bg-white pb-20 pt-2 sm:pb-28">
+      <section className="bg-pearl pb-20 pt-2 sm:pb-28">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <FadeIn className="bg-wine-editorial relative overflow-hidden rounded-[32px] p-7 text-cream-50 shadow-card sm:p-11 lg:p-14">
             <LCMonogram

@@ -30,7 +30,7 @@ export function Footer() {
   const whatsappUrl = buildWhatsAppUrl(dict.home.whatsappMessage);
 
   return (
-    <footer className="bg-wine-900 text-cream-100">
+    <footer className="fx-grain bg-wine-900 text-cream-100">
       <div className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 lg:px-8">
         <div className="flex flex-col items-center">
           <LCMonogram tone="cream" className="h-14 w-24 opacity-90" />

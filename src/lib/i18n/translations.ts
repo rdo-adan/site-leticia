@@ -252,7 +252,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     home: {
       heroEyebrow: "Nutricionista clínica · CRN-7 20308",
       heroTitle:
-        "Liberte-se das dietas restritivas e alcance resultados que cabem na sua rotina",
+        "Liberte-se das dietas restritivas e alcance resultados *que cabem na sua rotina*",
       heroSubtitlePrefix: "Unindo a base científica do ",
       heroSubtitleBold: "Doutorado em Bioquímica",
       heroSubtitleSuffix:
@@ -816,7 +816,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     home: {
       heroEyebrow: "Clinical Dietitian · CRN-7 20308",
       heroTitle:
-        "Break free from restrictive diets and achieve results that fit your real life",
+        "Break free from restrictive diets and achieve results *that fit your real life*",
       heroSubtitlePrefix: "Combining the scientific rigor of a ",
       heroSubtitleBold: "PhD in Biochemistry",
       heroSubtitleSuffix:
@@ -1377,7 +1377,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
     home: {
       heroEyebrow: "Dietista-Nutricionista · CRN-7 20308",
       heroTitle:
-        "Libérate de las dietas restrictivas y consigue resultados que encajen en tu día a día",
+        "Libérate de las dietas restrictivas y consigue resultados *que encajen en tu día a día*",
       heroSubtitlePrefix: "Uniendo el rigor científico del ",
       heroSubtitleBold: "Doctorado en Bioquímica",
       heroSubtitleSuffix:
