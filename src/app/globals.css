@@ -1163,3 +1163,223 @@ button:focus-visible {
   }
 }
 } /* fim @layer components (efeitos novos) */
+
+/* =============================================================================
+   Barra superior de vidro
+   - Home: pílula flutuante sobre o topo creme. Outras páginas: barra de ponta a ponta.
+   - Ao trocar de formato os itens "respiram", a barra se estica e um feixe de luz
+     cruza o vidro (cerca de 1 s, sem atrasar a navegação).
+   - Aro de luz vinho/rosé/pêssego dá a volta na borda a cada 9 s.
+   - Brilho que segue o mouse (variáveis --hx/--hy do Navbar).
+   ============================================================================= */
+@property --fx-aro {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@layer components {
+.fx-bar-wrap {
+  --bar-h: 68px;
+  --bar-gap: 10px;
+  padding-top: var(--bar-gap);
+  /* Na home a pílula flutua sobre o topo; o espaçador da home ocupa o lugar dela. */
+  margin-bottom: calc(-1 * (var(--bar-h) + var(--bar-gap) + 2px)); /* +2px: bordas do vidro */
+  pointer-events: none;
+  transition: padding-top 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fx-bar-spacer {
+  height: 80px; /* --bar-h + --bar-gap + bordas */
+}
+.fx-bar-wrap.is-expanded {
+  padding-top: 0;
+  margin-bottom: 0;
+}
+
+.fx-bar {
+  position: relative;
+  isolation: isolate;
+  pointer-events: auto;
+  margin-inline: max(12px, (100% - 1200px) / 2);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(255, 252, 249, 0.7), rgba(251, 238, 230, 0.5));
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(90, 5, 29, 0.06),
+    0 14px 34px -20px rgba(58, 2, 17, 0.4);
+  transition:
+    margin-inline 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 0.64s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+.fx-bar-row {
+  height: var(--bar-h);
+  padding-inline: 14px 10px;
+  transition:
+    height 0.45s ease,
+    padding 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 640px) {
+  .fx-bar-row { padding-inline: 18px 12px; }
+}
+
+/* Outras páginas: a pílula se abre e ocupa a largura toda, colada no topo. */
+.is-expanded .fx-bar {
+  margin-inline: 0;
+  border-top-color: transparent;
+  border-radius: 0 0 26px 26px;
+}
+.is-expanded .fx-bar-row {
+  padding-inline: clamp(16px, 2.4vw, 40px);
+}
+/* Os links se espaçam conforme a largura da tela (a transição é o "espalhar"). */
+.fx-bar-links {
+  gap: 0;
+  transition: gap 0.64s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 1280px) {
+  .is-expanded .fx-bar-links {
+    gap: clamp(0px, calc((100vw - 1280px) / 12), 32px);
+  }
+}
+
+/* Depois de rolar: mais baixa e mais opaca. */
+.is-scrolled .fx-bar {
+  --bar-h: 60px;
+  background: linear-gradient(135deg, rgba(255, 252, 249, 0.94), rgba(251, 240, 233, 0.88));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(90, 5, 29, 0.08),
+    0 18px 40px -22px rgba(58, 2, 17, 0.5);
+}
+.is-scrolled .fx-bar-row {
+  height: 60px;
+}
+
+/* Aro de luz: gradiente cônico visível só na borda, girando devagar. */
+.fx-bar::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--fx-aro),
+    transparent 0 62%,
+    rgba(156, 42, 73, 0.75) 72%,
+    #fff 78%,
+    rgba(232, 176, 150, 0.85) 84%,
+    transparent 94%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Brilho que segue o mouse dentro do vidro. */
+.fx-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    220px circle at var(--hx, 50%) var(--hy, -40px),
+    rgba(255, 255, 255, 0.8),
+    rgba(232, 190, 175, 0.2) 45%,
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fx-bar:hover::after {
+    opacity: 1;
+  }
+}
+
+/* A linha de progresso fica no topo da tela. */
+.fx-bar-wrap .fx-progress {
+  top: 0;
+  bottom: auto;
+  z-index: 1;
+}
+
+/* Marcador do menu: pílula de vidro branca. */
+.fx-bar .fx-nav-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(253, 246, 241, 0.85));
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 5, 29, 0.12),
+    inset 0 1px 0 #fff,
+    0 6px 16px -8px rgba(90, 5, 29, 0.4);
+}
+
+@keyframes fx-bar-breath {
+  0% { transform: none; opacity: 1; }
+  24% { transform: scale(0.94); opacity: 0.7; }
+  72% { transform: scale(1.02); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes fx-bar-beam {
+  from { background-position: 120% 0; }
+  to { background-position: -120% 0; }
+}
+@keyframes fx-aro-girar {
+  to { --fx-aro: 360deg; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fx-bar::before {
+    animation: fx-aro-girar 9s linear infinite;
+  }
+}
+
+/* Troca de formato (só no computador; no celular o menu abre direto). */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .is-morphing .fx-bar,
+  .is-morphing .fx-bar-row,
+  .is-morphing .fx-bar-links {
+    transition-delay: 0.2s;
+    transition-duration: 0.8s;
+    transition-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  .is-morphing .fx-bar-row > *,
+  .is-morphing .fx-bar-links > a {
+    animation: fx-bar-breath 0.95s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+  .is-morphing .fx-bar::after {
+    opacity: 1;
+    background: linear-gradient(
+      100deg,
+      transparent 20%,
+      rgba(255, 255, 255, 0.85) 45%,
+      rgba(232, 190, 175, 0.45) 55%,
+      transparent 80%
+    );
+    background-size: 250% 100%;
+    animation: fx-bar-beam 1s cubic-bezier(0.45, 0, 0.25, 1) 0.15s both;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .fx-bar,
+  .is-scrolled .fx-bar {
+    background: rgba(255, 251, 247, 0.98);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .fx-bar,
+  .is-scrolled .fx-bar {
+    background: rgba(255, 251, 247, 0.97);
+  }
+}
+} /* fim @layer components (barra de vidro) */

@@ -55,6 +55,8 @@ export function HomeContent({ plans }: { plans: PlanRecord[] }) {
 
   return (
     <>
+      {/* Espaço sob a barra flutuante da home: o topo creme continua atrás do vidro. */}
+      <div aria-hidden="true" className="fx-bar-spacer bg-cream-editorial" />
       <GlobalAnnouncementBar />
 
       {/* 1. HERO */}

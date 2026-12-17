@@ -88,10 +88,83 @@ function useNavPill(activeIndex: number) {
     // As fontes da web mudam a largura dos links quando terminam de carregar.
     document.fonts?.ready.then(moveToActive).catch(() => {});
     window.addEventListener("resize", moveToActive);
-    return () => window.removeEventListener("resize", moveToActive);
+    // A barra muda de largura ao trocar de formato: o marcador acompanha o link.
+    const list = listRef.current;
+    const observer =
+      list && typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => moveToActive())
+        : null;
+    if (list) observer?.observe(list);
+    return () => {
+      window.removeEventListener("resize", moveToActive);
+      observer?.disconnect();
+    };
   }, [moveToActive]);
 
   return { listRef, pillRef, moveTo, moveToActive };
+}
+
+/** Distância rolada (px) a partir da qual a barra fica mais compacta e opaca. */
+const SCROLLED_AT = 24;
+/** Duração da troca de formato da barra (pílula ⇄ barra inteira), em ms. */
+const MORPH_MS = 1050;
+
+/**
+ * Barra de vidro: na home é uma pílula flutuante; nas outras páginas se abre de
+ * ponta a ponta. Ao trocar entre as duas, os itens "respiram" e um feixe de luz
+ * cruza o vidro (CSS). A navegação não espera a animação.
+ */
+function useGlassBar(floating: boolean) {
+  const glassRef = useRef<HTMLDivElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [morphing, setMorphing] = useState(false);
+  const firstRender = useRef(true);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > SCROLLED_AT);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setMorphing(true);
+    const timer = window.setTimeout(() => setMorphing(false), MORPH_MS);
+    return () => window.clearTimeout(timer);
+  }, [floating]);
+
+  // Brilho que acompanha o ponteiro dentro do vidro (só com mouse).
+  useEffect(() => {
+    const glass = glassRef.current;
+    if (!glass) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    const onMove = (event: PointerEvent) => {
+      const rect = glass.getBoundingClientRect();
+      x = event.clientX - rect.left;
+      y = event.clientY - rect.top;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        glass.style.setProperty("--hx", `${x}px`);
+        glass.style.setProperty("--hy", `${y}px`);
+      });
+    };
+    glass.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      glass.removeEventListener("pointermove", onMove);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return { glassRef, floating, scrolled, morphing };
 }
 
 export function Navbar() {
@@ -111,11 +184,20 @@ export function Navbar() {
     (item) => item.match !== "" && pathname === item.match
   );
   const pill = useNavPill(activeIndex);
+  const bar = useGlassBar(pathname === "/");
 
   return (
-    <header className="fx-header sticky top-0 z-50 border-b border-wine-900/8">
+    <header
+      className={cn(
+        "fx-bar-wrap sticky top-0 z-50",
+        !bar.floating && "is-expanded",
+        bar.scrolled && "is-scrolled",
+        bar.morphing && "is-morphing"
+      )}
+    >
       <span className="fx-progress" aria-hidden="true" />
-      <div className="mx-auto flex h-17 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div ref={bar.glassRef} className="fx-bar">
+      <div className="fx-bar-row flex items-center justify-between gap-3">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-85 sm:gap-2.5"
@@ -136,11 +218,11 @@ export function Navbar() {
         {/* Navegação Desktop */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-5 lg:flex xl:gap-6"
+          className="fx-bar-nav hidden items-center gap-5 lg:flex xl:gap-6"
         >
           <div
             ref={pill.listRef}
-            className="relative flex items-center"
+            className="fx-bar-links relative flex items-center"
             onMouseLeave={pill.moveToActive}
             onBlur={pill.moveToActive}
           >
@@ -214,8 +296,8 @@ export function Navbar() {
       >
           <div
             className={cn(
-              "overflow-hidden bg-white/95 backdrop-blur-xl",
-              open && "border-t border-cream-200 shadow-lg"
+              "overflow-hidden",
+              open && "border-t border-wine-900/10"
             )}
           >
             <nav className="flex flex-col gap-1 px-4 pb-5 pt-3">
@@ -255,6 +337,7 @@ export function Navbar() {
               </div>
             </nav>
           </div>
+      </div>
       </div>
     </header>
   );
