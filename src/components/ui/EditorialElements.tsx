@@ -128,24 +128,42 @@ interface SplitWordsProps {
 /**
  * Divide um texto em palavras para animá-las em sequência (só CSS).
  * Os espaços continuam no texto, então leitores de tela leem a frase normal.
+ * Um trecho entre asteriscos (*assim*) vira destaque em itálico com degradê.
  */
 export function SplitWords({ text, effect }: SplitWordsProps) {
-  const words = text.split(/\s+/).filter(Boolean);
+  let accent = false;
+  const words = text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((raw) => {
+      let word = raw;
+      const starts = word.startsWith("*");
+      if (starts) word = word.slice(1);
+      const ends = word.endsWith("*");
+      if (ends) word = word.slice(0, -1);
+      if (starts) accent = true;
+      const isAccent = accent;
+      if (ends) accent = false;
+      return { word, isAccent };
+    });
   return (
     <>
-      {words.map((word, i) => (
-        // --i é herdado pelos filhos e define o atraso/posição de cada palavra.
-        <span key={`${word}-${i}`} style={{ "--i": i } as React.CSSProperties}>
-          {effect === "rise" ? (
-            <span className="fx-word">
-              <span>{word}</span>
-            </span>
-          ) : (
-            word
-          )}
-          {i < words.length - 1 ? " " : null}
-        </span>
-      ))}
+      {words.map(({ word, isAccent }, i) => {
+        const content = isAccent ? <span className="fx-accent">{word}</span> : word;
+        return (
+          // --i é herdado pelos filhos e define o atraso/posição de cada palavra.
+          <span key={`${word}-${i}`} style={{ "--i": i } as React.CSSProperties}>
+            {effect === "rise" ? (
+              <span className="fx-word">
+                <span>{content}</span>
+              </span>
+            ) : (
+              content
+            )}
+            {i < words.length - 1 ? " " : null}
+          </span>
+        );
+      })}
     </>
   );
 }

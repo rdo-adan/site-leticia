@@ -868,9 +868,23 @@ function HelpChatbotWidget() {
   const [open, setOpen] = useState(false);
   const [currentNodeId, setCurrentNodeId] = useState<NodeId>("root");
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+  // Enquanto "digita", mostra três pontinhos antes da resposta (só visual).
+  const [typing, setTyping] = useState(false);
+  const typingTimer = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
+  const stopTyping = () => {
+    if (typingTimer.current) window.clearTimeout(typingTimer.current);
+    typingTimer.current = null;
+    setTyping(false);
+  };
+
+  useEffect(() => () => {
+    if (typingTimer.current) window.clearTimeout(typingTimer.current);
+  }, []);
+
   useEffect(() => {
+    stopTyping();
     setCurrentNodeId("root");
     setHistory([
       {
@@ -894,26 +908,39 @@ function HelpChatbotWidget() {
     if (open && scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [history, open]);
+  }, [history, open, typing]);
 
   const currentNode = ui.nodes[currentNodeId];
 
   const handleSelectOption = (opt: ChatOption) => {
+    if (typing) return;
     const nextNode = ui.nodes[opt.next];
-    setCurrentNodeId(opt.next);
-    setHistory((prev) => [
-      ...prev,
-      { id: Date.now(), role: "user", text: opt.label },
-      {
-        id: Date.now() + 1,
-        role: "bot",
-        text: nextNode.answer,
-        links: nextNode.links,
-      },
-    ]);
+    const now = Date.now();
+    const answer: HistoryEntry = {
+      id: now + 1,
+      role: "bot",
+      text: nextNode.answer,
+      links: nextNode.links,
+    };
+    setHistory((prev) => [...prev, { id: now, role: "user", text: opt.label }]);
+
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setCurrentNodeId(opt.next);
+      setHistory((prev) => [...prev, answer]);
+      return;
+    }
+    setTyping(true);
+    typingTimer.current = window.setTimeout(() => {
+      typingTimer.current = null;
+      setTyping(false);
+      setCurrentNodeId(opt.next);
+      setHistory((prev) => [...prev, answer]);
+    }, 650);
   };
 
   const handleReset = () => {
+    stopTyping();
     setCurrentNodeId("root");
     setHistory([{ id: Date.now(), role: "bot", text: ui.nodes.root.answer }]);
   };
@@ -924,7 +951,7 @@ function HelpChatbotWidget() {
         <div
           role="dialog"
           aria-label={ui.headerTitle}
-          className="mb-3 flex max-h-[min(80vh,620px)] w-[min(calc(100vw-2rem),400px)] flex-col overflow-hidden rounded-[26px] border border-wine-900/15 bg-white shadow-[0_28px_70px_-20px_rgba(45,2,14,0.45)]"
+          className="fx-chat-pop mb-3 flex max-h-[min(80vh,620px)] w-[min(calc(100vw-2rem),400px)] flex-col overflow-hidden rounded-[26px] border border-wine-900/15 bg-white shadow-[0_28px_70px_-20px_rgba(45,2,14,0.45)]"
         >
           <div className="bg-wine-editorial flex items-center justify-between gap-3 px-5 py-4 text-cream-50">
             <div className="flex items-center gap-3">
@@ -972,7 +999,9 @@ function HelpChatbotWidget() {
                 key={msg.id}
                 className={cn(
                   "flex flex-col",
-                  msg.role === "user" ? "items-end" : "items-start"
+                  msg.role === "user"
+                    ? "fx-chat-msg-user items-end"
+                    : "fx-chat-msg-bot items-start"
                 )}
               >
                 <div
@@ -1027,7 +1056,21 @@ function HelpChatbotWidget() {
               </div>
             ))}
 
-            <div className="flex flex-col gap-1.5 pt-1">
+            {typing && (
+              <div className="fx-chat-msg-bot flex items-start">
+                <div
+                  className="fx-chat-dots flex items-center gap-1 rounded-2xl rounded-bl-sm border border-cream-300/70 bg-white px-4 py-3.5 shadow-xs"
+                  role="status"
+                  aria-label={locale === "en-US" ? "Typing…" : locale === "es-ES" ? "Escribiendo…" : "Digitando…"}
+                >
+                  <span />
+                  <span />
+                  <span />
+                </div>
+              </div>
+            )}
+
+            <div className={cn("flex flex-col gap-1.5 pt-1", typing && "hidden")}>
               {currentNode.options.map((opt) => (
                 <button
                   key={opt.label}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Globe, Menu, X, User } from "lucide-react";
@@ -52,6 +52,48 @@ function LanguageSwitcher({
   );
 }
 
+/**
+ * Marcador deslizante do menu: uma pílula creme vai até o link sob o mouse
+ * (ou com foco do teclado) e volta ao link da página atual quando o mouse sai.
+ * Mexe só em variáveis CSS do próprio elemento, sem re-render do React.
+ */
+function useNavPill(activeIndex: number) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLSpanElement>(null);
+  const placedRef = useRef(false);
+
+  const moveTo = useCallback((el: HTMLElement | null) => {
+    const pill = pillRef.current;
+    if (!pill) return;
+    if (!el) {
+      pill.classList.remove("is-on");
+      placedRef.current = false;
+      return;
+    }
+    // Primeira aparição: surge no lugar, sem deslizar a partir da esquerda.
+    pill.classList.toggle("no-anim", !placedRef.current);
+    pill.style.setProperty("--pill-x", `${el.offsetLeft}px`);
+    pill.style.setProperty("--pill-w", `${el.offsetWidth}px`);
+    pill.classList.add("is-on");
+    placedRef.current = true;
+  }, []);
+
+  const moveToActive = useCallback(() => {
+    const links = listRef.current?.querySelectorAll<HTMLElement>("[data-nav-link]");
+    moveTo(activeIndex >= 0 && links ? links[activeIndex] ?? null : null);
+  }, [activeIndex, moveTo]);
+
+  useEffect(() => {
+    moveToActive();
+    // As fontes da web mudam a largura dos links quando terminam de carregar.
+    document.fonts?.ready.then(moveToActive).catch(() => {});
+    window.addEventListener("resize", moveToActive);
+    return () => window.removeEventListener("resize", moveToActive);
+  }, [moveToActive]);
+
+  return { listRef, pillRef, moveTo, moveToActive };
+}
+
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -65,6 +107,10 @@ export function Navbar() {
     { label: t.materials, href: "/materiais", match: "/materiais" },
     { label: t.contact, href: "/contato", match: "/contato" },
   ];
+  const activeIndex = navItems.findIndex(
+    (item) => item.match !== "" && pathname === item.match
+  );
+  const pill = useNavPill(activeIndex);
 
   return (
     <header className="fx-header sticky top-0 z-50 border-b border-wine-900/8">
@@ -90,32 +136,35 @@ export function Navbar() {
         {/* Navegação Desktop */}
         <nav
           aria-label="Main navigation"
-          className="hidden items-center gap-4 lg:flex xl:gap-5"
+          className="hidden items-center gap-5 lg:flex xl:gap-6"
         >
-          {navItems.map((item) => {
-            const isActive = item.match !== "" && pathname === item.match;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "group relative whitespace-nowrap py-1 font-sans text-[11.5px] font-medium tracking-[0.1em] uppercase transition-colors",
-                  isActive
-                    ? "text-wine-900"
-                    : "text-ink-500 hover:text-wine-900"
-                )}
-              >
-                {item.label}
-                <span
-                  aria-hidden
+          <div
+            ref={pill.listRef}
+            className="relative flex items-center"
+            onMouseLeave={pill.moveToActive}
+            onBlur={pill.moveToActive}
+          >
+            <span ref={pill.pillRef} className="fx-nav-pill" aria-hidden="true" />
+            {navItems.map((item, index) => {
+              const isActive = index === activeIndex;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  data-nav-link
+                  aria-current={isActive ? "page" : undefined}
+                  onMouseEnter={(e) => pill.moveTo(e.currentTarget)}
+                  onFocus={(e) => pill.moveTo(e.currentTarget)}
                   className={cn(
-                    "absolute inset-x-0 -bottom-0.5 h-[1.5px] origin-left rounded-full bg-wine-900 transition-transform duration-300 ease-out",
-                    isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                    "relative whitespace-nowrap px-2.5 py-1.5 font-sans text-[11.5px] font-medium tracking-[0.1em] uppercase transition-colors",
+                    isActive ? "text-wine-900" : "text-ink-500 hover:text-wine-900"
                   )}
-                />
-              </Link>
-            );
-          })}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
 
           <div className="ml-1 flex items-center gap-2">
             <LanguageSwitcher
