@@ -19,6 +19,7 @@ import {
   MessageCircle,
   ShieldCheck,
   Sparkles,
+  UserRound,
   Utensils,
   Video,
 } from "lucide-react";
@@ -26,7 +27,9 @@ import { AnamnesisWizard } from "@/components/patient/AnamnesisWizard";
 import { DietPlanPanel } from "@/components/patient/DietPlanPanel";
 import { ExtraConsultationPanel } from "@/components/patient/ExtraConsultationPanel";
 import { InvoicesPanel } from "@/components/patient/InvoicesPanel";
+import { ProfilePanel } from "@/components/patient/ProfilePanel";
 import { SchedulePanel } from "@/components/patient/SchedulePanel";
+import { usePatientProfile } from "@/components/patient/usePatientProfile";
 import { LanguageSwitcher } from "@/components/layout/Navbar";
 import {
   PanelShell,
@@ -55,7 +58,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 type PlanSlug = "start-nutri" | "lc30" | "lc60";
-type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra";
+type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra" | "profile";
 
 interface PatientOrderView {
   rawOrderId: string;
@@ -147,6 +150,7 @@ const VIEW_HASH: Record<PortalView, string> = {
   invoices: "faturas",
   schedule: "agenda",
   extra: "consulta-avulsa",
+  profile: "perfil",
 };
 
 const PANEL_COPY: Record<
@@ -163,7 +167,7 @@ const PANEL_COPY: Record<
 > = {
   "pt-BR": {
     groupCare: "Acompanhamento",
-    groupPlan: "Plano",
+    groupPlan: "Plano e conta",
     support: "Falar no WhatsApp",
     materials: "Materiais",
     privacy: "Privacidade",
@@ -176,11 +180,12 @@ const PANEL_COPY: Record<
       closeMenu: "Fechar menu",
       alerts: "Avisos",
       noAlerts: "Nenhuma pendência agora.",
+      account: "Meu perfil",
     },
   },
   "en-US": {
     groupCare: "Care",
-    groupPlan: "Plan",
+    groupPlan: "Plan & account",
     support: "WhatsApp support",
     materials: "Resources",
     privacy: "Privacy",
@@ -193,11 +198,12 @@ const PANEL_COPY: Record<
       closeMenu: "Close menu",
       alerts: "Notifications",
       noAlerts: "Nothing pending right now.",
+      account: "My profile",
     },
   },
   "es-ES": {
     groupCare: "Seguimiento",
-    groupPlan: "Plan",
+    groupPlan: "Plan y cuenta",
     support: "Escribir por WhatsApp",
     materials: "Materiales",
     privacy: "Privacidad",
@@ -210,6 +216,7 @@ const PANEL_COPY: Record<
       closeMenu: "Cerrar menú",
       alerts: "Avisos",
       noAlerts: "No hay nada pendiente.",
+      account: "Mi perfil",
     },
   },
 };
@@ -241,6 +248,7 @@ const COPY: Record<
       invoices: string;
       schedule: string;
       extra: string;
+      profile: string;
     };
     noOrderTitle: string;
     noOrderBody: string;
@@ -310,6 +318,7 @@ const COPY: Record<
       invoices: "Faturas",
       schedule: "Agenda",
       extra: "Consulta avulsa",
+      profile: "Meu perfil",
     },
     noOrderTitle: "Nenhuma inscrição encontrada ainda",
     noOrderBody:
@@ -392,6 +401,7 @@ const COPY: Record<
       invoices: "Invoices",
       schedule: "Schedule",
       extra: "Extra consultation",
+      profile: "My profile",
     },
     noOrderTitle: "No active enrollment found yet",
     noOrderBody:
@@ -474,6 +484,7 @@ const COPY: Record<
       invoices: "Facturas",
       schedule: "Agenda",
       extra: "Consulta adicional",
+      profile: "Mi perfil",
     },
     noOrderTitle: "Todavía no hay inscripciones activas",
     noOrderBody:
@@ -561,6 +572,8 @@ export function PacienteContent() {
   const [appointments, setAppointments] = useState<PatientAppointmentView[]>(
     []
   );
+
+  const profileState = usePatientProfile(supabaseReady, !supabaseReady || Boolean(userEmail));
 
   // Carrega dados do Modo Demo a partir do localStorage para o plano selecionado
   const hydrateDemoState = useCallback((slug: PlanSlug, baseOrder: PatientOrderView) => {
@@ -1199,6 +1212,7 @@ export function PacienteContent() {
 
   const panel = PANEL_COPY[locale];
   const firstName = order?.customerName.split(" ")[0] ?? "";
+  const initials = (firstName || userEmail || "P").slice(0, 1).toUpperCase();
   const navGroups: PanelNavGroup<PortalView>[] = [
     {
       label: panel.groupCare,
@@ -1260,6 +1274,12 @@ export function PacienteContent() {
                 title: ui.tabs.invoices,
                 icon: CreditCard,
               },
+              {
+                id: "profile" as const,
+                label: ui.tabs.profile,
+                title: ui.tabs.profile,
+                icon: UserRound,
+              },
             ],
           },
         ]
@@ -1292,10 +1312,12 @@ export function PacienteContent() {
       labels={panel.labels}
       alerts={alerts}
       user={{
-        initials: (firstName || userEmail || "P").slice(0, 1).toUpperCase(),
+        initials,
+        photoUrl: profileState.profile?.photoUrl,
         name: order?.customerName ?? "",
         email: order?.customerEmail ?? userEmail ?? "",
       }}
+      onOpenAccount={order ? () => goToView("profile") : undefined}
       topExtra={
         <LanguageSwitcher
           locale={locale}
@@ -1431,6 +1453,16 @@ export function PacienteContent() {
                 patientName={order.customerName}
                 patientEmail={order.customerEmail}
                 onBack={() => goToView("overview")}
+              />
+            ) : activeView === "profile" ? (
+              <ProfilePanel
+                key={order.rawOrderId}
+                state={profileState}
+                answers={anamnesis.answers}
+                patientName={order.customerName}
+                patientEmail={order.customerEmail}
+                initials={initials}
+                locale={locale}
               />
             ) : activeView === "extra" ? (
               <ExtraConsultationPanel

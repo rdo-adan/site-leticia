@@ -58,7 +58,7 @@ test.describe("Acessibilidade (axe)", () => {
     await expectNoA11yViolations(page, { include: '[role="dialog"]' });
   });
 
-  for (const aba of ["Questionário", "Dieta & Compras", "Faturas", "Agenda"]) {
+  for (const aba of ["Questionário", "Dieta & Compras", "Faturas", "Agenda", "Meu perfil"]) {
     test(`Área do Paciente: aba ${aba}`, async ({ page }) => {
       await page.goto("/paciente");
       await abrirSecao(page, aba);

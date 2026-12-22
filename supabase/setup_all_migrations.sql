@@ -1132,3 +1132,39 @@ CREATE POLICY "site_settings_select_admin" ON public.site_settings
 --    (service role, confere dono do pedido e o conteúdo do arquivo), então a
 --    inserção direta pelo navegador deixa de ser permitida.
 DROP POLICY IF EXISTS "patient_files_insert_own" ON public.patient_files;
+
+
+-- ============================================================================
+-- PARTE 14 (0014): Perfil do paciente (foto, endereço, altura, peso, profissão)
+-- ============================================================================
+
+ALTER TABLE public.profiles
+  ADD COLUMN IF NOT EXISTS avatar_path text,
+  ADD COLUMN IF NOT EXISTS address_postal_code text,
+  ADD COLUMN IF NOT EXISTS address_street text,
+  ADD COLUMN IF NOT EXISTS address_number text,
+  ADD COLUMN IF NOT EXISTS address_complement text,
+  ADD COLUMN IF NOT EXISTS address_district text,
+  ADD COLUMN IF NOT EXISTS profession text,
+  ADD COLUMN IF NOT EXISTS height_cm numeric(4, 1),
+  ADD COLUMN IF NOT EXISTS weight_kg numeric(4, 1);
+
+-- O paciente pode gravar no próprio perfil direto pela API do Supabase, então os
+-- limites valem no banco. O caminho da foto só pode apontar para a pasta dele:
+-- sem isso, daria para apontar para a foto de outra pessoa.
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS chk_profiles_avatar_path;
+ALTER TABLE public.profiles ADD CONSTRAINT chk_profiles_avatar_path
+  CHECK (avatar_path IS NULL OR avatar_path ~ ('^' || id::text || '/perfil/[0-9a-f-]+\.jpg$'));
+
+ALTER TABLE public.profiles DROP CONSTRAINT IF EXISTS chk_profiles_personal_data;
+ALTER TABLE public.profiles ADD CONSTRAINT chk_profiles_personal_data
+  CHECK (
+    (height_cm IS NULL OR height_cm BETWEEN 110 AND 235)
+    AND (weight_kg IS NULL OR weight_kg BETWEEN 25 AND 350)
+    AND length(coalesce(address_postal_code, '')) <= 12
+    AND length(coalesce(address_street, '')) <= 160
+    AND length(coalesce(address_number, '')) <= 20
+    AND length(coalesce(address_complement, '')) <= 80
+    AND length(coalesce(address_district, '')) <= 80
+    AND length(coalesce(profession, '')) <= 120
+  );
