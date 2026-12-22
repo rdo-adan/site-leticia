@@ -35,9 +35,14 @@ test("todas as seções abrem pelo endereço e cabem na tela", async ({ page }) 
     await page.goto(`/admin#${slug}`);
     await page.reload();
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth
-    );
+    // O painel corta o que passa da borda, então a medida é feita dentro dele também.
+    const overflow = await page.evaluate(() => {
+      const panel = document.querySelector(".pnl-panel")!;
+      return Math.max(
+        document.documentElement.scrollWidth - window.innerWidth,
+        panel.scrollWidth - panel.clientWidth
+      );
+    });
     expect(overflow, `rolagem lateral em ${slug}`).toBeLessThanOrEqual(0);
   }
 });

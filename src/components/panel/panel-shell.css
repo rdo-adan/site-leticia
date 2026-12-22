@@ -412,3 +412,9 @@ body:has(.pnl-sidebar.is-open) [data-site-chat] {
   height: 1.75rem;
   border-radius: 0 0 0.75rem 0.75rem;
 }
+
+/* Sem isto, um filho largo estica a coluna única do celular e o painel corta
+   o que passa da borda (o botão "Publicar", por exemplo). */
+.pnl-view .grid > * {
+  min-width: 0;
+}
