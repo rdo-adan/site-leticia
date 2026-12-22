@@ -20,10 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { SectionEyebrow } from "@/components/ui/EditorialElements";
-import {
-  validateCouponOffline,
-  type CouponValidationResult,
-} from "@/lib/coupons-service";
+import type { CouponValidationResult } from "@/lib/coupons-service";
 import { formatCpf, formatPhoneBR, isValidCpf, stripDigits } from "@/lib/cpf";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
@@ -88,6 +85,7 @@ const COPY: Record<
     couponApplied: (code: string) => string;
     couponInvalid: string;
     couponPlanMismatch: string;
+    couponUnavailable: string;
     subtotal: string;
     discount: string;
     total: string;
@@ -136,13 +134,14 @@ const COPY: Record<
       "Autorizo o uso das minhas informações para a elaboração do meu plano alimentar. Os dados são sigilosos e não serão compartilhados.",
     summaryTitle: "Resumo da inscrição",
     couponLabel: "Tem cupom de desconto?",
-    couponPlaceholder: "Ex.: GB ou EXPONT",
+    couponPlaceholder: "Digite seu cupom",
     applyCoupon: "Aplicar",
     removeCoupon: "Remover",
     couponApplied: (code) => `Cupom ${code} aplicado!`,
     couponInvalid: "Cupom não encontrado ou expirado.",
     couponPlanMismatch:
-      "Este cupom não se aplica ao plano selecionado (ex.: EXPONT é exclusivo para Start Nutri).",
+      "Este cupom não vale para o plano selecionado.",
+    couponUnavailable: "Não foi possível conferir o cupom agora. Tente de novo em instantes.",
     subtotal: "Valor do plano",
     discount: "Desconto do cupom",
     total: "Total a pagar",
@@ -196,13 +195,14 @@ const COPY: Record<
       "I authorize the use of my information to create my personalized nutrition plan. All data remain strictly confidential and will never be shared.",
     summaryTitle: "Order summary",
     couponLabel: "Have a promo code?",
-    couponPlaceholder: "e.g., GB or EXPONT",
+    couponPlaceholder: "Enter your code",
     applyCoupon: "Apply",
     removeCoupon: "Remove",
     couponApplied: (code) => `Code ${code} applied!`,
     couponInvalid: "Promo code not found or expired.",
     couponPlanMismatch:
-      "This promo code does not apply to the selected plan (e.g., EXPONT applies to Start Nutri only).",
+      "This promo code does not apply to the selected plan.",
+    couponUnavailable: "We could not check this code right now. Please try again shortly.",
     subtotal: "Plan rate",
     discount: "Coupon discount",
     total: "Total due",
@@ -256,13 +256,14 @@ const COPY: Record<
       "Autorizo el uso de mis datos para la elaboración de mi plan nutricional. La información es estrictamente confidencial y no será compartida.",
     summaryTitle: "Resumen de inscripción",
     couponLabel: "¿Tienes cupón de descuento?",
-    couponPlaceholder: "Ej.: GB o EXPONT",
+    couponPlaceholder: "Escribe tu cupón",
     applyCoupon: "Aplicar",
     removeCoupon: "Quitar",
     couponApplied: (code) => `¡Cupón ${code} aplicado!`,
     couponInvalid: "Cupón no encontrado o caducado.",
     couponPlanMismatch:
-      "Este cupón no aplica al plan seleccionado (p. ej., EXPONT solo aplica a Start Nutri).",
+      "Este cupón no se aplica al plan seleccionado.",
+    couponUnavailable: "No pudimos comprobar el cupón ahora. Inténtalo de nuevo en unos instantes.",
     subtotal: "Tarifa del plan",
     discount: "Descuento cupón",
     total: "Total a pagar",
@@ -353,7 +354,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
     if (!couponResult?.valid || !couponResult.code) return;
     let cancelled = false;
     const revalidate = async () => {
-      const updated = await validateCouponWithFallback(
+      const updated = await validateCoupon(
         couponResult.code,
         selectedSlug,
         selectedPlan.priceCents
@@ -365,9 +366,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
       } else {
         setCouponResult(null);
         setCouponError(
-          updated.reason === "plan_not_eligible"
-            ? ui.couponPlanMismatch
-            : ui.couponInvalid
+          couponMessage(updated.reason)
         );
       }
     };
@@ -378,7 +377,13 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSlug]);
 
-  async function validateCouponWithFallback(
+  function couponMessage(reason: CouponValidationResult["reason"]): string {
+    if (reason === "plan_not_eligible") return ui.couponPlanMismatch;
+    if (reason === "unavailable") return ui.couponUnavailable;
+    return ui.couponInvalid;
+  }
+
+  async function validateCoupon(
     code: string,
     planSlug: string,
     priceCents: number
@@ -393,9 +398,17 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
         return (await res.json()) as CouponValidationResult;
       }
     } catch {
-      // Ambiente estático (GitHub Pages): valida offline
+      // Sem conexão com o servidor: cai no retorno abaixo.
     }
-    return validateCouponOffline(code, planSlug, priceCents);
+    // Só o servidor valida cupons: nenhum código fica no JavaScript do site.
+    return {
+      valid: false,
+      code,
+      originalAmountCents: priceCents,
+      discountAmountCents: 0,
+      finalAmountCents: priceCents,
+      reason: "unavailable",
+    };
   }
 
   const handleApplyCoupon = async () => {
@@ -409,7 +422,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
     setCouponLoading(true);
     setCouponError(null);
 
-    const res = await validateCouponWithFallback(
+    const res = await validateCoupon(
       trimmed,
       selectedSlug,
       selectedPlan.priceCents
@@ -420,9 +433,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
     if (!res.valid) {
       setCouponResult(null);
       setCouponError(
-        res.reason === "plan_not_eligible"
-          ? ui.couponPlanMismatch
-          : ui.couponInvalid
+        couponMessage(res.reason)
       );
       return;
     }

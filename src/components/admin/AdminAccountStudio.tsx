@@ -14,6 +14,8 @@ import {
   Smartphone,
   UserCircle2,
 } from "lucide-react";
+import { StudioColorField } from "@/components/admin/StudioColorField";
+import { ANNOUNCEMENT_TONES, resolveAnnouncementLook } from "@/lib/studio-colors";
 import {
   evaluatePasswordStrength,
   updateDemoAdminCreds,
@@ -29,6 +31,10 @@ import {
 } from "@/lib/studio-store";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { assetPath, cn } from "@/lib/utils";
+
+const ANNOUNCEMENT_PRESETS = (
+  Object.keys(ANNOUNCEMENT_TONES) as TopAnnouncementConfig["tone"][]
+).map((id) => ({ id, ...ANNOUNCEMENT_TONES[id] }));
 
 interface AdminAccountStudioProps {
   currentLoginEmail: string;
@@ -243,6 +249,8 @@ export function AdminAccountStudio({
   };
 
   const strength = evaluatePasswordStrength(accNewPass);
+
+  const announcementLook = resolveAnnouncementLook(announcement);
 
   return (
     <div className="space-y-6">
@@ -509,7 +517,7 @@ export function AdminAccountStudio({
               placeholder="Texto da faixa de aviso..."
               className="w-full rounded-xl border border-cream-300 px-3 py-2 text-xs"
             />
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
                 value={announcement.ctaLabel}
@@ -528,20 +536,34 @@ export function AdminAccountStudio({
                 placeholder="/inscricao"
                 className="rounded-xl border border-cream-300 px-3 py-2 text-xs"
               />
-              <select
-                value={announcement.tone}
-                onChange={(e) =>
-                  setAnnouncement((a) => ({
-                    ...a,
-                    tone: e.target.value as TopAnnouncementConfig["tone"],
-                  }))
-                }
-                className="rounded-xl border border-cream-300 px-3 py-2 text-xs"
-              >
-                <option value="wine">Vinho</option>
-                <option value="champagne">Dourado</option>
-                <option value="emerald">Esmeralda</option>
-              </select>
+            </div>
+
+            <StudioColorField
+              label="Cores da faixa"
+              presets={ANNOUNCEMENT_PRESETS}
+              preset={announcement.tone}
+              customColors={announcement.customColors}
+              onPreset={(tone) =>
+                setAnnouncement((a) => ({ ...a, tone, customColors: undefined }))
+              }
+              onCustom={(customColors) => setAnnouncement((a) => ({ ...a, customColors }))}
+            />
+            <div
+              className={cn(
+                "flex flex-wrap items-center justify-center gap-3 rounded-xl px-4 py-2.5 text-xs font-medium",
+                announcementLook.className
+              )}
+              style={announcementLook.style}
+            >
+              {announcement.text || "Prévia da faixa de aviso"}
+              {announcement.ctaLabel && (
+                <span
+                  className="rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold tracking-[0.1em] uppercase"
+                  style={announcementLook.buttonStyle}
+                >
+                  {announcement.ctaLabel}
+                </span>
+              )}
             </div>
 
             {/* PREFERÊNCIAS DE NOTIFICAÇÃO */}

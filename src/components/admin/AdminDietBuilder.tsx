@@ -123,16 +123,19 @@ function calcMealKcal(meal: MealBlockRecord): number {
 
 interface AdminDietBuilderProps {
   patients: AdminPatientRecord[];
+  /** Paciente escolhido na lista (botão "Dieta"). */
+  initialOrderId?: string;
   onFlashSuccess: (msg: string) => void;
 }
 
 export function AdminDietBuilder({
   patients,
+  initialOrderId,
   onFlashSuccess,
 }: AdminDietBuilderProps) {
   const supabaseReady = isSupabaseConfigured();
   const [selectedOrderId, setSelectedOrderId] = useState<string>(
-    () => patients[0]?.orderId ?? "DEMO-LC60-01"
+    () => initialOrderId ?? patients[0]?.orderId ?? "DEMO-LC60-01"
   );
 
   // Mantém seleção válida caso a lista de pacientes mude
@@ -1279,7 +1282,7 @@ export function AdminDietBuilder({
 
         {/* COLUNA DIREITA (4 cols): CHAT EM TEMPO REAL COM O PACIENTE SELECIONADO */}
         <div className="lg:col-span-4">
-          <div className="sticky top-6 rounded-[24px] bg-white p-5 shadow-card">
+          <div className="sticky top-24 rounded-[24px] bg-white p-5 shadow-card">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 font-display text-2xl font-medium text-wine-900">
                 <MessageSquare className="h-5 w-5 text-wine-700" />

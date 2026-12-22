@@ -46,9 +46,16 @@ import { AdminAgendaStudio } from "@/components/admin/AdminAgendaStudio";
 import { AdminDietBuilder } from "@/components/admin/AdminDietBuilder";
 import { AdminDocumentsStudio } from "@/components/admin/AdminDocumentsStudio";
 import { AdminExtraConsultations } from "@/components/admin/AdminExtraConsultations";
+import { ConfirmedRing, StatCard } from "@/components/admin/AdminFinanceVisuals";
 import { AdminMaterialsStudio } from "@/components/admin/AdminMaterialsStudio";
 import { AdminNewsManager } from "@/components/admin/AdminNewsManager";
-import { SectionEyebrow } from "@/components/ui/EditorialElements";
+import {
+  PanelShell,
+  PanelShellLoading,
+  type PanelAlert,
+  type PanelNavGroup,
+} from "@/components/panel/PanelShell";
+import { useHashTab } from "@/components/panel/useHashTab";
 import {
   EMPTY_ANAMNESIS_ANSWERS,
   type AnamnesisRecord,
@@ -104,6 +111,20 @@ type AdminTab =
   | "documents"
   | "coupons"
   | "account";
+
+/** Endereço de cada seção (/admin#financeiro): recarregar e "voltar" mantêm o lugar. */
+const TAB_HASH: Record<AdminTab, string> = {
+  patients: "pacientes",
+  diet: "dieta",
+  agenda: "agenda",
+  extra: "consultas-avulsas",
+  documents: "documentos",
+  finance: "financeiro",
+  coupons: "cupons",
+  materials: "materiais",
+  news: "noticias",
+  account: "conta",
+};
 
 const MONTHS_PT = [
   "Janeiro",
@@ -194,8 +215,9 @@ export function AdminContent() {
   const [isDefaultDemoPwd, setIsDefaultDemoPwd] = useState(false);
 
   // Navegação e estado global sincronizado
-  const [activeTab, setActiveTab] = useState<AdminTab>("patients");
+  const [activeTab, goToTab] = useHashTab<AdminTab>(TAB_HASH, "patients");
   const [extraRequestsCount, setExtraRequestsCount] = useState(0);
+
   // No site real (Supabase) a lista começa vazia e é preenchida pelas APIs:
   // pacientes, faturas e cupons de demonstração nunca aparecem para a Dra. Letícia.
   const [patients, setPatients] = useState<AdminPatientRecord[]>(() =>
@@ -236,9 +258,7 @@ export function AdminContent() {
   );
   const [newPatAmount, setNewPatAmount] = useState("200");
   const [newPatNotes, setNewPatNotes] = useState("");
-  const [selectedPatientForDiet, setSelectedPatientForDiet] = useState<string>(
-    "Paciente Demonstração"
-  );
+  const [dietOrderId, setDietOrderId] = useState<string | undefined>();
 
   // Estados: Financeiro
   const [invoiceFilter, setInvoiceFilter] = useState<
@@ -557,6 +577,10 @@ export function AdminContent() {
       awaitingCents,
       pendingCents,
       avgTicketCents,
+      confirmedCount,
+      confirmedPct: Math.round(
+        (confirmedCents / Math.max(1, confirmedCents + awaitingCents + pendingCents)) * 100
+      ),
       monthlySeries,
       maxMonthCents,
       byPlan: Array.from(byPlan.entries()),
@@ -594,11 +618,7 @@ export function AdminContent() {
   }, [invoices, invoiceFilter]);
 
   if (authChecking) {
-    return (
-      <section className="bg-cream-editorial py-20 text-center">
-        <p className="text-sm text-ink-700">Verificando credenciais...</p>
-      </section>
-    );
+    return <PanelShellLoading />;
   }
 
   if (!isAuthorizedAdmin) {
@@ -1355,175 +1375,211 @@ export function AdminContent() {
     });
   };
 
+  const navGroups: PanelNavGroup<AdminTab>[] = [
+    {
+      label: "Atendimento",
+      items: [
+        {
+          id: "patients",
+          label: "Pacientes",
+          title: "Pacientes",
+          subtitle:
+            "Adicione clientes, atualize o andamento clínico, baixe a pasta completa (.ZIP) ou exclua registros.",
+          icon: Users,
+          count: patients.length,
+        },
+        {
+          id: "diet",
+          label: "Dieta e chat",
+          title: "Dieta e chat com o paciente",
+          subtitle: "Monte o plano alimentar e responda aos comentários em tempo real.",
+          icon: Utensils,
+          alerts: openSwapRequests,
+        },
+        {
+          id: "agenda",
+          label: "Agenda e regras",
+          title: "Agenda e regras",
+          subtitle: "Dias e horários de atendimento, bloqueios e próximas consultas.",
+          icon: Calendar,
+        },
+        {
+          id: "extra",
+          label: "Consultas avulsas",
+          title: "Consultas avulsas",
+          subtitle:
+            "Pedidos fora das consultas incluídas nos planos. Aprove informando o valor, combine o dia pela conversa e registre o horário: o paciente vê tudo no painel dele, sem poder alterar.",
+          icon: CalendarPlus,
+          alerts: extraRequestsCount,
+        },
+        {
+          id: "documents",
+          label: "Documentos timbrados",
+          title: "Documentos timbrados",
+          subtitle:
+            "Atestados, declarações, receituários, pedidos de exame e avisos no papel timbrado oficial. O PDF é gerado aqui no navegador e não fica salvo no site.",
+          icon: FileSignature,
+        },
+      ],
+    },
+    {
+      label: "Negócio",
+      items: [
+        {
+          id: "finance",
+          label: "Financeiro",
+          title: "Financeiro",
+          subtitle: "Faturamento, comprovantes e faturas com verificação em 2 etapas.",
+          icon: BarChart3,
+          alerts: awaitingOkCount,
+        },
+        {
+          id: "coupons",
+          label: "Cupons",
+          title: "Cupons de desconto",
+          subtitle: "Crie, pause ou exclua cupons usados na inscrição.",
+          icon: Tag,
+        },
+      ],
+    },
+    {
+      label: "Site",
+      items: [
+        {
+          id: "materials",
+          label: "Materiais e loja",
+          title: "Materiais e loja",
+          subtitle: "Crie materiais gratuitos ou à venda para a página de materiais.",
+          icon: BookOpen,
+        },
+        {
+          id: "news",
+          label: "Notícias e home",
+          title: "Notícias e home",
+          subtitle: "Novidades e destaques exibidos na página inicial.",
+          icon: Megaphone,
+        },
+      ],
+    },
+    {
+      label: "Sistema",
+      items: [
+        {
+          id: "account",
+          label: "Minha conta",
+          title: "Minha conta",
+          subtitle: "Perfil profissional, identidade, aviso do site, login e segurança.",
+          icon: KeyRound,
+        },
+      ],
+    },
+  ];
+
+  const alerts: PanelAlert[] = [
+    awaitingOkCount > 0 && {
+      label: `${awaitingOkCount} comprovante(s) para dar OK`,
+      onOpen: () => goToTab("finance"),
+    },
+    openSwapRequests > 0 && {
+      label: `${openSwapRequests} comentário(s) na dieta`,
+      onOpen: () => goToTab("diet"),
+    },
+    extraRequestsCount > 0 && {
+      label: `${extraRequestsCount} pedido(s) de consulta avulsa`,
+      onOpen: () => goToTab("extra"),
+    },
+    isDefaultDemoPwd && {
+      label: "Personalize sua senha inicial",
+      onOpen: () => goToTab("account"),
+    },
+  ].filter((a): a is PanelAlert => Boolean(a));
+
   return (
-    <section className="bg-cream-editorial py-10 sm:py-14">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Barra Superior */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
+    <PanelShell
+      groups={navGroups}
+      activeTab={activeTab}
+      onSelectTab={goToTab}
+      panelName="Consultório Digital"
+      hideSiteChat
+      searchPeople={patients.map((p) => ({
+        key: p.id,
+        label: p.fullName,
+        hint: p.planName,
+        keywords: p.email,
+        onOpen: () => {
+          setPatientSearch(p.email || p.fullName);
+          goToTab("patients");
+        },
+      }))}
+      alerts={alerts}
+      user={{ initials: "LC", name: "Dra. Letícia Cabeça", email: adminEmail }}
+      onOpenAccount={() => goToTab("account")}
+      sidebarFooter={
+        <>
+          {invoices.length > 0 && (
+            <div className="mb-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2.5">
+              <p className="flex justify-between gap-2 text-[11px] font-semibold text-white">
+                Faturas confirmadas
+                <span className="font-normal text-cream-100/90">
+                  {financeStats.confirmedCount} de {invoices.length}
+                </span>
+              </p>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-black/30">
+                <div
+                  className="h-full rounded-full bg-cream-50"
+                  style={{ width: `${(financeStats.confirmedCount / invoices.length) * 100}%` }}
+                />
+              </div>
+            </div>
+          )}
+          <Link href="/paciente" className="pnl-nav-item">
+            <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Ver área do paciente
+          </Link>
+          <Link href="/" className="pnl-nav-item">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
             Voltar ao site
           </Link>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/paciente"
-              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-1.5 font-sans text-[10.5px] font-semibold text-wine-900 uppercase hover:bg-cream-100"
-            >
-              Ver Área do Paciente
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-4 py-1.5 font-sans text-[10.5px] font-semibold text-cream-50 uppercase hover:bg-wine-800"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sair
-            </button>
-          </div>
-        </div>
-
-        {/* Cabeçalho do Consultório */}
-        <div className="mt-5 rounded-[30px] bg-white p-6 shadow-card sm:p-9">
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <SectionEyebrow label="Consultório Digital · Dra. Letícia Cabeça (CRN-7 20308)" />
-              <h1 className="mt-3 font-display text-4xl font-medium text-wine-900">
-                Painel da Nutricionista
-              </h1>
-              <p className="mt-1 text-xs text-ink-600">
-                Logada como <strong>{adminEmail}</strong> · {patients.length}{" "}
-                paciente(s) ativo(s)
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {awaitingOkCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("finance")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 px-3.5 py-1.5 font-sans text-[10.5px] font-bold text-amber-950 uppercase hover:bg-amber-200"
-                >
-                  <Bell className="h-3.5 w-3.5" />
-                  {awaitingOkCount} comprovante(s) p/ dar OK
-                </button>
-              )}
-              {openSwapRequests > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("diet")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-wine-900/10 px-3.5 py-1.5 font-sans text-[10.5px] font-bold text-wine-900 uppercase hover:bg-wine-900/15"
-                >
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  {openSwapRequests} comentário(s) na dieta
-                </button>
-              )}
-              {isDefaultDemoPwd && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTab("account")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-red-100 px-3.5 py-1.5 font-sans text-[10.5px] font-bold text-red-900 uppercase hover:bg-red-200"
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  Personalize sua senha inicial
-                </button>
-              )}
-            </div>
-          </div>
-
-          {saveNotice && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900">
-              <Sparkles className="h-4 w-4 shrink-0 text-emerald-700" />
-              {saveNotice}
-            </div>
-          )}
-
-          {errorNotice && (
-            <div className="mt-4 flex items-center gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900">
-              <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
-              {errorNotice}
-            </div>
-          )}
-
-          {/* 8 Abas do Consultório */}
-          <div className="mt-6 flex flex-wrap gap-2 border-t border-cream-200 pt-5">
-            {(
-              [
-                { id: "patients", label: `Pacientes (${patients.length})`, icon: Users },
-                { id: "finance", label: "Financeiro & Faturas", icon: BarChart3, badge: awaitingOkCount },
-                { id: "diet", label: "Dieta & Chat (Paciente)", icon: Utensils, badge: openSwapRequests },
-                { id: "materials", label: "Materiais & Loja", icon: BookOpen },
-                { id: "news", label: "Notícias & Home", icon: Megaphone },
-                { id: "agenda", label: "Agenda & Regras", icon: Calendar },
-                { id: "extra", label: "Consultas avulsas", icon: CalendarPlus, badge: extraRequestsCount },
-                { id: "documents", label: "Documentos timbrados", icon: FileSignature },
-                { id: "coupons", label: "Cupons", icon: Tag },
-                { id: "account", label: "Minha Conta", icon: KeyRound },
-              ] as Array<{
-                id: AdminTab;
-                label: string;
-                icon: typeof Users;
-                badge?: number;
-              }>
-            ).map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[10.5px] font-semibold uppercase transition-all",
-                    activeTab === tab.id
-                      ? "bg-wine-900 text-cream-50 shadow-xs"
-                      : "bg-cream-100 text-wine-900 hover:bg-cream-200"
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {tab.label}
-                  {tab.badge && tab.badge > 0 ? (
-                    <span className="rounded-full bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold text-white">
-                      {tab.badge}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+          <button type="button" onClick={handleSignOut} className="pnl-nav-item">
+            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Sair
+          </button>
+        </>
+      }
+      saveNotice={saveNotice}
+      errorNotice={errorNotice}
+      actions={
+        activeTab === "patients" ? (
+          <button
+            type="button"
+            onClick={() => setShowAddPatient((v) => !v)}
+            aria-expanded={showAddPatient}
+            className="inline-flex items-center gap-1.5 rounded-full bg-wine-950 px-5 py-2.5 text-[13px] font-semibold text-cream-50 shadow-soft hover:bg-wine-800"
+          >
+            <UserPlus className="h-4 w-4" />
+            {showAddPatient ? "Fechar formulário" : "Adicionar paciente"}
+          </button>
+        ) : activeTab === "finance" ? (
+          <button
+            type="button"
+            onClick={handleExportFinanceCsv}
+            className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-5 py-2.5 text-[13px] font-semibold text-wine-950 shadow-soft hover:bg-white"
+          >
+            <Download className="h-4 w-4" />
+            Exportar CSV
+          </button>
+        ) : null
+      }
+    >
         {/* ================================================================= */}
         {/* ABA 1: PACIENTES (ADICIONAR, INTERAGIR, PASTA ZIP, EXCLUIR)       */}
         {/* ================================================================= */}
         {activeTab === "patients" && (
-          <div className="mt-6 rounded-[30px] bg-white p-6 shadow-card sm:p-9">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-              <div>
-                <h2 className="font-display text-3xl font-medium text-wine-900">
-                  Gestão de Pacientes
-                </h2>
-                <p className="mt-1 text-xs text-ink-600">
-                  Adicione novos clientes, atualize o andamento clínico, baixe a
-                  pasta completa (.ZIP) ou exclua registros.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setShowAddPatient((v) => !v)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-5 py-2.5 font-sans text-[11px] font-semibold text-cream-50 uppercase shadow-soft hover:bg-wine-800"
-              >
-                <UserPlus className="h-4 w-4" />
-                {showAddPatient ? "Fechar formulário" : "Adicionar Paciente"}
-              </button>
-            </div>
-
+          <div>
             {showAddPatient && (
               <form
                 onSubmit={handleAddPatient}
-                className="mt-5 grid gap-3 rounded-[24px] border border-wine-900/15 bg-cream-50 p-5 sm:grid-cols-2 lg:grid-cols-3"
+                className="pnl-card mb-5 grid gap-3 p-5 sm:grid-cols-2 lg:grid-cols-3"
               >
                 <input
                   type="text"
@@ -1588,23 +1644,30 @@ export function AdminContent() {
             )}
 
             {/* Busca */}
-            <div className="relative mt-5 max-w-md">
+            <div className="relative max-w-md">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-500" />
               <input
                 type="text"
                 value={patientSearch}
                 onChange={(e) => setPatientSearch(e.target.value)}
                 placeholder="Buscar paciente por nome, e-mail ou plano..."
-                className="w-full rounded-full border border-cream-300 bg-cream-50/50 py-2.5 pr-4 pl-10 text-xs text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
+                className="w-full rounded-full border border-white/80 bg-white/75 py-2.5 pr-4 pl-10 text-xs text-ink-900 focus:border-wine-900 focus:bg-white focus:outline-none"
               />
             </div>
 
             {/* Lista de Pacientes */}
-            <div className="mt-5 space-y-3">
+            <div className="pnl-stagger mt-5 space-y-3">
+              {filteredPatients.length === 0 && (
+                <p className="pnl-card p-5 text-[13px] text-ink-700">
+                  {patients.length === 0
+                    ? "Nenhum paciente cadastrado ainda."
+                    : "Nenhum paciente encontrado com essa busca."}
+                </p>
+              )}
               {filteredPatients.map((pat) => (
                 <div
                   key={pat.id}
-                  className="rounded-[22px] border border-cream-200 bg-cream-50/40 p-5"
+                  className="pnl-card pnl-lift p-5"
                 >
                   <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                     <div>
@@ -1651,8 +1714,8 @@ export function AdminContent() {
                       <button
                         type="button"
                         onClick={() => {
-                          setSelectedPatientForDiet(pat.fullName);
-                          setActiveTab("diet");
+                          setDietOrderId(pat.orderId);
+                          goToTab("diet");
                         }}
                         className="inline-flex items-center gap-1 rounded-full bg-wine-900 px-3.5 py-1.5 font-sans text-[10px] font-semibold text-cream-50 uppercase hover:bg-wine-800"
                       >
@@ -1704,74 +1767,47 @@ export function AdminContent() {
         {/* ABA 2: FINANCEIRO, FATURAMENTO DA DRA. LETÍCIA & FATURAS 2 ETAPAS */}
         {/* ================================================================= */}
         {activeTab === "finance" && (
-          <div className="mt-6 space-y-6">
+          <div className="space-y-4">
             {/* KPIs de Faturamento */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-[24px] bg-white p-5 shadow-soft">
-                <p className="font-sans text-[10px] font-bold tracking-[0.14em] text-emerald-700 uppercase">
-                  Faturamento Confirmado (OK)
-                </p>
-                <p className="mt-2 font-display text-3xl font-semibold text-wine-900">
-                  {formatBRL(financeStats.confirmedCents)}
-                </p>
-                <p className="mt-1 text-[11px] text-ink-500">
-                  Verificados em 2 etapas
-                </p>
-              </div>
-
-              <div className="rounded-[24px] bg-white p-5 shadow-soft">
-                <p className="font-sans text-[10px] font-bold tracking-[0.14em] text-amber-700 uppercase">
-                  Aguardando seu OK (1/2)
-                </p>
-                <p className="mt-2 font-display text-3xl font-semibold text-wine-900">
-                  {formatBRL(financeStats.awaitingCents)}
-                </p>
-                <p className="mt-1 text-[11px] text-ink-500">
-                  Comprovantes enviados
-                </p>
-              </div>
-
-              <div className="rounded-[24px] bg-white p-5 shadow-soft">
-                <p className="font-sans text-[10px] font-bold tracking-[0.14em] text-red-700 uppercase">
-                  Em Aberto / Pendente
-                </p>
-                <p className="mt-2 font-display text-3xl font-semibold text-wine-900">
-                  {formatBRL(financeStats.pendingCents)}
-                </p>
-                <p className="mt-1 text-[11px] text-ink-500">
-                  Faturas futuras ou abertas
-                </p>
-              </div>
-
-              <div className="rounded-[24px] bg-white p-5 shadow-soft">
-                <p className="font-sans text-[10px] font-bold tracking-[0.14em] text-wine-700 uppercase">
-                  Ticket Médio (Confirmados)
-                </p>
-                <p className="mt-2 font-display text-3xl font-semibold text-wine-900">
-                  {formatBRL(financeStats.avgTicketCents)}
-                </p>
-                <p className="mt-1 text-[11px] text-ink-500">
-                  {invoices.length} fatura(s) no histórico
-                </p>
-              </div>
+            <div className="pnl-stagger grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+              <StatCard
+                icon={CheckCircle2}
+                label="Faturamento confirmado"
+                hint="Verificado em 2 etapas"
+                cents={financeStats.confirmedCents}
+              />
+              <StatCard
+                icon={Clock}
+                label="Aguardando seu OK"
+                hint="Comprovantes enviados"
+                cents={financeStats.awaitingCents}
+              />
+              <StatCard
+                icon={AlertCircle}
+                label="Em aberto"
+                hint="Faturas futuras ou pendentes"
+                cents={financeStats.pendingCents}
+              />
+              <StatCard
+                icon={BarChart3}
+                label="Ticket médio"
+                hint={`${invoices.length} fatura(s) no histórico`}
+                cents={financeStats.avgTicketCents}
+              />
             </div>
 
             {/* Gráfico Visual de Faturamento Mensal + Por Plano */}
-            <div className="grid gap-5 lg:grid-cols-3">
-              <div className="rounded-[26px] bg-white p-6 shadow-soft lg:col-span-2">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-2xl font-medium text-wine-900">
-                    Evolução do Faturamento por Mês
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={handleExportFinanceCsv}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 px-4 py-1.5 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-cream-100"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    Exportar CSV / Excel
-                  </button>
-                </div>
+            <div className="pnl-stagger grid gap-4 xl:grid-cols-3">
+              <div className="pnl-card p-6 xl:col-span-2">
+                <h2 className="text-base font-semibold text-wine-950">Faturamento por mês</h2>
+                <p className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-700">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-wine-700" /> Confirmado
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-[#D9A47C]" /> A receber
+                  </span>
+                </p>
 
                 <div className="mt-5 flex h-44 items-end gap-4 border-b border-cream-200 pb-3">
                   {financeStats.monthlySeries.map((m) => {
@@ -1789,17 +1825,17 @@ export function AdminContent() {
                         <span className="font-sans text-[10px] font-semibold text-wine-900">
                           {formatBRL(m.confirmed + m.pending)}
                         </span>
-                        <div className="flex h-28 w-full max-w-16 flex-col justify-end overflow-hidden rounded-t-xl bg-cream-100">
+                        <div className="flex h-28 w-full max-w-16 flex-col justify-end overflow-hidden rounded-t-xl bg-wine-900/5">
                           {pendPct > 0 && (
                             <div
-                              className="w-full bg-amber-400/80"
+                              className="pnl-bar w-full bg-[#D9A47C]"
                               style={{ height: `${Math.max(8, pendPct)}%` }}
                               title={`A receber: ${formatBRL(m.pending)}`}
                             />
                           )}
                           {confPct > 0 && (
                             <div
-                              className="w-full bg-wine-900"
+                              className="pnl-bar w-full bg-wine-700"
                               style={{ height: `${Math.max(10, confPct)}%` }}
                               title={`Confirmado OK: ${formatBRL(m.confirmed)}`}
                             />
@@ -1814,11 +1850,11 @@ export function AdminContent() {
                 </div>
               </div>
 
-              <div className="rounded-[26px] bg-white p-6 shadow-soft">
-                <h3 className="font-display text-2xl font-medium text-wine-900">
-                  Receita por Plano
-                </h3>
-                <div className="mt-4 space-y-3">
+              <div className="pnl-card p-6">
+                <h2 className="text-base font-semibold text-wine-950">Receita por plano</h2>
+                <p className="mt-1 mb-4 text-xs text-ink-700">Quanto do total faturado já foi confirmado</p>
+                <ConfirmedRing percent={financeStats.confirmedPct} />
+                <div className="mt-4 space-y-2">
                   {financeStats.byPlan.length === 0 ? (
                     <p className="text-xs text-ink-500">
                       Dê OK em faturas para ver a distribuição por plano.
@@ -1827,7 +1863,7 @@ export function AdminContent() {
                     financeStats.byPlan.map(([plan, cents]) => (
                       <div
                         key={plan}
-                        className="flex items-center justify-between rounded-2xl bg-cream-50 px-4 py-3 text-xs"
+                        className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-2.5 text-xs"
                       >
                         <span className="font-bold text-wine-900">{plan}</span>
                         <span className="font-semibold text-emerald-800">
@@ -1841,11 +1877,11 @@ export function AdminContent() {
             </div>
 
             {/* Gestão de Faturas (2 Etapas) + Lançar Nova Fatura */}
-            <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-9">
+            <div className="pnl-card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-3xl font-medium text-wine-900">
-                    Faturas & Verificação em 2 Etapas
+                  <h2 className="text-base font-semibold text-wine-950">
+                    Faturas e verificação em 2 etapas
                   </h2>
                   <p className="mt-1 text-xs text-ink-600">
                     Confira os comprovantes e clique em <strong>Dar OK</strong>{" "}
@@ -1913,7 +1949,7 @@ export function AdminContent() {
               )}
 
               {/* Filtros */}
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="pnl-segment mt-5">
                 {(
                   [
                     ["all", "Todas"],
@@ -1925,12 +1961,13 @@ export function AdminContent() {
                   <button
                     key={key}
                     type="button"
+                    aria-pressed={invoiceFilter === key}
                     onClick={() => setInvoiceFilter(key)}
                     className={cn(
-                      "rounded-full px-3.5 py-1.5 font-sans text-[10px] font-semibold uppercase",
+                      "rounded-full px-4 py-1.5 text-xs font-semibold transition-colors",
                       invoiceFilter === key
-                        ? "bg-wine-900 text-cream-50"
-                        : "bg-cream-100 text-wine-900"
+                        ? "bg-wine-950 text-cream-50"
+                        : "text-wine-900 hover:bg-white/60"
                     )}
                   >
                     {label}
@@ -2029,61 +2066,50 @@ export function AdminContent() {
         {/* ================================================================= */}
         {/* ABA 3: CONSTRUTOR MODULAR DE DIETA POR PACIENTE + CHAT TEMPO REAL */}
         {activeTab === "diet" && (
-          <div className="mt-6">
-            <AdminDietBuilder patients={patients} onFlashSuccess={flashSuccess} />
-          </div>
+          <AdminDietBuilder
+            patients={patients}
+            initialOrderId={dietOrderId}
+            onFlashSuccess={flashSuccess}
+          />
         )}
 
         {/* ABA 4: ESTÚDIO DE MATERIAIS RECURSIVOS & LOJA AVULSA ASAAS */}
         {activeTab === "materials" && (
-          <div className="mt-6">
-            <AdminMaterialsStudio onFlashSuccess={flashSuccess} onFlashError={flashError} />
-          </div>
+          <AdminMaterialsStudio onFlashSuccess={flashSuccess} onFlashError={flashError} />
         )}
 
         {/* ABA 4B: GESTÃO DE NOTÍCIAS & PAINEL ROLLERCOASTER DA HOME */}
         {activeTab === "news" && (
-          <div className="mt-6">
-            <AdminNewsManager onFlashSuccess={flashSuccess} onFlashError={flashError} />
-          </div>
+          <AdminNewsManager onFlashSuccess={flashSuccess} onFlashError={flashError} />
         )}
 
         {/* ABA 5: ESTÚDIO DE AGENDA & REGRAS PERSONALIZÁVEIS */}
         {activeTab === "agenda" && (
-          <div className="mt-6">
-            <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} onFlashError={flashError} />
-          </div>
+          <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} onFlashError={flashError} />
         )}
 
         {/* ABA 5B: CONSULTAS AVULSAS (fora dos planos) */}
         {activeTab === "extra" && (
-          <div className="mt-6">
-            <AdminExtraConsultations
-              onFlashSuccess={flashSuccess}
-              onFlashError={flashError}
-              onOpenCountChange={setExtraRequestsCount}
-            />
-          </div>
+          <AdminExtraConsultations
+            onFlashSuccess={flashSuccess}
+            onFlashError={flashError}
+            onOpenCountChange={setExtraRequestsCount}
+          />
         )}
 
         {/* ABA 5C: DOCUMENTOS NO PAPEL TIMBRADO */}
         {activeTab === "documents" && (
-          <div className="mt-6">
-            <AdminDocumentsStudio patients={patients} onFlashError={flashError} />
-          </div>
+          <AdminDocumentsStudio patients={patients} onFlashError={flashError} />
         )}
 
         {/* ================================================================= */}
         {/* ABA 6: GESTÃO DE CUPONS                                           */}
         {/* ================================================================= */}
         {activeTab === "coupons" && (
-          <div className="mt-6 rounded-[30px] bg-white p-6 shadow-card sm:p-9">
-            <h2 className="font-display text-3xl font-medium text-wine-900">
-              Cupons de Desconto
-            </h2>
+          <div>
             <form
               onSubmit={handleCreateCoupon}
-              className="mt-4 grid gap-3 rounded-2xl border border-cream-200 bg-cream-50 p-4 sm:grid-cols-4"
+              className="pnl-card grid gap-3 p-4 sm:grid-cols-4"
             >
               <input
                 type="text"
@@ -2125,11 +2151,11 @@ export function AdminContent() {
               </button>
             </form>
 
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="pnl-stagger mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {coupons.map((c) => (
                 <div
                   key={c.id}
-                  className="flex items-center justify-between rounded-2xl border border-cream-200 bg-cream-50/40 p-4"
+                  className="pnl-card pnl-lift flex items-center justify-between p-4"
                 >
                   <div>
                     <p className="font-display text-2xl font-semibold text-wine-900">
@@ -2159,6 +2185,7 @@ export function AdminContent() {
                     <button
                       type="button"
                       onClick={() => handleDeleteCoupon(c.id)}
+                      aria-label={`Excluir cupom ${c.code}`}
                       className="p-1 text-red-700 hover:bg-red-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -2173,16 +2200,13 @@ export function AdminContent() {
         {/* ================================================================= */}
         {/* ABA 7: CONTA, IDENTIDADE, BANNER GLOBAL & SEGURANÇA */}
         {activeTab === "account" && (
-          <div className="mt-6">
-            <AdminAccountStudio
-              currentLoginEmail={adminEmail}
-              onLoginEmailUpdated={(email) => setAdminEmail(email)}
-              onFlashSuccess={flashSuccess}
-              onFlashError={flashError}
-            />
-          </div>
+          <AdminAccountStudio
+            currentLoginEmail={adminEmail}
+            onLoginEmailUpdated={(email) => setAdminEmail(email)}
+            onFlashSuccess={flashSuccess}
+            onFlashError={flashError}
+          />
         )}
-      </div>
-    </section>
+    </PanelShell>
   );
 }

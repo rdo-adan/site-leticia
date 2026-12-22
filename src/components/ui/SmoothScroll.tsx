@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import Lenis from "lenis";
 
 /**
- * Motor oficial Lenis de rolagem ultrassuave (padrão editorial Awwwards / Apple):
- * - Inércia sedosa (`lerp: 0.068`) com desaceleração orgânica no mouse e trackpad.
+ * Rolagem suave com o Lenis, em dose leve:
+ * - A página acompanha o mouse quase na hora (`lerp: 0.16`), só sem trancos.
+ * - No toque vale a rolagem nativa do celular (sem `syncTouch`).
  * - Desativa automaticamente quando `prefers-reduced-motion: reduce` está ativo.
  * - Respeita modais, listas internas roláveis (chat, tabelas, admin) e selects.
  * - Suaviza também cliques em âncoras internas (#planos, #novidades, #home).
@@ -19,12 +20,8 @@ export function SmoothScroll() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const lenis = new Lenis({
-      lerp: 0.068,
+      lerp: 0.16,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      syncTouch: true,
-      syncTouchLerp: 0.08,
-      touchMultiplier: 1.35,
       autoRaf: true,
       prevent: (node) => {
         if (document.body.style.overflow === "hidden") return true;
@@ -71,7 +68,7 @@ export function SmoothScroll() {
       e.preventDefault();
       lenis.scrollTo(dest, {
         offset: -82,
-        duration: 1.35,
+        duration: 0.8,
         easing: (t) => 1 - Math.pow(1 - t, 4),
       });
       window.history.replaceState(null, "", `#${id}`);

@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
+import { abrirSecao } from "./helpers";
 
-/** Botões de aba da Área do Paciente (Visão Geral, Questionário...). */
-function aba(page: Page, nome: string) {
-  return page.getByRole("button", { name: nome, exact: true });
+/** Itens da barra lateral, mesmo com a gaveta do celular fechada. */
+function item(page: Page, nome: string) {
+  return page.locator(".pnl-nav").getByRole("button", { name: nome, includeHidden: true });
 }
 
 test.describe("Área do Paciente (Modo Demonstração)", () => {
@@ -12,17 +13,18 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
     await expect(page.getByText("Modo Demonstração Interativo")).toBeVisible();
   });
 
-  test("painel mostra plano, linha do tempo e todas as abas", async ({ page }) => {
+  test("painel mostra plano, linha do tempo e todas as seções, sem o menu do site", async ({ page }) => {
     await expect(page.getByText("Linha do tempo do seu acompanhamento")).toBeVisible();
+    await expect(page.getByRole("banner")).toBeHidden();
     for (const nome of ["Visão Geral", "Questionário", "Dieta & Compras", "Faturas", "Agenda"]) {
-      await expect(aba(page, nome)).toBeVisible();
+      await expect(item(page, nome)).toHaveCount(1);
     }
 
-    await aba(page, "Questionário").click();
+    await abrirSecao(page, "Questionário");
     await expect(page.getByRole("heading", { name: /Questionário Clínico/ })).toBeVisible();
     await expect(page.getByRole("button", { name: "Salvar rascunho" })).toBeVisible();
 
-    await aba(page, "Faturas").click();
+    await abrirSecao(page, "Faturas");
     await expect(page.getByRole("heading", { name: "Minhas Faturas por Ano e Mês" })).toBeVisible();
 
     await page.getByRole("button", { name: "Voltar ao painel do paciente" }).click();
@@ -31,14 +33,14 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
 
   test("Start Nutri não tem agenda (é 100% assíncrono)", async ({ page }) => {
     await page.getByRole("button", { name: "LC30", exact: true }).click();
-    await expect(aba(page, "Agenda")).toBeVisible();
+    await expect(item(page, "Agenda")).toHaveCount(1);
 
     await page.getByRole("button", { name: "Start Nutri", exact: true }).click();
-    await expect(aba(page, "Agenda")).toHaveCount(0);
+    await expect(item(page, "Agenda")).toHaveCount(0);
   });
 
   test("baixa a dieta em PDF @somente-desktop", async ({ page }) => {
-    await aba(page, "Dieta & Compras").click();
+    await abrirSecao(page, "Dieta & Compras");
     await expect(page.getByRole("heading", { name: "Plano Alimentar Individualizado" })).toBeVisible();
 
     const [download] = await Promise.all([
@@ -52,7 +54,7 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
 
   test("agenda uma consulta e cancela a reserva", async ({ page }) => {
     await page.getByRole("button", { name: "LC60", exact: true }).click();
-    await aba(page, "Agenda").click();
+    await abrirSecao(page, "Agenda");
     await expect(page.getByRole("heading", { name: /Agenda Integrada/ })).toBeVisible();
 
     await page.getByRole("button", { name: "Escolher data e horário" }).first().click();

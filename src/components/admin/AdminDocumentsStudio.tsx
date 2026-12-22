@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, FileSignature, Printer, RotateCcw } from "lucide-react";
+import { Eye, Printer, RotateCcw } from "lucide-react";
 import {
   buildDocTemplate,
   DOC_TYPE_OPTIONS,
@@ -101,16 +101,7 @@ export function AdminDocumentsStudio({ patients, onFlashError }: AdminDocumentsS
 
   return (
     <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-9">
-      <h2 className="inline-flex items-center gap-2 font-display text-3xl font-medium text-wine-900">
-        <FileSignature className="h-6 w-6" />
-        Documentos timbrados
-      </h2>
-      <p className="mt-1 max-w-2xl text-xs text-ink-700">
-        Atestados, declarações, receituários, pedidos de exame e avisos no papel timbrado
-        oficial. O PDF é gerado aqui no navegador e não fica salvo no site.
-      </p>
-
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2">
         {DOC_TYPE_OPTIONS.map((o) => (
           <button
             key={o.value}

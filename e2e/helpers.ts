@@ -50,3 +50,20 @@ export async function expectNoA11yViolations(
 export function header(page: Page) {
   return page.getByRole("banner");
 }
+
+/** Abre uma seção pela barra lateral do painel (no celular ela é uma gaveta). */
+export async function abrirSecao(page: Page, nome: string) {
+  const item = page
+    .getByRole("navigation", { name: "Seções do painel" })
+    .getByRole("button", { name: nome });
+  // Repete o toque se ele chegar antes de a página ficar interativa.
+  await expect(async () => {
+    if (!(await item.isVisible())) {
+      await page.getByRole("button", { name: "Abrir menu", exact: true }).click({ timeout: 1000 });
+    }
+    await item.click({ timeout: 1000 });
+    await expect(
+      page.locator(".pnl-nav [aria-current='page']").filter({ hasText: nome })
+    ).toHaveCount(1, { timeout: 1000 });
+  }).toPass();
+}

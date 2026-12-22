@@ -15,7 +15,7 @@ const LOCALE_OPTIONS: Array<{ value: Locale; label: string; title: string }> = [
   { value: "es-ES", label: "ES", title: "Español (España)" },
 ];
 
-function LanguageSwitcher({
+export function LanguageSwitcher({
   locale,
   setLocale,
   ariaLabel,
@@ -188,6 +188,7 @@ export function Navbar() {
 
   return (
     <header
+      data-site-chrome
       className={cn(
         "fx-bar-wrap sticky top-0 z-50",
         !bar.floating && "is-expanded",

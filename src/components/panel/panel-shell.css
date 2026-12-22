@@ -1,0 +1,414 @@
+/* =============================================================================
+   Painéis da Dra. Letícia (/admin) e do paciente (/paciente): vidro sobre fundo
+   vinho, barra lateral e transições. Tudo se desliga com "reduzir movimento".
+   ============================================================================= */
+
+/* O painel ocupa a tela inteira: menu e rodapé do site público somem
+   (e o chat de dúvidas, no painel da Letícia).
+   Feito pela presença do painel (e não pela rota) para que a página 404 que
+   visitantes recebem em /admin continue igual a qualquer outra 404. */
+body:has(.pnl-shell) [data-site-chrome],
+body:has(.pnl-shell[data-hide-chat]) [data-site-chat] {
+  display: none;
+}
+body:has(.pnl-shell) {
+  background-color: #3a0211;
+}
+
+.pnl-shell {
+  position: relative;
+  min-height: 100dvh;
+  padding: 0.75rem;
+  color: var(--color-ink-900);
+}
+
+/* Fundo fixo: luz rosé à esquerda, vinho no centro, champanhe embaixo. */
+.pnl-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(48rem 40rem at 4% 8%, rgba(190, 74, 106, 0.75), transparent 68%),
+    radial-gradient(46rem 38rem at 100% 100%, rgba(200, 146, 106, 0.6), transparent 66%),
+    radial-gradient(52rem 40rem at 82% 0%, rgba(122, 27, 62, 0.85), transparent 70%),
+    linear-gradient(140deg, #6f0b27 0%, #4a0418 48%, #2c010d 100%);
+}
+
+.pnl-layout {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* -------------------------------------------------------------- Barra lateral */
+.pnl-sidebar {
+  position: fixed;
+  inset: 0.75rem auto 0.75rem 0.75rem;
+  z-index: 60;
+  display: flex;
+  width: min(17rem, calc(100vw - 4rem));
+  flex-direction: column;
+  border: 1px solid rgba(255, 236, 226, 0.22);
+  border-radius: 1.5rem;
+  background: linear-gradient(170deg, rgba(134, 34, 66, 0.96), rgba(52, 4, 20, 0.97));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 28px 60px -30px rgba(0, 0, 0, 0.7);
+  color: #fbf2eb;
+  visibility: hidden;
+  transform: translateX(-110%);
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.32s;
+}
+.pnl-sidebar.is-open {
+  visibility: visible;
+  transform: none;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Com a gaveta aberta, o botão do chat cobriria os links do rodapé dela. */
+body:has(.pnl-sidebar.is-open) [data-site-chat] {
+  display: none;
+}
+
+.pnl-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(24, 0, 7, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.pnl-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pnl-nav {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.25rem 0.625rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 236, 226, 0.25) transparent;
+}
+.pnl-nav-group {
+  padding: 0.7rem 0.75rem 0.3rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(251, 242, 235, 0.72);
+}
+.pnl-nav-item {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.7rem;
+  border-radius: 0.8rem;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgba(251, 242, 235, 0.88);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+.pnl-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.pnl-nav-item[aria-current="page"] {
+  background-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+.pnl-nav-item:focus-visible,
+.pnl-top :focus-visible,
+.pnl-sidebar :focus-visible {
+  outline: 2px solid #f6d9c4;
+  outline-offset: 2px;
+}
+/* Pílula de vidro que desliza até a seção aberta. */
+.pnl-nav-pill {
+  position: absolute;
+  left: 0.625rem;
+  right: 0.625rem;
+  top: 0;
+  height: var(--pill-h, 0);
+  transform: translateY(var(--pill-y, 0));
+  border: 1px solid rgba(255, 214, 200, 0.5);
+  border-radius: 0.8rem;
+  background: linear-gradient(100deg, rgba(222, 110, 140, 0.62), rgba(176, 52, 88, 0.5));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 8px 22px -10px rgba(236, 120, 150, 0.75);
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pnl-badge {
+  margin-left: auto;
+  min-width: 1.35rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 0.1rem 0.4rem;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #fff;
+}
+.pnl-badge.is-alert {
+  background: #f6d9c4;
+  color: #3a0211;
+}
+
+/* ------------------------------------------------------------- Barra de cima */
+.pnl-top {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid rgba(255, 236, 226, 0.2);
+  border-radius: 1.25rem;
+  background: rgba(70, 8, 28, 0.78);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 0.5rem 0.6rem;
+  color: #fbf2eb;
+}
+.pnl-search {
+  width: 100%;
+  border: 1px solid rgba(255, 236, 226, 0.2);
+  border-radius: 9999px;
+  background: rgba(30, 0, 9, 0.38);
+  padding: 0.55rem 0.9rem 0.55rem 2.4rem;
+  text-overflow: ellipsis;
+  font-size: 0.8125rem;
+  color: #fff;
+}
+.pnl-search::placeholder {
+  color: rgba(251, 242, 235, 0.75);
+}
+.pnl-icon-btn {
+  position: relative;
+  display: inline-flex;
+  height: 2.4rem;
+  width: 2.4rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  transition: background-color 0.18s ease;
+}
+.pnl-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+.pnl-popover {
+  position: absolute;
+  z-index: 10;
+  overflow: hidden;
+  border: 1px solid rgba(90, 5, 29, 0.12);
+  border-radius: 1.1rem;
+  background: #fffaf6;
+  box-shadow: 0 28px 60px -24px rgba(24, 0, 7, 0.6);
+  color: var(--color-ink-900);
+  animation: pnl-pop 0.18s ease-out backwards;
+}
+.pnl-option {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  font-size: 0.8125rem;
+}
+.pnl-option:hover,
+.pnl-option[aria-selected="true"] {
+  background: #f7ece0;
+}
+
+/* ---------------------------------------------------------- Área de conteúdo */
+.pnl-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.pnl-panel {
+  position: relative;
+  min-height: calc(100dvh - 5.75rem);
+  border: 1px solid rgba(255, 243, 236, 0.45);
+  border-radius: 1.5rem;
+  background: linear-gradient(150deg, rgba(255, 246, 240, 0.86), rgba(250, 230, 224, 0.74));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  padding: 1.1rem;
+}
+
+/* Cartões das seções: branco translúcido, borda clara e cantos iguais. */
+.pnl-view .shadow-card,
+.pnl-view .shadow-soft:is(div) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 40px -30px rgba(58, 2, 17, 0.55);
+}
+.pnl-card,
+.pnl-view .bg-white.shadow-card {
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 1.25rem;
+  background: rgba(255, 253, 251, 0.82);
+}
+.pnl-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 18px 40px -30px rgba(58, 2, 17, 0.55);
+}
+@media (hover: hover) {
+  .pnl-lift {
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+  }
+  .pnl-lift:hover {
+    transform: translateY(-5px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 26px 44px -26px rgba(58, 2, 17, 0.6);
+  }
+}
+/* Botões de escolha juntos numa trilha só. */
+.pnl-segment {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  border-radius: 1.25rem;
+  background: rgba(90, 5, 29, 0.09);
+  padding: 0.25rem;
+}
+
+/* ---------------------------------------------------------------- Transições */
+/* "backwards" (e não "both"): ao terminar não sobra transform nem filter, que
+   quebrariam o position: sticky/fixed de quem está dentro. */
+@keyframes pnl-view-in {
+  from { opacity: 0; filter: blur(14px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@keyframes pnl-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pnl-pop {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pnl-bar-in {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+.pnl-view {
+  animation: pnl-view-in 0.38s ease-out backwards;
+}
+.pnl-stagger > *,
+.pnl-view > .space-y-6 > * {
+  animation: pnl-card-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms + 60ms);
+}
+.pnl-stagger > :nth-child(2),
+.pnl-view > .space-y-6 > :nth-child(2) { --i: 1; }
+.pnl-stagger > :nth-child(3),
+.pnl-view > .space-y-6 > :nth-child(3) { --i: 2; }
+.pnl-stagger > :nth-child(4),
+.pnl-view > .space-y-6 > :nth-child(4) { --i: 3; }
+.pnl-stagger > :nth-child(5) { --i: 4; }
+.pnl-stagger > :nth-child(n + 6) { --i: 5; }
+.pnl-bar {
+  transform-origin: bottom;
+  animation: pnl-bar-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.25s backwards;
+}
+.pnl-ring-value {
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pnl-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 70;
+  margin-left: auto;
+  max-width: 26rem;
+  animation: pnl-pop 0.25s ease-out backwards;
+}
+
+@media (min-width: 640px) {
+  .pnl-search { padding-right: 3.6rem; }
+  .pnl-panel { padding: 1.5rem; }
+}
+@media (min-width: 1024px) {
+  .pnl-shell { padding: 1rem; }
+  .pnl-layout {
+    grid-template-columns: 15.5rem minmax(0, 1fr);
+    align-items: start;
+    gap: 1rem;
+  }
+  .pnl-sidebar {
+    position: sticky;
+    inset: auto;
+    top: 1rem;
+    z-index: 30;
+    width: auto;
+    height: calc(100dvh - 2rem);
+    visibility: visible;
+    transform: none;
+    transition: none;
+    background: linear-gradient(170deg, rgba(206, 88, 120, 0.42), rgba(48, 3, 18, 0.5));
+  }
+  .pnl-scrim,
+  .pnl-mobile-only { display: none; }
+  .pnl-top { top: 1rem; }
+  .pnl-main { gap: 1rem; }
+  .pnl-panel { min-height: calc(100dvh - 6.6rem); padding: 1.75rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnl-view,
+  .pnl-stagger > *,
+  .pnl-view > .space-y-6 > *,
+  .pnl-bar,
+  .pnl-popover,
+  .pnl-toast {
+    animation: none;
+  }
+  .pnl-sidebar,
+  .pnl-sidebar.is-open,
+  .pnl-scrim,
+  .pnl-nav-pill,
+  .pnl-ring-value,
+  .pnl-lift {
+    transition: none;
+  }
+  .pnl-lift:hover { transform: none; }
+}
+
+/* Seletor de cores: quadro de tons + faixa de matizes na largura do cartão. */
+.pnl-color .react-colorful {
+  width: 100%;
+  height: 13rem;
+}
+.pnl-color .react-colorful__saturation {
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+.pnl-color .react-colorful__last-control {
+  height: 1.75rem;
+  border-radius: 0 0 0.75rem 0.75rem;
+}

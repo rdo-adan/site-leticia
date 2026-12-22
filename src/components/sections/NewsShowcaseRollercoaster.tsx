@@ -23,13 +23,13 @@ import {
   DEFAULT_NEWS_FEED,
   fetchStudioSetting,
   STUDIO_SYNC_CHANNEL,
-  STUDIO_THEMES,
   type NewsCategory,
   type NewsFeedState,
   type NewsPostItem,
   type RichCustomMaterial,
   type TopAnnouncementConfig,
 } from "@/lib/studio-store";
+import { resolveAnnouncementLook, resolveStudioTheme } from "@/lib/studio-colors";
 import { assetPath, cn, formatBRL } from "@/lib/utils";
 
 const NEWS_I18N: Record<
@@ -230,15 +230,10 @@ export function GlobalAnnouncementBar() {
 
   if (!bar.enabled || !bar.text.trim()) return null;
 
-  const toneClass =
-    bar.tone === "emerald"
-      ? "bg-emerald-900 text-emerald-50"
-      : bar.tone === "champagne"
-        ? "bg-[#F3DFC1] text-wine-900"
-        : "bg-wine-900 text-cream-50";
+  const look = resolveAnnouncementLook(bar);
 
   return (
-    <div className={cn("relative z-20 px-4 py-2.5 text-center", toneClass)}>
+    <div className={cn("relative z-20 px-4 py-2.5 text-center", look.className)} style={look.style}>
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-3 text-xs font-medium">
         <span className="inline-flex items-center gap-1.5">
           <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -248,6 +243,7 @@ export function GlobalAnnouncementBar() {
           <Link
             href={sanitizeSafeHref(bar.ctaHref, "/inscricao")}
             className="inline-flex items-center gap-1 rounded-full bg-white/15 px-3 py-1 font-sans text-[10px] font-bold tracking-[0.1em] uppercase underline-offset-4 hover:bg-white/25"
+            style={look.buttonStyle}
           >
             {bar.ctaLabel}
             <ArrowRight className="h-3 w-3" />
@@ -368,6 +364,7 @@ export function NewsShowcaseRollercoaster() {
             category: "material",
             badgeText: `${m.badgeText || ui.filters.material}${priceLabel}`,
             theme: m.theme,
+            customColors: m.customColors,
             effect: m.featured ? "aurora" : "glass3d",
             coverImageUrl: m.coverImageUrl,
             ctaLabel:
@@ -450,12 +447,13 @@ export function NewsShowcaseRollercoaster() {
     role: "crest" | "left" | "right" | "grid" | "spotlight",
     onClickCard?: () => void
   ) => {
-    const theme = STUDIO_THEMES[item.theme] ?? STUDIO_THEMES.wine;
+    const theme = resolveStudioTheme(item);
     const showBullets = role === "crest" || role === "grid" || role === "spotlight";
 
     return (
       <article
         onClick={onClickCard}
+        style={theme.cardStyle}
         className={cn(
           "fx-spotlight group relative flex h-full cursor-pointer flex-col justify-between overflow-hidden rounded-[30px] border p-6 transition-all duration-500 sm:p-8",
           theme.cardClass,
@@ -529,6 +527,7 @@ export function NewsShowcaseRollercoaster() {
           {!item.coverImageUrl && (
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span
+                style={theme.badgeStyle}
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-sans text-[9.5px] font-bold uppercase",
                   theme.badgeClass,
@@ -592,6 +591,7 @@ export function NewsShowcaseRollercoaster() {
             <Link
               href={sanitizeSafeHref(item.ctaHref, "/")}
               onClick={(e) => e.stopPropagation()}
+              style={theme.buttonStyle}
               className={cn(
                 "fx-shine fx-tremble-hover relative inline-flex items-center gap-1.5 overflow-hidden rounded-full px-4 py-2 font-sans text-[10px] font-bold tracking-[0.12em] uppercase shadow-xs transition",
                 theme.buttonClass
@@ -688,7 +688,7 @@ export function NewsShowcaseRollercoaster() {
                     className="h-2 w-2 rounded-full"
                     style={{
                       backgroundColor:
-                        STUDIO_THEMES[item.theme]?.accentDot ?? "#6B1D2C",
+                        resolveStudioTheme(item).accentDot,
                     }}
                   />
                   <span className="rounded-full bg-wine-900/10 px-2.5 py-0.5 font-sans text-[9.5px] font-bold text-wine-900 uppercase">
@@ -781,7 +781,7 @@ export function NewsShowcaseRollercoaster() {
                   {filteredItems.map((it, idx) => {
                     const active = idx === safeIndex;
                     const dotColor =
-                      STUDIO_THEMES[it.theme]?.accentDot ?? "#6B1D2C";
+                      resolveStudioTheme(it).accentDot;
                     return (
                       <button
                         key={it.id}

@@ -17,6 +17,8 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { StudioColorField } from "@/components/admin/StudioColorField";
+import { resolveStudioTheme, THEME_BASE_COLORS } from "@/lib/studio-colors";
 import {
   DEFAULT_NEWS_FEED,
   fetchStudioSetting,
@@ -30,6 +32,12 @@ import {
   type StudioThemeId,
 } from "@/lib/studio-store";
 import { cn } from "@/lib/utils";
+
+const THEME_PRESETS = (Object.keys(STUDIO_THEMES) as StudioThemeId[]).map((id) => ({
+  id,
+  label: STUDIO_THEMES[id].label,
+  colors: THEME_BASE_COLORS[id],
+}));
 
 const CATEGORIES: Array<{ id: NewsCategory; label: string }> = [
   { id: "novidade", label: "Novidade" },
@@ -304,7 +312,7 @@ export function AdminNewsManager({ onFlashSuccess,
     );
   };
 
-  const previewTheme = STUDIO_THEMES[draft.theme];
+  const previewTheme = resolveStudioTheme(draft);
 
   return (
     <div className="space-y-6">
@@ -578,26 +586,17 @@ export function AdminNewsManager({ onFlashSuccess,
               />
             </div>
 
-            <div>
-              <label className="text-[11px] font-bold text-wine-900">
-                Tema de Cores do Card
-              </label>
-              <select
-                value={draft.theme}
-                onChange={(e) =>
-                  setDraft((d) => ({
-                    ...d,
-                    theme: e.target.value as StudioThemeId,
-                  }))
+            <div className="sm:col-span-2">
+              <StudioColorField
+                label="Cores do card"
+                presets={THEME_PRESETS}
+                preset={draft.theme}
+                customColors={draft.customColors}
+                onPreset={(theme) =>
+                  setDraft((d) => ({ ...d, theme, customColors: undefined }))
                 }
-                className="mt-1 w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
-              >
-                {(Object.keys(STUDIO_THEMES) as StudioThemeId[]).map((t) => (
-                  <option key={t} value={t}>
-                    {STUDIO_THEMES[t].label}
-                  </option>
-                ))}
-              </select>
+                onCustom={(customColors) => setDraft((d) => ({ ...d, customColors }))}
+              />
             </div>
 
             <div>
@@ -876,6 +875,7 @@ export function AdminNewsManager({ onFlashSuccess,
                 "relative mt-3 overflow-hidden rounded-[24px] border p-5 shadow-soft",
                 previewTheme.cardClass
               )}
+              style={previewTheme.cardStyle}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -883,6 +883,7 @@ export function AdminNewsManager({ onFlashSuccess,
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-sans text-[9.5px] font-bold uppercase",
                     previewTheme.badgeClass
                   )}
+                  style={previewTheme.badgeStyle}
                 >
                   <Sparkles className="h-3 w-3" />
                   {draft.badgeText || "Novidade"}
@@ -905,6 +906,7 @@ export function AdminNewsManager({ onFlashSuccess,
                   "mt-4 inline-flex rounded-full px-4 py-2 font-sans text-[10px] font-bold uppercase",
                   previewTheme.buttonClass
                 )}
+                style={previewTheme.buttonStyle}
               >
                 {draft.ctaLabel || "Saiba mais"}
               </span>
@@ -939,7 +941,7 @@ export function AdminNewsManager({ onFlashSuccess,
                           className="h-2.5 w-2.5 rounded-full"
                           style={{
                             backgroundColor:
-                              STUDIO_THEMES[item.theme]?.accentDot ?? "#6B1D2C",
+                              resolveStudioTheme(item).accentDot,
                           }}
                         />
                         <span className="text-[9.5px] font-bold text-wine-700 uppercase">
