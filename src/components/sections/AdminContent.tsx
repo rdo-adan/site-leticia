@@ -36,6 +36,7 @@ import {
   Tag,
   Trash2,
   UserPlus,
+  UserRound,
   Users,
   Utensils,
   Video,
@@ -49,6 +50,7 @@ import { AdminExtraConsultations } from "@/components/admin/AdminExtraConsultati
 import { ConfirmedRing, StatCard } from "@/components/admin/AdminFinanceVisuals";
 import { AdminMaterialsStudio } from "@/components/admin/AdminMaterialsStudio";
 import { AdminNewsManager } from "@/components/admin/AdminNewsManager";
+import { AdminPatientProfile } from "@/components/admin/AdminPatientProfile";
 import {
   PanelShell,
   PanelShellLoading,
@@ -249,6 +251,7 @@ export function AdminContent() {
 
   // Estados: Pacientes
   const [patientSearch, setPatientSearch] = useState("");
+  const [openProfileId, setOpenProfileId] = useState<string | null>(null);
   const [showAddPatient, setShowAddPatient] = useState(false);
   const [newPatName, setNewPatName] = useState("");
   const [newPatEmail, setNewPatEmail] = useState("");
@@ -1732,6 +1735,18 @@ export function AdminContent() {
                         Pasta .ZIP
                       </button>
 
+                      <button
+                        type="button"
+                        aria-expanded={openProfileId === pat.id}
+                        onClick={() =>
+                          setOpenProfileId((id) => (id === pat.id ? null : pat.id))
+                        }
+                        className="inline-flex items-center gap-1 rounded-full border border-wine-900/20 bg-white px-3.5 py-1.5 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-cream-100"
+                      >
+                        <UserRound className="h-3 w-3" />
+                        Perfil
+                      </button>
+
                       {pat.whatsapp && (
                         <a
                           href={buildWhatsAppUrl(
@@ -1757,6 +1772,7 @@ export function AdminContent() {
                       </button>
                     </div>
                   </div>
+                  {openProfileId === pat.id && <AdminPatientProfile patient={pat} />}
                 </div>
               ))}
             </div>

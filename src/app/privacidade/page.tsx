@@ -51,7 +51,8 @@ export default function PrivacidadePage() {
             <ul className="list-disc space-y-2 pl-5">
               <li>
                 <strong>Cadastro e contato:</strong> nome, e-mail, telefone/WhatsApp, CPF (exigido para emitir
-                cobranças) e mensagens enviadas pelo site.
+                cobranças) e mensagens enviadas pelo site. No perfil da Área do Paciente, se você quiser: foto,
+                endereço, data de nascimento e profissão.
               </li>
               <li>
                 <strong>Dados de saúde (dados sensíveis):</strong> respostas da anamnese, medidas, exames, fotos

@@ -69,4 +69,72 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
     await page.getByRole("button", { name: "Cancelar reserva" }).first().click();
     await expect(page.getByText("Confirmada")).toHaveCount(0);
   });
+
+  test("perfil: foto, dados do questionário e o que a Dra. Letícia vê", async ({ page }) => {
+    await page.evaluate(() =>
+      window.localStorage.setItem(
+        "dra-leticia-demo-anamnesis-lc60",
+        JSON.stringify({
+          status: "submitted",
+          answers: { heightCm: "165", weightKg: "66.5", profession: "Professora" },
+        })
+      )
+    );
+    await page.reload();
+    await abrirSecao(page, "Meu perfil");
+
+    // Altura, peso e profissão já vêm do questionário.
+    await expect(page.getByLabel("Altura (cm)")).toHaveValue("165");
+    await expect(page.getByLabel("Peso atual (kg)")).toHaveValue("66,5");
+    await expect(page.getByText("Do questionário", { exact: true })).toHaveCount(3);
+
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "eu.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "base64"
+      ),
+    });
+    await expect(page.getByText("Foto atualizada.")).toBeVisible();
+    await expect(page.locator(".pnl-top img")).toBeVisible();
+
+    // Valor impossível é recusado e apontado no campo.
+    await page.getByLabel("Altura (cm)").fill("500");
+    await page.getByRole("button", { name: "Salvar perfil" }).click();
+    await expect(page.getByText("Informe uma altura entre 110 e 235 cm.")).toBeVisible();
+
+    await page.getByLabel("Altura (cm)").fill("1,68");
+    await page.getByLabel("Telefone / WhatsApp").fill("(91) 98888-7777");
+    await page.getByLabel("Rua / Avenida").fill("Av. Nazaré");
+    await page.getByLabel("Número").fill("120");
+    await page.getByRole("button", { name: "Salvar perfil" }).click();
+    await expect(page.getByText("Perfil salvo.")).toBeVisible();
+
+    await page.reload();
+    await expect(page.getByLabel("Rua / Avenida")).toHaveValue("Av. Nazaré");
+    await expect(page.getByText("Do questionário", { exact: true })).toHaveCount(2);
+    // O questionário enviado não muda.
+    const altura = await page.evaluate(
+      () =>
+        JSON.parse(window.localStorage.getItem("dra-leticia-demo-anamnesis-lc60")!).answers.heightCm
+    );
+    expect(altura).toBe("165");
+
+    await page.evaluate(() =>
+      window.localStorage.setItem(
+        "dra-leticia-demo-session-v1",
+        JSON.stringify({ role: "admin", email: "nutricionista@demo.local", name: "Demo", loggedInAt: new Date().toISOString() })
+      )
+    );
+    await page.goto("/admin");
+    await page.getByRole("button", { name: "Perfil", exact: true }).first().click();
+    await expect(page.getByText("Av. Nazaré, 120")).toBeVisible();
+    await expect(page.getByText("Professora")).toBeVisible();
+
+    await page.goto("/paciente#perfil");
+    await page.getByRole("button", { name: "Remover foto" }).click();
+    await expect(page.getByText("Foto removida.")).toBeVisible();
+    await expect(page.locator(".pnl-top img")).toHaveCount(0);
+  });
 });

@@ -75,6 +75,11 @@ No GitHub, o workflow `.github/workflows/e2e.yml` roda os testes a cada commit e
    - `supabase/migrations/0006_fase5_invoices_diet_calendar_security.sql`
    - `supabase/migrations/0007_seguranca_perfil.sql`
    - `supabase/migrations/0008_admin_management_and_finance.sql`
+   - `supabase/migrations/0009_unicidade_e_integridade_clientes.sql`
+   - `supabase/migrations/0010_privacidade_site_settings.sql`
+   - `supabase/migrations/0011_consulta_avulsa.sql`
+   - `supabase/migrations/0012_endurece_funcoes.sql`
+   - `supabase/migrations/0014_perfil_do_paciente.sql`
 3. Copie `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` para o `.env.local`.
 
 ## Pagamentos e Webhook (Asaas API v3)

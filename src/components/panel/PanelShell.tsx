@@ -19,6 +19,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
+import { PersonAvatar } from "@/components/panel/PersonAvatar";
 import { LCMonogram } from "@/components/brand/LCMonogram";
 import { cn } from "@/lib/utils";
 import "./panel-shell.css";
@@ -62,6 +63,7 @@ export interface PanelLabels {
   closeMenu: string;
   alerts: string;
   noAlerts: string;
+  account: string;
 }
 
 const LABELS_PT: PanelLabels = {
@@ -72,6 +74,7 @@ const LABELS_PT: PanelLabels = {
   closeMenu: "Fechar menu",
   alerts: "Avisos",
   noAlerts: "Nenhuma pendência agora.",
+  account: "Minha conta",
 };
 
 interface PanelShellProps<T extends string> {
@@ -85,7 +88,7 @@ interface PanelShellProps<T extends string> {
   /** Itens à direita no topo, antes do sino. */
   topExtra?: ReactNode;
   alerts: PanelAlert[];
-  user: { initials: string; name: string; email: string };
+  user: { initials: string; name: string; email: string; photoUrl?: string | null };
   onOpenAccount?: () => void;
   /** Rodapé da barra lateral: resumo e links (use a classe "pnl-nav-item"). */
   sidebarFooter: ReactNode;
@@ -187,9 +190,11 @@ export function PanelShell<T extends string>({
 
   const userDetails = (
     <>
-      <span className="flex h-[2.4rem] w-[2.4rem] items-center justify-center rounded-full bg-cream-200 text-xs font-bold text-wine-900">
-        {user.initials}
-      </span>
+      <PersonAvatar
+        photoUrl={user.photoUrl}
+        initials={user.initials}
+        className="h-[2.4rem] w-[2.4rem] text-xs"
+      />
       <span className="hidden max-w-44 xl:block">
         <span className="block truncate text-xs font-semibold text-white">{user.name}</span>
         <span className="block truncate text-[11px] text-cream-100/80">{user.email}</span>
@@ -308,7 +313,7 @@ export function PanelShell<T extends string>({
                   onClick={onOpenAccount}
                   className="flex items-center gap-2.5 rounded-full text-left xl:pr-2"
                 >
-                  <span className="sr-only">Minha conta</span>
+                  <span className="sr-only">{labels.account}</span>
                   {userDetails}
                 </button>
               ) : (
