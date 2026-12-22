@@ -1,3 +1,4 @@
+import { isDemoModeEnabled } from "@/lib/demo-auth";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { getDefaultPlanBySlug } from "@/lib/plans-data";
 
@@ -17,7 +18,8 @@ export interface CouponValidationResult {
     | "inactive"
     | "expired"
     | "limit_reached"
-    | "plan_not_eligible";
+    | "plan_not_eligible"
+    | "unavailable";
 }
 
 interface FallbackCoupon {
@@ -29,20 +31,21 @@ interface FallbackCoupon {
 }
 
 /**
- * Cupons oficiais ativos conforme precos.jpeg (usados apenas como fallback
- * quando o Supabase ainda não está configurado no .env.local).
+ * Cupons fictícios, só do Modo Demonstração. Os de verdade são criados e
+ * administrados pela Dra. Letícia em /admin -> Cupons e ficam apenas no banco:
+ * nunca escreva um código real aqui nem nos textos do site.
  */
-export const FALLBACK_COUPONS: FallbackCoupon[] = [
+const DEMO_COUPONS: FallbackCoupon[] = [
   {
-    code: "GB",
-    description: "Parceria GB — 10% de desconto em todos os planos",
+    code: "TESTE10",
+    description: "Demonstração: 10% de desconto em todos os planos",
     discountType: "percent",
     discountValue: 10,
     applicablePlanSlugs: null,
   },
   {
-    code: "EXPONT",
-    description: "Parceria EXPONT — 10% de desconto no Start Nutri",
+    code: "TESTESTART",
+    description: "Demonstração: 10% de desconto no Start Nutri",
     discountType: "percent",
     discountValue: 10,
     applicablePlanSlugs: ["start-nutri"],
@@ -63,10 +66,8 @@ export function computeDiscountCents(
   return Math.min(originalCents, Math.max(0, discountValue));
 }
 
-/**
- * Validação pura client-side para preview estático (GitHub Pages / sem API).
- */
-export function validateCouponOffline(
+/** Validação do Modo Demonstração, no servidor. */
+function validateDemoCoupon(
   rawCode: string,
   planSlug: string,
   originalAmountCents: number
@@ -83,7 +84,9 @@ export function validateCouponOffline(
     };
   }
 
-  const found = FALLBACK_COUPONS.find((c) => c.code === code);
+  const found = isDemoModeEnabled()
+    ? DEMO_COUPONS.find((c) => c.code === code)
+    : undefined;
   if (!found) {
     return {
       valid: false,
@@ -129,7 +132,7 @@ export function validateCouponOffline(
 
 /**
  * Validação oficial server-side (consulta Supabase `public.coupons` com service_role;
- * cai para `FALLBACK_COUPONS` apenas se o ambiente ainda não tiver Supabase configurado).
+ * sem Supabase, só aceita os cupons fictícios do Modo Demonstração).
  */
 export async function validateCouponServer(
   rawCode: string,
@@ -142,7 +145,7 @@ export async function validateCouponServer(
   let originalAmountCents = fallbackPlan?.priceCents ?? 10000;
 
   if (!admin) {
-    return validateCouponOffline(code, planSlug, originalAmountCents);
+    return validateDemoCoupon(code, planSlug, originalAmountCents);
   }
 
   const { data: planRow } = await admin

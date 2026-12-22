@@ -26,6 +26,8 @@ import {
   Upload,
   Utensils,
 } from "lucide-react";
+import { StudioColorField } from "@/components/admin/StudioColorField";
+import { resolveStudioTheme, THEME_BASE_COLORS } from "@/lib/studio-colors";
 import { DEFAULT_MATERIALS, type MaterialItem } from "@/lib/materials-data";
 import {
   fetchStudioSetting,
@@ -42,6 +44,12 @@ import {
   type StudioThemeId,
 } from "@/lib/studio-store";
 import { cn, formatBRL } from "@/lib/utils";
+
+const THEME_PRESETS = (Object.keys(STUDIO_THEMES) as StudioThemeId[]).map((id) => ({
+  id,
+  label: STUDIO_THEMES[id].label,
+  colors: THEME_BASE_COLORS[id],
+}));
 
 const ICON_OPTIONS: Array<{
   id: RichMaterialIcon;
@@ -595,7 +603,7 @@ export function AdminMaterialsStudio({
     await persistList(next, "Material excluído.");
   };
 
-  const themeSpec = STUDIO_THEMES[draft.theme];
+  const themeSpec = resolveStudioTheme(draft);
   const IconPreview =
     ICON_OPTIONS.find((x) => x.id === draft.icon)?.Icon ?? Sparkles;
 
@@ -896,30 +904,16 @@ export function AdminMaterialsStudio({
             <p className="font-sans text-xs font-bold text-wine-900 uppercase">
               Estilização Visual do Card & Capa
             </p>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(Object.keys(STUDIO_THEMES) as StudioThemeId[]).map((tid) => {
-                const spec = STUDIO_THEMES[tid];
-                return (
-                  <button
-                    key={tid}
-                    type="button"
-                    onClick={() => setDraft((d) => ({ ...d, theme: tid }))}
-                    className={cn(
-                      "flex items-center gap-2 rounded-xl border p-2.5 text-left text-xs font-semibold transition",
-                      draft.theme === tid
-                        ? "border-wine-900 ring-2 ring-wine-900/20"
-                        : "border-cream-300 bg-white"
-                    )}
-                  >
-                    <span
-                      className="h-4 w-4 shrink-0 rounded-full border border-black/15"
-                      style={{ backgroundColor: spec.accentDot }}
-                    />
-                    <span className="truncate text-ink-900">{spec.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <StudioColorField
+              label="Cores do card"
+              presets={THEME_PRESETS}
+              preset={draft.theme}
+              customColors={draft.customColors}
+              onPreset={(theme) =>
+                setDraft((d) => ({ ...d, theme, customColors: undefined }))
+              }
+              onCustom={(customColors) => setDraft((d) => ({ ...d, customColors }))}
+            />
 
             <div className="flex flex-wrap gap-1.5">
               {ICON_OPTIONS.map(({ id, label, Icon }) => (
@@ -1261,6 +1255,7 @@ export function AdminMaterialsStudio({
                 "mt-3 overflow-hidden rounded-[24px] border p-5 shadow-soft transition-all",
                 themeSpec.cardClass
               )}
+              style={themeSpec.cardStyle}
             >
               <div className="flex items-center justify-between gap-2">
                 <span
@@ -1268,6 +1263,7 @@ export function AdminMaterialsStudio({
                     "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-sans text-[9.5px] font-bold uppercase",
                     themeSpec.badgeClass
                   )}
+                  style={themeSpec.badgeStyle}
                 >
                   <IconPreview className="h-3 w-3" />
                   {draft.badgeText || draft.category}
@@ -1306,6 +1302,7 @@ export function AdminMaterialsStudio({
                   "mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-full py-2.5 font-sans text-[10px] font-bold tracking-[0.12em] uppercase",
                   themeSpec.buttonClass
                 )}
+                style={themeSpec.buttonStyle}
               >
                 {draft.pricingMode === "paid_store"
                   ? draft.ctaLabel || "Comprar agora (Pix / Cartão)"
@@ -1342,7 +1339,7 @@ export function AdminMaterialsStudio({
                           <span
                             className="h-2.5 w-2.5 rounded-full"
                             style={{
-                              backgroundColor: STUDIO_THEMES[m.theme]?.accentDot ?? "#6B1D2C",
+                              backgroundColor: resolveStudioTheme(m).accentDot,
                             }}
                           />
                           <span className="text-[9.5px] font-bold text-wine-700 uppercase">

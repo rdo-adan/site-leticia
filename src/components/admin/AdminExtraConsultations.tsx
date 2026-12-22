@@ -214,16 +214,8 @@ export function AdminExtraConsultations({
     "w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs text-ink-900 focus:border-wine-900 focus:outline-none";
 
   return (
-    <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-9">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <h2 className="font-display text-3xl font-medium text-wine-900">Consultas avulsas</h2>
-          <p className="mt-1 max-w-2xl text-xs text-ink-700">
-            Pedidos de consulta fora das incluídas nos planos. Aprove informando o valor,
-            combine o dia pela conversa e registre o horário: o paciente vê tudo no painel
-            dele, sem poder alterar.
-          </p>
-        </div>
+    <div className="rounded-[30px] bg-white p-6 shadow-card">
+      <div className="flex justify-end">
         <div className="flex items-center gap-2">
           {(["open", "all"] as const).map((f) => (
             <button

@@ -946,7 +946,7 @@ function HelpChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
+    <div data-site-chat className="fixed bottom-4 right-4 z-50 sm:bottom-6 sm:right-6">
       {open && (
         <div
           role="dialog"

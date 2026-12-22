@@ -57,11 +57,19 @@ test.describe("Inscrição", () => {
     await expect(page.getByText("CPF inválido — verifique os 11 dígitos.")).toHaveCount(0);
   });
 
-  test("aplica o cupom GB e mostra o desconto", async ({ page }) => {
+  test("aplica um cupom válido e mostra o desconto", async ({ page }) => {
     await page.goto("/inscricao");
-    await page.getByRole("textbox", { name: "Tem cupom de desconto?" }).fill("GB");
+    await page.getByRole("textbox", { name: "Tem cupom de desconto?" }).fill("TESTE10");
     await page.getByRole("button", { name: "Aplicar" }).click();
-    await expect(page.getByText("Cupom GB aplicado!")).toBeVisible();
+    await expect(page.getByText("Cupom TESTE10 aplicado!")).toBeVisible();
+  });
+
+  test("não sugere códigos de cupom", async ({ page }) => {
+    await page.goto("/inscricao");
+    await expect(page.getByRole("textbox", { name: "Tem cupom de desconto?" })).toHaveAttribute(
+      "placeholder",
+      "Digite seu cupom"
+    );
   });
 
   test("recusa cupom inexistente", async ({ page }) => {

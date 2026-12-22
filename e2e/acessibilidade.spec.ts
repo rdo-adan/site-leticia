@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectNoA11yViolations, header, revealWholePage } from "./helpers";
+import { abrirSecao, expectNoA11yViolations, header, revealWholePage } from "./helpers";
 
 /**
  * Verificação automática de acessibilidade (WCAG 2.1 A/AA) com axe-core.
@@ -61,8 +61,8 @@ test.describe("Acessibilidade (axe)", () => {
   for (const aba of ["Questionário", "Dieta & Compras", "Faturas", "Agenda"]) {
     test(`Área do Paciente: aba ${aba}`, async ({ page }) => {
       await page.goto("/paciente");
-      await page.getByRole("button", { name: aba, exact: true }).click();
-      await page.waitForTimeout(400);
+      await abrirSecao(page, aba);
+      await page.waitForTimeout(900);
       await revealWholePage(page);
       await expectNoA11yViolations(page);
     });

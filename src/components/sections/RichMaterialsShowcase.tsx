@@ -34,10 +34,10 @@ import {
   loadBrandAssets,
 } from "@/lib/pdf-brand";
 import { sanitizeSafeHref } from "@/lib/security";
+import { resolveStudioTheme } from "@/lib/studio-colors";
 import {
   fetchStudioSetting,
   STUDIO_SYNC_CHANNEL,
-  STUDIO_THEMES,
   type MaterialContentBlock,
   type RichCustomMaterial,
   type RichMaterialIcon,
@@ -418,7 +418,7 @@ export function RichMaterialsShowcase() {
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {materials.map((mat) => {
-          const theme = STUDIO_THEMES[mat.theme] ?? STUDIO_THEMES.wine;
+          const theme = resolveStudioTheme(mat);
           const IconComp = ICON_MAP[mat.icon] ?? Sparkles;
           const effectivePrice =
             mat.promoPriceCents && mat.promoPriceCents > 0
@@ -428,6 +428,7 @@ export function RichMaterialsShowcase() {
           return (
             <article
               key={mat.id}
+              style={theme.cardStyle}
               className={cn(
                 "group relative flex flex-col justify-between overflow-hidden rounded-[28px] border p-6 shadow-card transition duration-300 hover:-translate-y-1",
                 theme.cardClass
@@ -457,6 +458,7 @@ export function RichMaterialsShowcase() {
                 {!mat.coverImageUrl && (
                   <div className="flex items-center justify-between gap-2">
                     <span
+                      style={theme.badgeStyle}
                       className={cn(
                         "inline-flex items-center gap-1 rounded-full border px-3 py-1 font-sans text-[9.5px] font-bold uppercase",
                         theme.badgeClass
@@ -521,6 +523,7 @@ export function RichMaterialsShowcase() {
                         setCheckoutResult(null);
                         setBuyError(null);
                       }}
+                      style={theme.buttonStyle}
                       className={cn(
                         "inline-flex w-full items-center justify-center gap-2 rounded-full py-3 font-sans text-[11px] font-bold tracking-[0.12em] uppercase transition",
                         theme.buttonClass
@@ -533,6 +536,7 @@ export function RichMaterialsShowcase() {
                 ) : mat.pricingMode === "exclusive_plans" ? (
                   <a
                     href="/entrar"
+                    style={theme.buttonStyle}
                     className={cn(
                       "inline-flex w-full items-center justify-center gap-2 rounded-full py-3 font-sans text-[11px] font-bold tracking-[0.12em] uppercase transition",
                       theme.buttonClass
@@ -544,6 +548,7 @@ export function RichMaterialsShowcase() {
                 ) : mat.pdfStoragePath && mat.sections.length === 0 ? (
                   <a
                     href={`/api/materials/download?id=${encodeURIComponent(mat.id)}`}
+                    style={theme.buttonStyle}
                     className={cn(
                       "inline-flex w-full items-center justify-center gap-2 rounded-full py-3 font-sans text-[11px] font-bold tracking-[0.12em] uppercase transition",
                       theme.buttonClass
@@ -556,6 +561,7 @@ export function RichMaterialsShowcase() {
                   <a
                     href={mat.pdfDemoDataUrl}
                     download={mat.pdfFileName || `${mat.slug}.pdf`}
+                    style={theme.buttonStyle}
                     className={cn(
                       "inline-flex w-full items-center justify-center gap-2 rounded-full py-3 font-sans text-[11px] font-bold tracking-[0.12em] uppercase transition",
                       theme.buttonClass
@@ -568,6 +574,7 @@ export function RichMaterialsShowcase() {
                   <button
                     type="button"
                     onClick={() => setViewerMat(mat)}
+                    style={theme.buttonStyle}
                     className={cn(
                       "inline-flex w-full items-center justify-center gap-2 rounded-full py-3 font-sans text-[11px] font-bold tracking-[0.12em] uppercase transition",
                       theme.buttonClass

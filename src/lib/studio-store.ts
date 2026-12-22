@@ -19,6 +19,13 @@ export type StudioThemeId =
   | "obsidian"
   | "terracotta";
 
+/** Cores livres escolhidas no painel ("#rrggbb"); quando existem, valem no lugar do tema. */
+export interface StudioCustomColors {
+  background: string;
+  text: string;
+  button: string;
+}
+
 export interface StudioThemeSpec {
   id: StudioThemeId;
   label: string;
@@ -140,6 +147,7 @@ export interface NewsPostItem {
   category: NewsCategory;
   badgeText: string;
   theme: StudioThemeId;
+  customColors?: StudioCustomColors;
   effect: NewsEffectStyle;
   coverImageUrl?: string;
   ctaLabel: string;
@@ -442,6 +450,7 @@ export interface RichCustomMaterial {
   pagesLabel: string;
   readTimeMinutes: number;
   theme: StudioThemeId;
+  customColors?: StudioCustomColors;
   icon: RichMaterialIcon;
   coverImageUrl?: string;
   pricingMode: MaterialPricingMode;
@@ -561,6 +570,7 @@ export interface TopAnnouncementConfig {
   ctaLabel: string;
   ctaHref: string;
   tone: "wine" | "champagne" | "emerald";
+  customColors?: StudioCustomColors;
 }
 
 export const DEFAULT_BRAND_PROFILE: BrandProfileConfig = {

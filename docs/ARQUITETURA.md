@@ -26,7 +26,7 @@ Aplicação web dinâmica e independente para a **Dra. Letícia Cabeça** (*Nutr
 ### 3.1 Inscrição, Cupons e Pagamento (Asaas)
 1. Paciente acessa `/inscricao` (ou clica em um plano na Home).
 2. Preenche os dados obrigatórios do formulário atual (`E-mail`, aceite `LGPD`, `Nome completo`, `CPF`, `Data de nascimento`, `WhatsApp com DDD`, `Cidade/Estado`, `Gênero`).
-3. Escolhe o plano (`Start Nutri` R$ 100 | `LC30` R$ 200 | `LC60` R$ 360) e opcionalmente aplica um cupom (`GB` 10% em todos, `EXPONT` 10% no Start Nutri, ou qualquer cupom ativo criado no Admin).
+3. Escolhe o plano (`Start Nutri` R$ 100 | `LC30` R$ 200 | `LC60` R$ 360) e opcionalmente aplica um cupom (qualquer cupom ativo criado no Admin).
 4. O backend valida o cupom via `service_role`, calcula o valor final, cria/atualiza o cliente no **Asaas**, cria a cobrança (`PIX` ou `CREDIT_CARD`) e grava o pedido em `public.orders`.
 5. Quando o Asaas confirma (`PAYMENT_CONFIRMED` / `PAYMENT_RECEIVED`), o webhook `/api/webhooks/asaas`:
    - Valida o token `asaas-access-token`

@@ -27,6 +27,15 @@ import { DietPlanPanel } from "@/components/patient/DietPlanPanel";
 import { ExtraConsultationPanel } from "@/components/patient/ExtraConsultationPanel";
 import { InvoicesPanel } from "@/components/patient/InvoicesPanel";
 import { SchedulePanel } from "@/components/patient/SchedulePanel";
+import { LanguageSwitcher } from "@/components/layout/Navbar";
+import {
+  PanelShell,
+  PanelShellLoading,
+  type PanelAlert,
+  type PanelLabels,
+  type PanelNavGroup,
+} from "@/components/panel/PanelShell";
+import { useHashTab } from "@/components/panel/useHashTab";
 import { DEMO_ORDER_STORAGE_KEY } from "@/components/sections/InscricaoContent";
 import { SectionEyebrow } from "@/components/ui/EditorialElements";
 import {
@@ -39,6 +48,7 @@ import {
 } from "@/lib/anamnesis-schema";
 import { type PatientAppointmentView } from "@/lib/calcom";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
+import { getDictionary } from "@/lib/i18n/translations";
 import { DEFAULT_MATERIALS } from "@/lib/materials-data";
 import { isDemoModeEnabled } from "@/lib/demo-auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
@@ -69,7 +79,7 @@ const DEMO_ORDERS: Record<PlanSlug, PatientOrderView> = {
     planSlug: "start-nutri",
     planName: "Start Nutri",
     finalAmountCents: 9000,
-    couponCode: "EXPONT",
+    couponCode: "TESTESTART",
     paymentStatus: "confirmed",
     clinicalStatus: "awaiting_anamnesis",
     customerName: "Paciente Demonstração",
@@ -83,7 +93,7 @@ const DEMO_ORDERS: Record<PlanSlug, PatientOrderView> = {
     planSlug: "lc30",
     planName: "LC30",
     finalAmountCents: 18000,
-    couponCode: "GB",
+    couponCode: "TESTE10",
     paymentStatus: "confirmed",
     clinicalStatus: "awaiting_anamnesis",
     customerName: "Paciente Demonstração",
@@ -97,7 +107,7 @@ const DEMO_ORDERS: Record<PlanSlug, PatientOrderView> = {
     planSlug: "lc60",
     planName: "LC60",
     finalAmountCents: 32400,
-    couponCode: "GB",
+    couponCode: "TESTE10",
     paymentStatus: "confirmed",
     clinicalStatus: "awaiting_anamnesis",
     customerName: "Paciente Demonstração",
@@ -128,6 +138,81 @@ function demoAnamnesisKey(slug: PlanSlug) {
 function demoAppointmentsKey(slug: PlanSlug) {
   return `dra-leticia-demo-appts-${slug}`;
 }
+
+/** Endereço de cada seção (/paciente#dieta). */
+const VIEW_HASH: Record<PortalView, string> = {
+  overview: "resumo",
+  anamnesis: "questionario",
+  diet: "dieta",
+  invoices: "faturas",
+  schedule: "agenda",
+  extra: "consulta-avulsa",
+};
+
+const PANEL_COPY: Record<
+  Locale,
+  {
+    groupCare: string;
+    groupPlan: string;
+    support: string;
+    materials: string;
+    privacy: string;
+    backToSite: string;
+    labels: PanelLabels;
+  }
+> = {
+  "pt-BR": {
+    groupCare: "Acompanhamento",
+    groupPlan: "Plano",
+    support: "Falar no WhatsApp",
+    materials: "Materiais",
+    privacy: "Privacidade",
+    backToSite: "Voltar ao site",
+    labels: {
+      loading: "Carregando...",
+      menu: "Menu do painel",
+      sections: "Seções do painel",
+      openMenu: "Abrir menu",
+      closeMenu: "Fechar menu",
+      alerts: "Avisos",
+      noAlerts: "Nenhuma pendência agora.",
+    },
+  },
+  "en-US": {
+    groupCare: "Care",
+    groupPlan: "Plan",
+    support: "WhatsApp support",
+    materials: "Resources",
+    privacy: "Privacy",
+    backToSite: "Back to website",
+    labels: {
+      loading: "Loading...",
+      menu: "Panel menu",
+      sections: "Panel sections",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      alerts: "Notifications",
+      noAlerts: "Nothing pending right now.",
+    },
+  },
+  "es-ES": {
+    groupCare: "Seguimiento",
+    groupPlan: "Plan",
+    support: "Escribir por WhatsApp",
+    materials: "Materiales",
+    privacy: "Privacidad",
+    backToSite: "Volver al sitio",
+    labels: {
+      loading: "Cargando...",
+      menu: "Menú del panel",
+      sections: "Secciones del panel",
+      openMenu: "Abrir menú",
+      closeMenu: "Cerrar menú",
+      alerts: "Avisos",
+      noAlerts: "No hay nada pendiente.",
+    },
+  },
+};
 
 const COPY: Record<
   Locale,
@@ -445,7 +530,7 @@ const COPY: Record<
 };
 
 export function PacienteContent() {
-  const { locale } = useLanguage();
+  const { locale, setLocale } = useLanguage();
   const ui = COPY[locale];
   const supabaseReady = isSupabaseConfigured();
 
@@ -462,7 +547,7 @@ export function PacienteContent() {
   // Order + Anamnesis + Appointments
   const [order, setOrder] = useState<PatientOrderView | null>(null);
   const [demoSlug, setDemoSlug] = useState<PlanSlug>("lc60");
-  const [activeView, setActiveView] = useState<PortalView>("overview");
+  const [selectedView, goToView] = useHashTab<PortalView>(VIEW_HASH, "overview");
 
   const [anamnesis, setAnamnesis] = useState<AnamnesisRecord>({
     status: "draft",
@@ -720,7 +805,7 @@ export function PacienteContent() {
 
   const handleSwitchDemoPlan = (slug: PlanSlug) => {
     setDemoSlug(slug);
-    setActiveView("overview");
+    goToView("overview");
     hydrateDemoState(slug, DEMO_ORDERS[slug]);
   };
 
@@ -1106,33 +1191,153 @@ export function PacienteContent() {
     (a) => a.status === "scheduled" && a.scheduledAt
   );
 
-  return (
-    <section className="bg-cream-editorial py-12 sm:py-18">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold tracking-[0.12em] text-wine-900 uppercase hover:underline"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {ui.backHome}
-          </Link>
+  // Start Nutri não tem agenda: um endereço antigo (#agenda) cai na visão geral.
+  const activeView: PortalView =
+    !order || (selectedView === "schedule" && order.consultationsCount === 0)
+      ? "overview"
+      : selectedView;
 
+  const panel = PANEL_COPY[locale];
+  const firstName = order?.customerName.split(" ")[0] ?? "";
+  const navGroups: PanelNavGroup<PortalView>[] = [
+    {
+      label: panel.groupCare,
+      items: [
+        {
+          id: "overview",
+          label: ui.tabs.overview,
+          title: order ? `${ui.welcomePrefix} ${firstName}` : ui.tabs.overview,
+          subtitle: order ? `${order.customerEmail} · Pedido #${order.orderId}` : undefined,
+          icon: LayoutDashboard,
+        },
+        ...(order
+          ? [
+              {
+                id: "anamnesis" as const,
+                label: ui.tabs.anamnesis,
+                title: ui.tabs.anamnesis,
+                icon: ClipboardCheck,
+              },
+              {
+                id: "diet" as const,
+                label: ui.tabs.diet,
+                title: ui.tabs.diet,
+                icon: Utensils,
+              },
+            ]
+          : []),
+        ...(order && order.consultationsCount > 0
+          ? [
+              {
+                id: "schedule" as const,
+                label: ui.tabs.schedule,
+                title: ui.tabs.schedule,
+                icon: Calendar,
+                count: bookedCount,
+              },
+            ]
+          : []),
+        ...(order
+          ? [
+              {
+                id: "extra" as const,
+                label: ui.tabs.extra,
+                title: ui.tabs.extra,
+                icon: CalendarPlus,
+              },
+            ]
+          : []),
+      ],
+    },
+    ...(order
+      ? [
+          {
+            label: panel.groupPlan,
+            items: [
+              {
+                id: "invoices" as const,
+                label: ui.tabs.invoices,
+                title: ui.tabs.invoices,
+                icon: CreditCard,
+              },
+            ],
+          },
+        ]
+      : []),
+  ];
+
+  const alerts: PanelAlert[] = order
+    ? [
+        !isPaid && { label: ui.statusPending, onOpen: () => goToView("invoices") },
+        !anamnesisDone && {
+          label: ui.anamnesisCtaOpen,
+          onOpen: () => goToView("anamnesis"),
+        },
+        order.consultationsCount > bookedCount && {
+          label: ui.scheduleCtaBook,
+          onOpen: () => goToView("schedule"),
+        },
+      ].filter((a): a is PanelAlert => Boolean(a))
+    : [];
+
+  // Enquanto confere a sessão, evita piscar "nenhuma inscrição".
+  if (checkingAuth) return <PanelShellLoading label={panel.labels.loading} />;
+
+  return (
+    <PanelShell
+      groups={navGroups}
+      activeTab={activeView}
+      onSelectTab={goToView}
+      panelName={ui.eyebrow}
+      labels={panel.labels}
+      alerts={alerts}
+      user={{
+        initials: (firstName || userEmail || "P").slice(0, 1).toUpperCase(),
+        name: order?.customerName ?? "",
+        email: order?.customerEmail ?? userEmail ?? "",
+      }}
+      topExtra={
+        <LanguageSwitcher
+          locale={locale}
+          setLocale={setLocale}
+          ariaLabel={getDictionary(locale).nav.languageAria}
+        />
+      }
+      sidebarFooter={
+        <>
+          <a
+            href={supportUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="pnl-nav-item"
+          >
+            <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {panel.support}
+          </a>
+          <Link href="/materiais" className="pnl-nav-item">
+            <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {panel.materials}
+          </Link>
+          <Link href="/privacidade" className="pnl-nav-item">
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {panel.privacy}
+          </Link>
+          <Link href="/" className="pnl-nav-item">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {panel.backToSite}
+          </Link>
           {supabaseReady && userEmail && (
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-1.5 font-sans text-[11px] font-semibold text-wine-900 uppercase hover:bg-wine-900 hover:text-cream-50"
-            >
-              <LogOut className="h-3.5 w-3.5" />
+            <button type="button" onClick={handleSignOut} className="pnl-nav-item">
+              <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               {ui.signOut}
             </button>
           )}
-        </div>
-
+        </>
+      }
+    >
         {/* Banner interativo quando em modo Demo (sem Supabase configurado) */}
         {!supabaseReady && (
-          <div className="mt-6 rounded-[24px] border border-wine-900/15 bg-white/90 p-5 shadow-xs">
+          <div className="pnl-card mb-5 p-5">
             <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
               <div>
                 <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.16em] text-wine-700 uppercase">
@@ -1168,11 +1373,10 @@ export function PacienteContent() {
         )}
 
         {!order ? (
-          <div className="mt-7 rounded-[30px] bg-white p-8 text-center shadow-card sm:p-12">
-            <SectionEyebrow label={ui.eyebrow} align="center" />
-            <h1 className="mt-4 font-display text-4xl font-medium text-wine-900">
+          <div className="pnl-card p-8 text-center sm:p-12">
+            <h2 className="font-display text-4xl font-medium text-wine-900">
               {ui.noOrderTitle}
-            </h1>
+            </h2>
             <p className="mx-auto mt-3 max-w-md text-sm text-ink-700">
               {ui.noOrderBody}
             </p>
@@ -1187,104 +1391,7 @@ export function PacienteContent() {
             </div>
           </div>
         ) : (
-          <div className="mt-7 space-y-6">
-            {/* Abas Rápidas do Portal do Paciente */}
-            <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-wine-900/10 bg-white p-1.5 shadow-xs">
-              <button
-                type="button"
-                onClick={() => setActiveView("overview")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                  activeView === "overview"
-                    ? "bg-wine-900 text-cream-50"
-                    : "text-wine-900 hover:bg-cream-100"
-                )}
-              >
-                <LayoutDashboard className="h-3.5 w-3.5" />
-                {ui.tabs.overview}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveView("anamnesis")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                  activeView === "anamnesis"
-                    ? "bg-wine-900 text-cream-50"
-                    : "text-wine-900 hover:bg-cream-100"
-                )}
-              >
-                <ClipboardCheck className="h-3.5 w-3.5" />
-                {ui.tabs.anamnesis}
-                {anamnesisDone && (
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveView("diet")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                  activeView === "diet"
-                    ? "bg-wine-900 text-cream-50"
-                    : "text-wine-900 hover:bg-cream-100"
-                )}
-              >
-                <Utensils className="h-3.5 w-3.5" />
-                {ui.tabs.diet}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveView("invoices")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                  activeView === "invoices"
-                    ? "bg-wine-900 text-cream-50"
-                    : "text-wine-900 hover:bg-cream-100"
-                )}
-              >
-                <CreditCard className="h-3.5 w-3.5" />
-                {ui.tabs.invoices}
-              </button>
-
-              {order.consultationsCount > 0 && (
-                <button
-                  type="button"
-                  onClick={() => setActiveView("schedule")}
-                  className={cn(
-                    "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                    activeView === "schedule"
-                      ? "bg-wine-900 text-cream-50"
-                      : "text-wine-900 hover:bg-cream-100"
-                  )}
-                >
-                  <Calendar className="h-3.5 w-3.5" />
-                  {ui.tabs.schedule}
-                  {bookedCount > 0 && (
-                    <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] text-white">
-                      {bookedCount}/{order.consultationsCount}
-                    </span>
-                  )}
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setActiveView("extra")}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition",
-                  activeView === "extra"
-                    ? "bg-wine-900 text-cream-50"
-                    : "text-wine-900 hover:bg-cream-100"
-                )}
-              >
-                <CalendarPlus className="h-3.5 w-3.5" />
-                {ui.tabs.extra}
-              </button>
-            </div>
-
+          <div className="space-y-5">
             {activeView === "anamnesis" ? (
               <AnamnesisWizard
                 orderId={order.rawOrderId}
@@ -1302,10 +1409,10 @@ export function PacienteContent() {
                 nextScheduledAt={nextScheduledAppt?.scheduledAt ?? null}
                 nextMeetingUrl={nextScheduledAppt?.meetingUrl ?? null}
                 onSaved={handleAnamnesisSaved}
-                onBack={() => setActiveView("overview")}
+                onBack={() => goToView("overview")}
                 onGoToSchedule={
                   order.consultationsCount > 0
-                    ? () => setActiveView("schedule")
+                    ? () => goToView("schedule")
                     : undefined
                 }
               />
@@ -1314,7 +1421,7 @@ export function PacienteContent() {
                 orderId={order.rawOrderId}
                 planName={order.planName}
                 patientName={order.customerName}
-                onBack={() => setActiveView("overview")}
+                onBack={() => goToView("overview")}
               />
             ) : activeView === "invoices" ? (
               <InvoicesPanel
@@ -1323,13 +1430,13 @@ export function PacienteContent() {
                 amountCents={order.finalAmountCents}
                 patientName={order.customerName}
                 patientEmail={order.customerEmail}
-                onBack={() => setActiveView("overview")}
+                onBack={() => goToView("overview")}
               />
             ) : activeView === "extra" ? (
               <ExtraConsultationPanel
                 orderId={supabaseReady ? order.rawOrderId : null}
                 patientName={order.customerName}
-                onBack={() => setActiveView("overview")}
+                onBack={() => goToView("overview")}
               />
             ) : activeView === "schedule" && order.consultationsCount > 0 ? (
               <SchedulePanel
@@ -1342,25 +1449,15 @@ export function PacienteContent() {
                 appointments={appointments}
                 onBookDemo={handleBookDemoSlot}
                 onCancelDemo={handleCancelDemoSlot}
-                onBack={() => setActiveView("overview")}
-                onGoToAnamnesis={() => setActiveView("anamnesis")}
+                onBack={() => goToView("overview")}
+                onGoToAnamnesis={() => goToView("anamnesis")}
               />
             ) : (
               <>
                 {/* Cabeçalho do Plano Ativo + Linha do Tempo */}
-                <div className="rounded-[30px] bg-white p-7 shadow-card sm:p-10">
-                  <div className="flex flex-col justify-between gap-4 border-b border-cream-200 pb-6 sm:flex-row sm:items-end">
+                <div className="pnl-card p-6 sm:p-7">
+                  <div className="border-b border-cream-200 pb-6">
                     <div>
-                      <SectionEyebrow label={ui.eyebrow} />
-                      <h1 className="mt-4 font-display text-4xl font-medium text-wine-900">
-                        {ui.welcomePrefix} {order.customerName.split(" ")[0]}
-                      </h1>
-                      <p className="mt-1 text-xs text-ink-500">
-                        {order.customerEmail} · Pedido #{order.orderId}
-                      </p>
-                    </div>
-
-                    <div className="rounded-[22px] bg-cream-50 px-5 py-3.5 text-left sm:text-right">
                       <p className="font-sans text-[10px] font-semibold tracking-[0.14em] text-ink-500 uppercase">
                         {ui.activePlanLabel}
                       </p>
@@ -1440,9 +1537,9 @@ export function PacienteContent() {
                 </div>
 
                 {/* Grid 2x2 de Módulos do Paciente */}
-                <div className="grid gap-5 md:grid-cols-2">
+                <div className="pnl-stagger grid gap-5 md:grid-cols-2">
                   {/* 1. Questionário de Saúde (Ativo!) */}
-                  <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-soft">
+                  <div className="pnl-card pnl-lift flex flex-col justify-between p-6">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-wine-900 text-cream-50">
@@ -1473,7 +1570,7 @@ export function PacienteContent() {
                     <div className="mt-5">
                       <button
                         type="button"
-                        onClick={() => setActiveView("anamnesis")}
+                        onClick={() => goToView("anamnesis")}
                         className={cn(
                           "inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors",
                           anamnesisDone
@@ -1490,7 +1587,7 @@ export function PacienteContent() {
                   </div>
 
                   {/* 2. Agendamento de Videochamadas (Ativo para LC30 / LC60!) */}
-                  <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-soft">
+                  <div className="pnl-card pnl-lift flex flex-col justify-between p-6">
                     <div>
                       <div className="flex items-center justify-between gap-2">
                         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-wine-900 text-cream-50">
@@ -1553,7 +1650,7 @@ export function PacienteContent() {
                       <div className="mt-5">
                         <button
                           type="button"
-                          onClick={() => setActiveView("schedule")}
+                          onClick={() => goToView("schedule")}
                           className={cn(
                             "inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors",
                             bookedCount === 0
@@ -1571,7 +1668,7 @@ export function PacienteContent() {
                   </div>
 
                   {/* 3. Materiais Exclusivos do Plano */}
-                  <div className="flex flex-col justify-between rounded-[26px] bg-white p-6 shadow-soft">
+                  <div className="pnl-card pnl-lift flex flex-col justify-between p-6">
                     <div>
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-wine-900 text-cream-50">
                         <FileDown className="h-5 w-5" />
@@ -1603,7 +1700,7 @@ export function PacienteContent() {
                   </div>
 
                   {/* 4. Suporte WhatsApp Business */}
-                  <div className="card-wine-sheen flex flex-col justify-between rounded-[26px] p-6 text-cream-50 shadow-card">
+                  <div className="card-wine-sheen pnl-lift flex flex-col justify-between rounded-[20px] p-6 text-cream-50 shadow-card">
                     <div>
                       <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-cream-200 text-wine-900">
                         <MessageCircle className="h-5 w-5" />
@@ -1634,7 +1731,6 @@ export function PacienteContent() {
             )}
           </div>
         )}
-      </div>
-    </section>
+    </PanelShell>
   );
 }

@@ -456,7 +456,7 @@ export function createDefaultDemoPatients(): AdminPatientRecord[] {
       amountCents: 9000,
       clinicalStatus: "awaiting_anamnesis",
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 24 * 3).toISOString(),
-      notes: "Cupom EXPONT aplicado — treino de hipertrofia 4x/sem.",
+      notes: "Treino de hipertrofia 4x/sem.",
     },
   ];
 }
@@ -508,16 +508,16 @@ export function saveDemoCustomMaterials(materials: AdminCustomMaterial[]): void 
 export function createDefaultDemoCoupons(): AdminCouponRecord[] {
   return [
     {
-      id: "coup-gb",
-      code: "GB",
+      id: "coup-demo-1",
+      code: "TESTE10",
       discountPercent: 10,
       appliesTo: "all",
       currentUses: 4,
       isActive: true,
     },
     {
-      id: "coup-expont",
-      code: "EXPONT",
+      id: "coup-demo-2",
+      code: "TESTESTART",
       discountPercent: 10,
       appliesTo: "start-nutri",
       currentUses: 2,
