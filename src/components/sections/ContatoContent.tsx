@@ -50,6 +50,7 @@ const FORM_COPY: Record<
     submitBtn: string;
     submittingBtn: string;
     errorInvalid: string;
+    errorServer: string;
     successTitle: string;
     successBody: string;
     sendWhatsappBtn: string;
@@ -87,6 +88,8 @@ const FORM_COPY: Record<
     submittingBtn: "Enviando...",
     errorInvalid:
       "Preencha nome, e-mail válido, sua mensagem e aceite o consentimento LGPD.",
+    errorServer:
+      "Sua mensagem não foi enviada. Confira a conexão e tente de novo, ou fale pelo WhatsApp.",
     successTitle: "Mensagem registrada com sucesso!",
     successBody:
       "Obrigada pelo contato! Se quiser agilizar o atendimento agora mesmo, você também pode enviar esse resumo direto para o meu WhatsApp Business.",
@@ -124,6 +127,8 @@ const FORM_COPY: Record<
     submittingBtn: "Sending...",
     errorInvalid:
       "Please enter your name, a valid email, a message, and accept the privacy consent.",
+    errorServer:
+      "Your message wasn't sent. Check your connection and try again, or reach us on WhatsApp.",
     successTitle: "Message received!",
     successBody:
       "Thank you for reaching out! If you’d like a faster response right now, you can also send this summary directly to my WhatsApp Business.",
@@ -161,6 +166,8 @@ const FORM_COPY: Record<
     submittingBtn: "Enviando...",
     errorInvalid:
       "Completa tu nombre, un correo válido, el mensaje y acepta el consentimiento de privacidad.",
+    errorServer:
+      "Tu mensaje no se envió. Revisa tu conexión e inténtalo de nuevo, o escríbenos por WhatsApp.",
     successTitle: "¡Mensaje registrado con éxito!",
     successBody:
       "¡Gracias por escribir! Si deseas agilizar la respuesta ahora mismo, también puedes enviar este resumen directo a mi WhatsApp Business.",
@@ -212,7 +219,7 @@ export function ContatoContent() {
     setSubmitting(false);
 
     if (!res.ok) {
-      setErrorMsg(f.errorInvalid);
+      setErrorMsg(res.error === "server_error" ? f.errorServer : f.errorInvalid);
       return;
     }
 

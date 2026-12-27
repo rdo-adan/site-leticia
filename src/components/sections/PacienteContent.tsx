@@ -28,6 +28,7 @@ import { DietPlanPanel } from "@/components/patient/DietPlanPanel";
 import { ExtraConsultationPanel } from "@/components/patient/ExtraConsultationPanel";
 import { InvoicesPanel } from "@/components/patient/InvoicesPanel";
 import { ProfilePanel } from "@/components/patient/ProfilePanel";
+import { PatientMaterialsPanel } from "@/components/patient/PatientMaterialsPanel";
 import { SchedulePanel } from "@/components/patient/SchedulePanel";
 import { usePatientProfile } from "@/components/patient/usePatientProfile";
 import { LanguageSwitcher } from "@/components/layout/Navbar";
@@ -52,13 +53,12 @@ import {
 import { type PatientAppointmentView } from "@/lib/calcom";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
-import { DEFAULT_MATERIALS } from "@/lib/materials-data";
 import { isDemoModeEnabled } from "@/lib/demo-auth";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 type PlanSlug = "start-nutri" | "lc30" | "lc60";
-type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra" | "profile";
+type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra" | "materials" | "profile";
 
 interface PatientOrderView {
   rawOrderId: string;
@@ -150,6 +150,7 @@ const VIEW_HASH: Record<PortalView, string> = {
   invoices: "faturas",
   schedule: "agenda",
   extra: "consulta-avulsa",
+  materials: "materiais",
   profile: "perfil",
 };
 
@@ -363,7 +364,7 @@ const COPY: Record<
       `${done} de ${total} ${total === 1 ? "consulta agendada" : "consultas agendadas"}`,
     materialsCardTitle: "Materiais e Guias do Plano",
     materialsCardBody:
-      "Acesse guias gratuitos em PDF e confira os materiais de apoio liberados para o seu formato.",
+      "Abra os materiais exclusivos do seu plano e baixe os guias gratuitos em PDF.",
     materialsCta: "Abrir Biblioteca de Materiais",
     supportCardTitle: "Suporte WhatsApp Business",
     supportCardBody: (days) =>
@@ -446,7 +447,7 @@ const COPY: Record<
       `${done} of ${total} ${total === 1 ? "consultation booked" : "consultations booked"}`,
     materialsCardTitle: "Guides & Resources",
     materialsCardBody:
-      "Download free PDF guides and view the supporting materials unlocked for your plan.",
+      "Open your plan's exclusive materials and download the free PDF guides.",
     materialsCta: "Open Resource Library",
     supportCardTitle: "WhatsApp Business Support",
     supportCardBody: (days) =>
@@ -529,7 +530,7 @@ const COPY: Record<
       `${done} de ${total} ${total === 1 ? "consulta reservada" : "consultas reservadas"}`,
     materialsCardTitle: "Guías y Recursos del Plan",
     materialsCardBody:
-      "Descarga guías gratuitas en PDF y consulta los materiales de apoyo incluidos en tu plan.",
+      "Abre los materiales exclusivos de tu plan y descarga las guías gratuitas en PDF.",
     materialsCta: "Abrir Biblioteca de Recursos",
     supportCardTitle: "Soporte WhatsApp Business",
     supportCardBody: (days) =>
@@ -1188,12 +1189,6 @@ export function PacienteContent() {
       ]
     : [];
 
-  const unlockedExclusiveMaterials = order
-    ? DEFAULT_MATERIALS.filter(
-        (m) => !m.isFree && m.allowedPlans.includes(order.planSlug)
-      )
-    : [];
-
   const supportUrl = buildWhatsAppUrl(
     order
       ? `Olá, Dra. Letícia! Sou paciente do plano ${order.planName} (Pedido ${order.orderId}) e gostaria de tirar uma dúvida.`
@@ -1258,6 +1253,12 @@ export function PacienteContent() {
                 label: ui.tabs.extra,
                 title: ui.tabs.extra,
                 icon: CalendarPlus,
+              },
+              {
+                id: "materials" as const,
+                label: panel.materials,
+                title: panel.materials,
+                icon: FileDown,
               },
             ]
           : []),
@@ -1336,10 +1337,12 @@ export function PacienteContent() {
             <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
             {panel.support}
           </a>
-          <Link href="/materiais" className="pnl-nav-item">
-            <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {panel.materials}
-          </Link>
+          {!order && (
+            <Link href="/materiais" className="pnl-nav-item">
+              <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {panel.materials}
+            </Link>
+          )}
           <Link href="/privacidade" className="pnl-nav-item">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             {panel.privacy}
@@ -1463,6 +1466,13 @@ export function PacienteContent() {
                 patientEmail={order.customerEmail}
                 initials={initials}
                 locale={locale}
+              />
+            ) : activeView === "materials" ? (
+              <PatientMaterialsPanel
+                planSlug={order.planSlug}
+                planName={order.planName}
+                patientName={order.customerName}
+                isPaid={isPaid}
               />
             ) : activeView === "extra" ? (
               <ExtraConsultationPanel
@@ -1711,23 +1721,16 @@ export function PacienteContent() {
                       <p className="mt-2 text-xs leading-relaxed text-ink-700">
                         {ui.materialsCardBody}
                       </p>
-                      <ul className="mt-3 space-y-1.5 text-xs text-wine-900">
-                        {unlockedExclusiveMaterials.map((m) => (
-                          <li key={m.slug} className="flex items-center gap-1.5">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                            <span>{m.title[locale]}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
                     <div className="mt-5">
-                      <Link
-                        href="/materiais"
+                      <button
+                        type="button"
+                        onClick={() => goToView("materials")}
                         className="inline-flex items-center gap-2 rounded-full bg-cream-200 px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition-colors hover:bg-wine-900 hover:text-cream-50"
                       >
                         {ui.materialsCta}
                         <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
+                      </button>
                     </div>
                   </div>
 

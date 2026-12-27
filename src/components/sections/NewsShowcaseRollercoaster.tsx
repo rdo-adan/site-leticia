@@ -170,7 +170,6 @@ const FILTER_ORDER: Array<"all" | NewsCategory> = [
   "material",
   "agenda",
   "ciencia",
-  "promocao",
   "evento",
 ];
 

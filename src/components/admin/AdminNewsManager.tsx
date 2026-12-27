@@ -44,7 +44,6 @@ const CATEGORIES: Array<{ id: NewsCategory; label: string }> = [
   { id: "material", label: "Material Novo" },
   { id: "agenda", label: "Agenda Aberta" },
   { id: "ciencia", label: "Ciência & Bioquímica" },
-  { id: "promocao", label: "Promoção / Cupom" },
   { id: "evento", label: "Evento / Live" },
 ];
 

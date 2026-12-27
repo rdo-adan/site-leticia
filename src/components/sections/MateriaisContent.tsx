@@ -26,6 +26,7 @@ import {
   PillCta,
   SectionEyebrow,
 } from "@/components/ui/EditorialElements";
+import { PurchasedMaterial } from "@/components/materials/PurchasedMaterial";
 import { RichMaterialsShowcase } from "@/components/sections/RichMaterialsShowcase";
 import {
   FadeIn,
@@ -89,6 +90,7 @@ const UI_COPY: Record<
     submitBtn: string;
     submittingBtn: string;
     errorInvalid: string;
+    errorServer: string;
     unlockedBadge: string;
     downloadPdfBtn: string;
     generatingPdfBtn: string;
@@ -123,6 +125,7 @@ const UI_COPY: Record<
     submittingBtn: "Liberando...",
     errorInvalid:
       "Preencha nome, e-mail válido e aceite o termo de privacidade (LGPD).",
+    errorServer: "Não conseguimos liberar agora. Confira a conexão e tente de novo.",
     unlockedBadge: "PDF liberado com sucesso",
     downloadPdfBtn: "Baixar arquivo PDF completo (.pdf)",
     generatingPdfBtn: "Gerando PDF...",
@@ -157,6 +160,7 @@ const UI_COPY: Record<
     submittingBtn: "Unlocking...",
     errorInvalid:
       "Please enter your name, a valid email, and accept the privacy consent.",
+    errorServer: "We couldn't unlock it right now. Check your connection and try again.",
     unlockedBadge: "PDF unlocked",
     downloadPdfBtn: "Download full PDF file (.pdf)",
     generatingPdfBtn: "Generating PDF...",
@@ -191,6 +195,7 @@ const UI_COPY: Record<
     submittingBtn: "Desbloqueando...",
     errorInvalid:
       "Introduce tu nombre, un correo válido y acepta el consentimiento de privacidad.",
+    errorServer: "No pudimos desbloquearlo ahora. Revisa tu conexión e inténtalo de nuevo.",
     unlockedBadge: "PDF desbloqueado",
     downloadPdfBtn: "Descargar archivo PDF completo (.pdf)",
     generatingPdfBtn: "Generando PDF...",
@@ -408,14 +413,13 @@ export function MateriaisContent() {
       whatsapp,
       source: "material",
       materialSlug: activeMaterial.slug,
-      materialId: activeMaterial.id,
       lgpdConsent: true,
     });
 
     setSubmitting(false);
 
     if (!res.ok) {
-      setErrorMsg(ui.errorInvalid);
+      setErrorMsg(res.error === "server_error" ? ui.errorServer : ui.errorInvalid);
       return;
     }
 
@@ -483,6 +487,7 @@ export function MateriaisContent() {
 
       {/* Lançamentos, E-books & Loja Avulsa da Dra. Letícia */}
       <div className="bg-cream-50/60 pt-14">
+        <PurchasedMaterial />
         <RichMaterialsShowcase />
       </div>
 
@@ -690,7 +695,7 @@ export function MateriaisContent() {
                             ))}
                           </div>
                           <Link
-                            href="/paciente"
+                            href="/paciente#materiais"
                             className="inline-flex w-full items-center justify-between rounded-full bg-cream-200 py-2.5 pl-5 pr-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition-colors hover:bg-cream-50"
                           >
                             <span>{ui.patientLink}</span>

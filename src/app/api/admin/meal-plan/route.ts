@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireAdminApiContext } from "@/lib/admin-auth-server";
 import { sendTransactionalEmail } from "@/lib/email-resend";
 import { escapeHtml } from "@/lib/security";
+import { absoluteUrl } from "@/lib/site-config";
 
 const upsertMealPlanSchema = z.object({
   orderId: z.string().min(1),
@@ -14,7 +15,9 @@ const upsertMealPlanSchema = z.object({
   fatTargetG: z.number().int().min(15).max(300),
   waterTargetLiters: z.number().min(0.5).max(10),
   generalNotes: z.string().max(2500).optional().default(""),
-  meals: z.array(z.unknown()),
+  meals: z
+    .array(z.object({ items: z.array(z.object({ food: z.string() }).passthrough()) }).passthrough())
+    .refine((meals) => meals.some((m) => m.items.some((i) => i.food.trim())), "Dieta sem alimentos"),
   shoppingList: z.array(z.unknown()),
 });
 
@@ -44,11 +47,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, error: "orderId obrigatório." }, { status: 400 });
   }
 
-  const { data: plan } = await ctx.admin
+  const { data: plan, error: planErr } = await ctx.admin
     .from("meal_plans")
     .select("*")
     .eq("order_id", orderId)
     .maybeSingle();
+  // Sem isto, uma falha do banco pareceria "paciente sem dieta" e a próxima
+  // publicação apagaria a dieta existente.
+  if (planErr) {
+    return NextResponse.json({ ok: false, error: "Erro ao carregar a dieta." }, { status: 500 });
+  }
 
   if (!plan) {
     return NextResponse.json({ ok: true, mode: "live", mealPlan: null, comments: [] });
@@ -117,11 +125,14 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, error: "Pedido não encontrado." }, { status: 404 });
   }
 
-  const { data: existing } = await ctx.admin
+  const { data: existing, error: existingErr } = await ctx.admin
     .from("meal_plans")
     .select("id, version")
     .eq("order_id", order.id)
     .maybeSingle();
+  if (existingErr) {
+    return NextResponse.json({ ok: false, error: "Erro ao publicar dieta." }, { status: 500 });
+  }
 
   const nextVersion = (existing?.version ?? 0) + 1;
 
@@ -159,7 +170,7 @@ export async function PUT(request: Request) {
     await sendTransactionalEmail({
       to: profile.email,
       subject: `Seu Plano Alimentar foi atualizado (v${nextVersion}) — Dra. Letícia Cabeça`,
-      html: `<p>Olá, ${escapeHtml(profile.full_name || "paciente")}!</p><p>A Dra. Letícia atualizou a sua dieta e lista de compras (versão ${nextVersion}). Acesse sua Área do Paciente para visualizar ou baixar o novo PDF.</p>`,
+      html: `<p>Olá, ${escapeHtml(profile.full_name || "paciente")}!</p><p>A Dra. Letícia atualizou a sua dieta e lista de compras (versão ${nextVersion}). Acesse sua Área do Paciente para visualizar ou baixar o novo PDF:</p><p><a href="${absoluteUrl("/paciente#dieta")}">${absoluteUrl("/paciente")}</a></p>`,
     });
   }
 
@@ -197,12 +208,6 @@ export async function POST(request: Request) {
     );
   }
 
-  await ctx.admin
-    .from("meal_plan_comments")
-    .update({ resolved: true })
-    .eq("meal_plan_id", resolvedMealPlanId)
-    .eq("author_role", "patient");
-
   const { data: inserted, error } = await ctx.admin
     .from("meal_plan_comments")
     .insert({
@@ -221,6 +226,12 @@ export async function POST(request: Request) {
   if (error) {
     return NextResponse.json({ ok: false, error: "Erro ao responder comentário." }, { status: 500 });
   }
+
+  await ctx.admin
+    .from("meal_plan_comments")
+    .update({ resolved: true })
+    .eq("meal_plan_id", resolvedMealPlanId)
+    .eq("author_role", "patient");
 
   return NextResponse.json({ ok: true, mode: "live", comment: inserted });
 }

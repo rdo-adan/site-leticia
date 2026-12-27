@@ -427,13 +427,16 @@ export async function POST(request: Request) {
       throw err;
     });
 
-    await admin
+    const { error: linkErr } = await admin
       .from("orders")
       .update({
         asaas_payment_id: payment.id,
         asaas_invoice_url: payment.invoiceUrl,
       })
       .eq("id", orderRow.id);
+    // A cobrança já existe e a paciente pode pagar: segue o fluxo. O aviso de
+    // pagamento encontra o pedido pela referência gravada na cobrança.
+    if (linkErr) console.error("[checkout] cobrança não vinculada ao pedido", orderRow.id, linkErr);
 
     let pix: { encodedImage: string; payload: string; expirationDate: string } | null =
       null;

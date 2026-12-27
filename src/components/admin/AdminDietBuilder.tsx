@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -30,7 +30,6 @@ import {
 } from "@/lib/diet-pdf";
 import { MealIngredientsEditor } from "@/components/admin/MealIngredientsEditor";
 import {
-  createDefaultDemoMealPlan,
   loadDemoComments,
   loadDemoMealPlan,
   PORTAL_SYNC_CHANNEL,
@@ -121,21 +120,56 @@ function calcMealKcal(meal: MealBlockRecord): number {
   return sum > 0 ? Math.round(sum) : Math.round(Number(meal.kcal) || 0);
 }
 
+/** Dieta nova no site real: nada preenchido, para nunca publicar um exemplo como prescrição. */
+function createBlankMealPlan(orderId: string, patientName: string): MealPlanRecord {
+  return {
+    id: `new-${orderId}`,
+    orderId,
+    title: `Plano Alimentar — ${patientName}`,
+    subtitle: "",
+    dailyKcalTarget: 0,
+    proteinTargetG: 0,
+    carbsTargetG: 0,
+    fatTargetG: 0,
+    waterTargetLiters: 0,
+    generalNotes: "",
+    version: 0,
+    updatedAt: new Date().toISOString(),
+    meals: [createEmptyMeal(0)],
+    shoppingList: [],
+  };
+}
+
+/** O que falta para publicar (os mínimos são os mesmos que o servidor exige). */
+function findMissingField(plan: MealPlanRecord): string | null {
+  if (!(plan.dailyKcalTarget >= 800)) return "a meta calórica (mínimo de 800 kcal)";
+  if (!(plan.proteinTargetG >= 20)) return "a meta de proteínas (mínimo de 20 g)";
+  if (!(plan.carbsTargetG >= 20)) return "a meta de carboidratos (mínimo de 20 g)";
+  if (!(plan.fatTargetG >= 15)) return "a meta de gorduras (mínimo de 15 g)";
+  if (!(plan.waterTargetLiters >= 0.5)) return "a meta de água (mínimo de 0,5 L)";
+  if (!plan.meals.some((m) => m.items.some((it) => it.food.trim()))) {
+    return "pelo menos uma refeição com um alimento";
+  }
+  return null;
+}
+
 interface AdminDietBuilderProps {
   patients: AdminPatientRecord[];
   /** Paciente escolhido na lista (botão "Dieta"). */
   initialOrderId?: string;
   onFlashSuccess: (msg: string) => void;
+  onFlashError: (msg: string) => void;
 }
 
 export function AdminDietBuilder({
   patients,
   initialOrderId,
   onFlashSuccess,
+  onFlashError,
 }: AdminDietBuilderProps) {
   const supabaseReady = isSupabaseConfigured();
   const [selectedOrderId, setSelectedOrderId] = useState<string>(
-    () => initialOrderId ?? patients[0]?.orderId ?? "DEMO-LC60-01"
+    () => initialOrderId ?? patients[0]?.orderId ?? (supabaseReady ? "" : "DEMO-LC60-01")
   );
 
   // Mantém seleção válida caso a lista de pacientes mude
@@ -155,12 +189,18 @@ export function AdminDietBuilder({
   );
 
   const [mealPlan, setMealPlan] = useState<MealPlanRecord>(() =>
-    loadDemoMealPlan(selectedOrderId)
+    supabaseReady ? createBlankMealPlan("", "") : loadDemoMealPlan(selectedOrderId)
   );
   const [comments, setComments] = useState<MealPlanCommentRecord[]>(() =>
     supabaseReady ? [] : loadDemoComments(selectedOrderId)
   );
-  const [loadingPatientDiet, setLoadingPatientDiet] = useState(false);
+  // Pedido cuja dieta está na tela. Enquanto for outro, nada pode ser editado nem
+  // publicado: a dieta de uma paciente não pode ir para outra.
+  const [loadedOrderId, setLoadedOrderId] = useState(supabaseReady ? "" : selectedOrderId);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const requestedOrderRef = useRef("");
+  const isReady = loadedOrderId === selectedOrderId && selectedOrderId !== "";
+  const [sendingReply, setSendingReply] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [replyText, setReplyText] = useState("");
   const [replyMealId, setReplyMealId] = useState<string>("all");
@@ -171,51 +211,43 @@ export function AdminDietBuilder({
   const [newShopItem, setNewShopItem] = useState("");
   const [newShopQty, setNewShopQty] = useState("");
 
+  /** `commentsOnly`: chegou mensagem nova; não mexe na dieta que está sendo editada. */
   const loadPatientPlanAndComments = useCallback(
-    async (orderId: string) => {
-      setLoadingPatientDiet(true);
-      if (supabaseReady) {
-        const res = await fetch(
-          `/api/admin/meal-plan?orderId=${encodeURIComponent(orderId)}`,
-          { cache: "no-store" }
-        ).catch(() => null);
-        if (res?.ok) {
-          const data = (await res.json()) as {
-            ok?: boolean;
-            mode?: string;
-            mealPlan?: MealPlanRecord | null;
-            comments?: MealPlanCommentRecord[];
-          };
-          if (data.ok && data.mode === "live") {
-            if (data.mealPlan) {
-              setMealPlan(data.mealPlan);
-              setComments(data.comments ?? []);
-            } else {
-              const blank = createDefaultDemoMealPlan(orderId);
-              setMealPlan({
-                ...blank,
-                id: `new-${orderId}`,
-                orderId,
-                version: 1,
-                title: `Plano Alimentar — ${selectedPatient?.fullName ?? "Paciente"}`,
-              });
-              setComments([]);
-            }
-            setLoadingPatientDiet(false);
-            return;
-          }
-        }
-      }
-      if (supabaseReady) {
-        // Falha ao carregar no site real: não mistura dados de demonstração
-        // (publicar isso enviaria uma dieta fictícia ao paciente).
-        setComments([]);
-        setLoadingPatientDiet(false);
+    async (orderId: string, commentsOnly = false) => {
+      if (!supabaseReady) {
+        setMealPlan(loadDemoMealPlan(orderId));
+        setComments(loadDemoComments(orderId));
+        setLoadedOrderId(orderId);
         return;
       }
-      setMealPlan(loadDemoMealPlan(orderId));
-      setComments(loadDemoComments(orderId));
-      setLoadingPatientDiet(false);
+
+      if (!commentsOnly) {
+        requestedOrderRef.current = orderId;
+        setLoadedOrderId("");
+        setLoadFailed(false);
+      }
+      const res = await fetch(`/api/admin/meal-plan?orderId=${encodeURIComponent(orderId)}`, {
+        cache: "no-store",
+      }).catch(() => null);
+      const data = (res?.ok ? await res.json().catch(() => null) : null) as {
+        ok?: boolean;
+        mealPlan?: MealPlanRecord | null;
+        comments?: MealPlanCommentRecord[];
+      } | null;
+
+      // Trocaram de paciente antes de esta resposta chegar.
+      if (requestedOrderRef.current !== orderId) return;
+      if (!data?.ok) {
+        if (!commentsOnly) setLoadFailed(true);
+        return;
+      }
+      setComments(data.comments ?? []);
+      if (commentsOnly) return;
+      setMealPlan(
+        data.mealPlan ?? createBlankMealPlan(orderId, selectedPatient?.fullName ?? "Paciente")
+      );
+      setReplyMealId("all");
+      setLoadedOrderId(orderId);
     },
     [supabaseReady, selectedPatient?.fullName]
   );
@@ -233,7 +265,7 @@ export function AdminDietBuilder({
           "postgres_changes",
           { event: "*", schema: "public", table: "meal_plan_comments" },
           () => {
-            loadPatientPlanAndComments(selectedOrderId);
+            loadPatientPlanAndComments(selectedOrderId, true);
             setLiveBadge(true);
             setTimeout(() => setLiveBadge(false), 3000);
           }
@@ -426,6 +458,10 @@ export function AdminDietBuilder({
   };
 
   const handleSyncTargetsFromFoods = () => {
+    if (liveTotals.kcal === 0) {
+      onFlashError("Preencha as calorias dos alimentos antes de calcular as metas.");
+      return;
+    }
     setMealPlan((prev) => ({
       ...prev,
       dailyKcalTarget: Math.max(800, liveTotals.kcal || prev.dailyKcalTarget),
@@ -483,6 +519,13 @@ export function AdminDietBuilder({
   };
 
   const handlePublish = async () => {
+    if (!isReady) return;
+    const missing = findMissingField(mealPlan);
+    if (missing) {
+      onFlashError(`Para publicar, preencha ${missing}.`);
+      return;
+    }
+
     setPublishing(true);
     const normalizedMeals = mealPlan.meals.map((m) => ({
       ...m,
@@ -492,53 +535,56 @@ export function AdminDietBuilder({
         quantity: it.quantity?.trim() || formatStructuredQuantity(it),
       })),
     }));
-
-    const payload = {
+    const published: MealPlanRecord = {
+      ...mealPlan,
       orderId: selectedOrderId,
       title: mealPlan.title.trim() || "Plano Alimentar Individualizado",
-      subtitle: mealPlan.subtitle,
-      dailyKcalTarget: Math.max(800, Number(mealPlan.dailyKcalTarget) || 1800),
-      proteinTargetG: Math.max(20, Number(mealPlan.proteinTargetG) || 120),
-      carbsTargetG: Math.max(20, Number(mealPlan.carbsTargetG) || 180),
-      fatTargetG: Math.max(15, Number(mealPlan.fatTargetG) || 60),
-      waterTargetLiters: Math.max(0.5, Number(mealPlan.waterTargetLiters) || 2.2),
-      generalNotes: mealPlan.generalNotes,
       meals: normalizedMeals,
-      shoppingList: mealPlan.shoppingList,
+      version: mealPlan.version + 1,
+      updatedAt: new Date().toISOString(),
     };
-
-    let savedId = mealPlan.id;
-    let savedVersion = mealPlan.version + 1;
 
     if (supabaseReady) {
       const res = await fetch("/api/admin/meal-plan", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          orderId: selectedOrderId,
+          title: published.title,
+          subtitle: published.subtitle,
+          dailyKcalTarget: published.dailyKcalTarget,
+          proteinTargetG: published.proteinTargetG,
+          carbsTargetG: published.carbsTargetG,
+          fatTargetG: published.fatTargetG,
+          waterTargetLiters: published.waterTargetLiters,
+          generalNotes: published.generalNotes,
+          meals: normalizedMeals,
+          shoppingList: published.shoppingList,
+        }),
       }).catch(() => null);
-      if (res?.ok) {
-        const data = (await res.json()) as {
-          ok?: boolean;
-          mealPlan?: { id: string; version: number };
-        };
-        if (data.mealPlan) {
-          savedId = data.mealPlan.id;
-          savedVersion = data.mealPlan.version;
-        }
+      const data = (await res?.json().catch(() => null)) as {
+        ok?: boolean;
+        error?: string;
+        mealPlan?: { id: string; version: number };
+      } | null;
+      if (!res?.ok || !data?.ok || !data.mealPlan) {
+        setPublishing(false);
+        onFlashError(
+          `A dieta NÃO foi publicada. ${data?.error ?? "Sem resposta do servidor."} O que você montou continua nesta tela: tente de novo.`
+        );
+        return;
       }
+      published.id = data.mealPlan.id;
+      published.version = data.mealPlan.version;
+    } else {
+      saveDemoMealPlan(published);
     }
 
-    const published: MealPlanRecord = {
-      ...mealPlan,
-      id: savedId,
-      orderId: selectedOrderId,
-      meals: normalizedMeals,
-      version: savedVersion,
-      updatedAt: new Date().toISOString(),
-    };
-    setMealPlan(published);
-    saveDemoMealPlan(published);
     setPublishing(false);
+    // Se ela trocou de paciente durante o envio, a tela já é de outra dieta.
+    if (!supabaseReady || requestedOrderRef.current === published.orderId) {
+      setMealPlan(published);
+    }
     onFlashSuccess(
       `Dieta v${published.version} publicada para ${selectedPatient?.fullName ?? "o paciente"}! Atualizada em tempo real.`
     );
@@ -546,11 +592,12 @@ export function AdminDietBuilder({
 
   const handleReplyComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (replyText.trim().length < 2) return;
+    if (!isReady || replyText.trim().length < 2) return;
     const targetMeal = replyMealId === "all" ? null : replyMealId;
 
     if (supabaseReady) {
-      await fetch("/api/admin/meal-plan", {
+      setSendingReply(true);
+      const res = await fetch("/api/admin/meal-plan", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -560,6 +607,14 @@ export function AdminDietBuilder({
           message: replyText.trim(),
         }),
       }).catch(() => null);
+      const data = await res?.json().catch(() => null);
+      setSendingReply(false);
+      if (!res?.ok || !data?.ok) {
+        onFlashError(
+          `A mensagem não foi enviada. ${data?.error ?? "Confira a conexão e tente de novo."}`
+        );
+        return;
+      }
     }
 
     const updated: MealPlanCommentRecord[] = [
@@ -578,7 +633,7 @@ export function AdminDietBuilder({
       },
     ];
     setComments(updated);
-    saveDemoComments(updated, selectedOrderId);
+    if (!supabaseReady) saveDemoComments(updated, selectedOrderId);
     setReplyText("");
     onFlashSuccess(
       `Mensagem enviada em tempo real para ${selectedPatient?.fullName ?? "o paciente"}!`
@@ -609,10 +664,10 @@ export function AdminDietBuilder({
               </select>
               {selectedPatient && (
                 <span className="rounded-full bg-emerald-100 px-3 py-1 font-sans text-[10px] font-bold text-emerald-900 uppercase">
-                  Plano {selectedPatient.planName} · v{mealPlan.version}
+                  Plano {selectedPatient.planName} · {!isReady ? "..." : mealPlan.version > 0 ? `v${mealPlan.version}` : "dieta nova"}
                 </span>
               )}
-              {loadingPatientDiet && (
+              {!isReady && !loadFailed && selectedPatient && (
                 <span className="inline-flex items-center gap-1 text-xs text-ink-500">
                   <RefreshCw className="h-3.5 w-3.5 animate-spin" />
                   Carregando dieta...
@@ -624,6 +679,7 @@ export function AdminDietBuilder({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
+              disabled={!isReady}
               onClick={() =>
                 downloadMealPlanPdf({
                   patientName: selectedPatient?.fullName ?? "Paciente",
@@ -631,27 +687,28 @@ export function AdminDietBuilder({
                   mealPlan,
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200 disabled:opacity-50"
             >
               <Download className="h-3.5 w-3.5" />
               PDF Dieta
             </button>
             <button
               type="button"
+              disabled={!isReady}
               onClick={() =>
                 downloadShoppingListPdf({
                   patientName: selectedPatient?.fullName ?? "Paciente",
                   mealPlan,
                 })
               }
-              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200"
+              className="inline-flex items-center gap-1.5 rounded-full border border-wine-900/20 bg-white px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.1em] text-wine-900 uppercase hover:bg-cream-200 disabled:opacity-50"
             >
               <Printer className="h-3.5 w-3.5" />
               PDF Compras
             </button>
             <button
               type="button"
-              disabled={publishing}
+              disabled={publishing || !isReady}
               onClick={handlePublish}
               className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-5 py-2 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase shadow-soft hover:bg-wine-800 disabled:opacity-60"
             >
@@ -661,8 +718,28 @@ export function AdminDietBuilder({
           </div>
         </div>
 
+        {supabaseReady && !selectedPatient && (
+          <p className="mt-5 text-xs text-ink-600">
+            Nenhuma paciente cadastrada ainda. Assim que houver um pedido, a dieta é montada aqui.
+          </p>
+        )}
+        {loadFailed && (
+          <div role="alert" className="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-xs text-red-900">
+            <p>
+              Não foi possível carregar a dieta desta paciente. A edição fica bloqueada para não apagar o que já existe.
+            </p>
+            <button
+              type="button"
+              onClick={() => void loadPatientPlanAndComments(selectedOrderId)}
+              className="mt-2 font-bold underline"
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
         {/* BARRA DE METAS VS SOMA AO VIVO DOS ALIMENTOS */}
-        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+        <div className={cn("mt-5 gap-3 sm:grid-cols-2 lg:grid-cols-6", isReady ? "grid" : "hidden")}>
           <div className="rounded-2xl border border-cream-300 bg-white p-3">
             <label className="text-[10px] font-bold text-ink-500 uppercase">
               Meta Calórica (kcal)
@@ -790,7 +867,7 @@ export function AdminDietBuilder({
       </div>
 
       {/* 2. CORPO PRINCIPAL: CONSTRUTOR DE CAIXAS (8 cols) + CHAT TEMPO REAL (4 cols) */}
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className={cn("gap-6 lg:grid-cols-12", isReady ? "grid" : "hidden")}>
         <div className="space-y-5 lg:col-span-8">
           {/* CONTROLE DE QUANTIDADE DE REFEIÇÕES */}
           <div className="rounded-[24px] bg-white p-5 shadow-card">
@@ -1392,7 +1469,8 @@ export function AdminDietBuilder({
               />
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 py-2.5 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase hover:bg-wine-800"
+                disabled={sendingReply}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-wine-900 py-2.5 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase hover:bg-wine-800 disabled:opacity-60"
               >
                 <Send className="h-3.5 w-3.5" />
                 Enviar resposta ao vivo

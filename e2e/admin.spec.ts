@@ -21,6 +21,7 @@ const SECTIONS = [
   ["dieta", "Dieta e chat com o paciente"],
   ["agenda", "Agenda e regras"],
   ["consultas-avulsas", "Consultas avulsas"],
+  ["contatos", "Contatos do site"],
   ["documentos", "Documentos timbrados"],
   ["financeiro", "Financeiro"],
   ["cupons", "Cupons de desconto"],

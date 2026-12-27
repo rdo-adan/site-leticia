@@ -1427,6 +1427,11 @@ export function AdminMaterialsStudio({
                           <span className="text-[9px] font-bold text-ink-500 uppercase">
                             {dm.isFree ? "Gratuito" : "Exclusivo"}
                           </span>
+                          {!dm.isFree && !hasOverride && (
+                            <span className="rounded bg-red-100 px-1.5 py-0.5 text-[8.5px] font-bold text-red-900 uppercase">
+                              Falta o conteúdo
+                            </span>
+                          )}
                           {hasOverride && (
                             <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[8.5px] font-bold text-emerald-900 uppercase">
                               Editado por você

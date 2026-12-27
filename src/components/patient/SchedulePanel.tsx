@@ -17,14 +17,17 @@ import {
 } from "lucide-react";
 import {
   buildCalBookingUrl,
+  buildCalRescheduleUrl,
   DEMO_TIME_SLOTS,
+  getCalEventBaseUrl,
   getDemoUpcomingDays,
-  isCalComConfigured,
   type PatientAppointmentView,
   type SchedulablePlanSlug,
 } from "@/lib/calcom";
 import { useLanguage, type Locale } from "@/lib/i18n/context";
 import { buildGoogleCalendarUrl } from "@/lib/portal-store";
+import type { AgendaConfigState } from "@/lib/studio-store";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn } from "@/lib/utils";
 
 interface SchedulePanelProps {
@@ -73,17 +76,24 @@ const COPY: Record<
     confirmDemoSlot: string;
     prepTitle: string;
     prepItems: string[];
+    manualTitle: string;
+    manualBody: string;
+    manualBookBtn: string;
+    manualRescheduleBtn: string;
+    manualHours: (days: string, start: string, end: string) => string;
+    manualNotice: (hours: number) => string;
+    noteTitle: string;
   }
 > = {
   "pt-BR": {
     backToPortal: "Voltar ao Painel do Paciente",
-    title: "Agenda Integrada — Google Calendar & Meet",
+    title: "Sua consulta por videochamada",
     subtitle: (plan, count) =>
       `Seu plano ${plan} inclui ${count} ${
         count === 1
           ? "videochamada ao vivo (50 a 60 min)"
           : "videochamadas ao vivo (Inicial + Retorno após 30 dias)"
-      } via Google Meet sincronizada diretamente com a agenda da Dra. Letícia.`,
+      } com a Dra. Letícia pelo Google Meet.`,
     privacyBanner:
       "Privacidade garantida: você visualiza exclusivamente os horários livres e ocupados da Dra. Letícia. Nenhum dado de outros pacientes é exibido ou compartilhado.",
     anamnesisTipTitle: "Recomendação antes de agendar",
@@ -117,16 +127,25 @@ const COPY: Record<
       "Deixe exames laboratoriais recentes (até 6 meses) à mão, se tiver.",
       "Após a consulta, sua dieta e lista de compras são liberadas na Área do Paciente em até 48h.",
     ],
+    manualTitle: "Combine o horário pelo WhatsApp",
+    manualBody:
+      "Mande uma mensagem com os dias e horários que funcionam para você. Assim que a Dra. Letícia confirmar, a consulta aparece aqui com a data e o link da videochamada, e você recebe um e-mail.",
+    manualBookBtn: "Combinar horário no WhatsApp",
+    manualRescheduleBtn: "Remarcar pelo WhatsApp",
+    manualHours: (days, start, end) =>
+      `Atendimento: ${days}, das ${start} às ${end} (horário de Brasília).`,
+    manualNotice: (hours) => `Peça o horário com pelo menos ${hours}h de antecedência.`,
+    noteTitle: "Recado da Dra. Letícia",
   },
   "en-US": {
     backToPortal: "Back to Patient Portal",
-    title: "Synced Calendar — Google Calendar & Meet",
+    title: "Your video consultation",
     subtitle: (plan, count) =>
       `Your ${plan} plan includes ${count} live ${
         count === 1
           ? "video consultation (50–60 min)"
           : "video consultations (Initial + 30-day Follow-up)"
-      } via Google Meet synced with Dr. Letícia's calendar.`,
+      } with Dr. Letícia on Google Meet.`,
     privacyBanner:
       "Strict privacy: you only see open vs. unavailable slots on Dr. Letícia's calendar. Zero information about other patients is ever exposed.",
     anamnesisTipTitle: "Recommended before booking",
@@ -160,16 +179,25 @@ const COPY: Record<
       "Keep recent blood labs handy if available.",
       "Your meal plan and shopping list are published in your Patient Portal within 48 hours.",
     ],
+    manualTitle: "Arrange your time on WhatsApp",
+    manualBody:
+      "Send a message with the days and times that suit you. Once Dr. Letícia confirms, the consultation shows up here with the date and video link, and you get an email.",
+    manualBookBtn: "Arrange a time on WhatsApp",
+    manualRescheduleBtn: "Reschedule on WhatsApp",
+    manualHours: (days, start, end) =>
+      `Consulting hours: ${days}, ${start} to ${end} (Brasília time).`,
+    manualNotice: (hours) => `Please ask at least ${hours} hours in advance.`,
+    noteTitle: "A note from Dr. Letícia",
   },
   "es-ES": {
     backToPortal: "Volver al Área de Paciente",
-    title: "Agenda Integrada — Google Calendar & Meet",
+    title: "Tu consulta por videollamada",
     subtitle: (plan, count) =>
       `Tu plan ${plan} incluye ${count} ${
         count === 1
           ? "videollamada en directo (50–60 min)"
           : "videollamadas en directo (Inicial + Revisión a los 30 días)"
-      } por Google Meet sincronizada con la agenda de la Dra. Letícia.`,
+      } con la Dra. Letícia por Google Meet.`,
     privacyBanner:
       "Privacidad garantizada: solo ves horarios libres y ocupados. Nunca se muestra información de otros pacientes.",
     anamnesisTipTitle: "Recomendación antes de reservar",
@@ -203,6 +231,15 @@ const COPY: Record<
       "Ten a mano analíticas recientes si dispones de ellas.",
       "Tras la consulta, tu dieta y lista de compras estarán listas en tu portal en hasta 48h.",
     ],
+    manualTitle: "Acuerda tu horario por WhatsApp",
+    manualBody:
+      "Envía un mensaje con los días y horarios que te convienen. Cuando la Dra. Letícia confirme, la consulta aparecerá aquí con la fecha y el enlace de la videollamada, y recibirás un correo.",
+    manualBookBtn: "Acordar horario por WhatsApp",
+    manualRescheduleBtn: "Reprogramar por WhatsApp",
+    manualHours: (days, start, end) =>
+      `Atención: ${days}, de ${start} a ${end} (hora de Brasilia).`,
+    manualNotice: (hours) => `Pide tu horario con al menos ${hours}h de antelación.`,
+    noteTitle: "Mensaje de la Dra. Letícia",
   },
 };
 
@@ -225,7 +262,12 @@ export function SchedulePanel({
 }: SchedulePanelProps) {
   const { locale } = useLanguage();
   const ui = COPY[locale];
-  const calLive = isCalComConfigured(planSlug);
+  const [agenda, setAgenda] = useState<Partial<AgendaConfigState> | null>(null);
+  const calBaseUrl = getCalEventBaseUrl(planSlug, agenda);
+  const isDemo = !isSupabaseConfigured();
+  // Site real sem Cal.com: ninguém confirma um horário sozinho, então a paciente
+  // combina pelo WhatsApp em vez de ver um calendário que não reserva nada.
+  const mode = calBaseUrl ? "calcom" : isDemo ? "demo" : "whatsapp";
   const upcomingDays = getDemoUpcomingDays(12);
 
   const firstPending =
@@ -237,8 +279,22 @@ export function SchedulePanel({
   const [selectedTime, setSelectedTime] = useState<string>(DEMO_TIME_SLOTS[0]);
   const [busySlotKeys, setBusySlotKeys] = useState<Set<string>>(new Set());
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/settings?key=scheduling")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { value?: Partial<AgendaConfigState> | null } | null) => {
+        if (!cancelled && data?.value) setAgenda(data.value);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Busca SOMENTE horários indisponíveis (sem nenhum dado pessoal de outros pacientes!)
   useEffect(() => {
+    if (!isDemo) return;
     let cancelled = false;
     fetch("/api/calendar/busy-slots")
       .then((res) => (res.ok ? res.json() : null))
@@ -288,6 +344,27 @@ export function SchedulePanel({
       minute: "2-digit",
     });
 
+  const officeHours =
+    agenda?.workingDays?.length && agenda.startTime && agenda.endTime
+      ? ui.manualHours(
+          agenda.workingDays
+            // 4 de janeiro de 2026 foi domingo (dia 0).
+            .map((day) =>
+              new Date(2026, 0, 4 + day).toLocaleDateString(locale, { weekday: "short" })
+            )
+            .join(", "),
+          agenda.startTime,
+          agenda.endTime
+        )
+      : null;
+
+  const buildArrangeUrl = (appt: PatientAppointmentView) =>
+    buildWhatsAppUrl(
+      appt.status === "scheduled" && appt.scheduledAt
+        ? `Olá, Dra. Letícia! Sou ${patientName} (plano ${planName}). Preciso remarcar minha ${appt.consultationNumber}ª consulta, que está para ${new Date(appt.scheduledAt).toLocaleString("pt-BR")}. Os dias e horários que funcionam para mim são: `
+        : `Olá, Dra. Letícia! Sou ${patientName} (plano ${planName}) e quero marcar minha ${appt.consultationNumber}ª consulta. Os dias e horários que funcionam para mim são: `
+    );
+
   return (
     <div className="rounded-[30px] bg-white p-6 shadow-card sm:p-10">
       <button
@@ -311,11 +388,24 @@ export function SchedulePanel({
         </p>
       </div>
 
-      {/* Selo de Privacidade Paciente x Paciente */}
-      <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
-        <span>{ui.privacyBanner}</span>
-      </div>
+      {mode === "whatsapp" ? (
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950">
+          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+          <div>
+            <p className="font-sans font-bold">{ui.manualTitle}</p>
+            <p className="mt-0.5">{ui.manualBody}</p>
+            {officeHours && <p className="mt-1.5 font-semibold">{officeHours}</p>}
+            {agenda?.minNoticeHours ? (
+              <p className="mt-0.5">{ui.manualNotice(agenda.minNoticeHours)}</p>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+          <span>{ui.privacyBanner}</span>
+        </div>
+      )}
 
       {/* Aviso se a anamnese ainda não foi enviada */}
       {!anamnesisSubmitted && (
@@ -348,6 +438,14 @@ export function SchedulePanel({
           const isCompleted = appt.status === "completed";
           const isOpen = activeSlot === appt.consultationNumber;
 
+          // Trocar o horário fora daqui: WhatsApp, ou a página da própria reserva no Cal.com.
+          const changeUrl =
+            mode === "whatsapp"
+              ? buildArrangeUrl(appt)
+              : calBaseUrl && isScheduled && appt.calBookingUid
+                ? buildCalRescheduleUrl(calBaseUrl, appt.calBookingUid)
+                : null;
+
           const googleCalLink =
             isScheduled && appt.scheduledAt
               ? buildGoogleCalendarUrl({
@@ -360,7 +458,7 @@ export function SchedulePanel({
               : null;
 
           const whatsappConfirmUrl =
-            isScheduled && appt.scheduledAt
+            mode === "demo" && isScheduled && appt.scheduledAt
               ? buildWhatsAppUrl(
                   `Olá, Dra. Letícia! Acabei de agendar minha ${appt.consultationNumber}ª consulta do plano ${planName} (Pedido #${orderId}) para ${new Date(
                     appt.scheduledAt
@@ -454,7 +552,32 @@ export function SchedulePanel({
                   </a>
                 )}
 
-                {!isCompleted && (
+                {!isCompleted && changeUrl && (
+                  <a
+                    href={changeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={cn(
+                      "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors",
+                      isScheduled
+                        ? "border border-wine-900/20 bg-white text-wine-900 hover:bg-cream-100"
+                        : "bg-emerald-700 text-white hover:bg-emerald-800"
+                    )}
+                  >
+                    {mode === "whatsapp" ? (
+                      <MessageCircle className="h-3.5 w-3.5" />
+                    ) : (
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    )}
+                    {mode === "calcom"
+                      ? ui.rescheduleBtn
+                      : isScheduled
+                        ? ui.manualRescheduleBtn
+                        : ui.manualBookBtn}
+                  </a>
+                )}
+
+                {!isCompleted && !changeUrl && (
                   <button
                     type="button"
                     onClick={() => setActiveSlot(appt.consultationNumber)}
@@ -470,7 +593,7 @@ export function SchedulePanel({
                   </button>
                 )}
 
-                {isScheduled && !calLive && (
+                {isScheduled && mode === "demo" && (
                   <button
                     type="button"
                     onClick={() => onCancelDemo(appt.consultationNumber)}
@@ -487,9 +610,9 @@ export function SchedulePanel({
       </div>
 
       {/* Calendário Visual Dinâmico (Cal.com Google Live OU Grade Interativa Visual) */}
-      {activeSlot !== null && (
+      {activeSlot !== null && mode !== "whatsapp" && (
         <div className="mt-7 rounded-[26px] border border-wine-900/15 bg-cream-50/80 p-5 sm:p-7">
-          {calLive ? (
+          {calBaseUrl ? (
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-xs leading-relaxed text-ink-700">
@@ -498,13 +621,14 @@ export function SchedulePanel({
                 <a
                   href={
                     buildCalBookingUrl({
+                      baseUrl: calBaseUrl,
                       planSlug,
                       orderId,
                       consultationNumber: activeSlot,
                       name: patientName,
                       email: patientEmail,
                       embed: false,
-                    }) || "#"
+                    })
                   }
                   target="_blank"
                   rel="noopener noreferrer"
@@ -519,13 +643,14 @@ export function SchedulePanel({
                   title={`Cal.com ${planName}`}
                   src={
                     buildCalBookingUrl({
+                      baseUrl: calBaseUrl,
                       planSlug,
                       orderId,
                       consultationNumber: activeSlot,
                       name: patientName,
                       email: patientEmail,
                       embed: true,
-                    }) || undefined
+                    })
                   }
                   className="h-[640px] w-full border-0"
                 />
@@ -661,6 +786,15 @@ export function SchedulePanel({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {agenda?.preConsultationNote && (
+        <div className="mt-7 rounded-2xl border border-wine-900/10 bg-cream-50 p-5 text-xs leading-relaxed text-ink-700">
+          <p className="font-sans font-bold tracking-[0.12em] text-wine-900 uppercase">
+            {ui.noteTitle}
+          </p>
+          <p className="mt-2 whitespace-pre-line">{agenda.preConsultationNote}</p>
         </div>
       )}
 

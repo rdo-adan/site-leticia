@@ -26,6 +26,23 @@ export interface AdminAgendaItem {
   status: "scheduled" | "completed";
 }
 
+/** Consulta da agenda do painel (`/api/admin/appointments`). */
+export interface AdminAppointment {
+  id: string;
+  orderId: string;
+  /** Quem marcou: Cal.com, o painel, ou a seção de consultas avulsas. */
+  source: "calcom" | "panel" | "extra";
+  patientName: string;
+  patientEmail: string;
+  patientWhatsapp: string;
+  planName: string;
+  consultationNumber: number | null;
+  scheduledAt: string;
+  meetingUrl: string | null;
+  status: "scheduled" | "completed" | "rescheduled" | "cancelled";
+  notes?: string;
+}
+
 export interface AdminPatientRecord {
   id: string;
   orderId: string;
@@ -43,6 +60,8 @@ export interface AdminPatientRecord {
     | "delivered_dietsystem"
     | "completed";
   createdAt: string;
+  /** Data limite de entrega do plano, quando há entrega pendente. */
+  deliveryDueAt?: string | null;
   notes?: string;
 }
 

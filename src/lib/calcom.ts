@@ -19,18 +19,34 @@ function normalizeCalUrl(raw?: string): string | null {
   return `https://cal.com/${trimmed.replace(/^\/+/, "").replace(/\/$/, "")}`;
 }
 
-export function getCalEventBaseUrl(planSlug: SchedulablePlanSlug): string | null {
-  if (planSlug === "lc30") {
-    return normalizeCalUrl(process.env.NEXT_PUBLIC_CAL_LC30_URL);
+/** Aceita só endereço https do Cal.com: o link abre dentro da Área do Paciente. */
+export function parseCalLink(raw: string | undefined): string | null {
+  try {
+    const url = new URL(raw?.trim() ?? "");
+    const isCal = url.hostname === "cal.com" || url.hostname.endsWith(".cal.com");
+    return url.protocol === "https:" && isCal ? url.toString().replace(/\/$/, "") : null;
+  } catch {
+    return null;
   }
-  return normalizeCalUrl(process.env.NEXT_PUBLIC_CAL_LC60_URL);
 }
 
-export function isCalComConfigured(planSlug: SchedulablePlanSlug): boolean {
-  return Boolean(getCalEventBaseUrl(planSlug));
+/** Link de agendamento do plano: primeiro o do servidor, depois o salvo no painel. */
+export function getCalEventBaseUrl(
+  planSlug: SchedulablePlanSlug,
+  settings?: { calLc30Url?: string; calLc60Url?: string } | null
+): string | null {
+  return planSlug === "lc30"
+    ? (normalizeCalUrl(process.env.NEXT_PUBLIC_CAL_LC30_URL) ?? parseCalLink(settings?.calLc30Url))
+    : (normalizeCalUrl(process.env.NEXT_PUBLIC_CAL_LC60_URL) ?? parseCalLink(settings?.calLc60Url));
+}
+
+/** Página do Cal.com que muda o horário de uma reserva já feita (sem criar outra). */
+export function buildCalRescheduleUrl(baseUrl: string, bookingUid: string): string {
+  return `${new URL(baseUrl).origin}/reschedule/${encodeURIComponent(bookingUid)}`;
 }
 
 export interface CalBookingLinkParams {
+  baseUrl: string;
   planSlug: SchedulablePlanSlug;
   orderId: string;
   consultationNumber: number;
@@ -39,11 +55,8 @@ export interface CalBookingLinkParams {
   embed?: boolean;
 }
 
-export function buildCalBookingUrl(params: CalBookingLinkParams): string | null {
-  const base = getCalEventBaseUrl(params.planSlug);
-  if (!base) return null;
-
-  const url = new URL(base);
+export function buildCalBookingUrl(params: CalBookingLinkParams): string {
+  const url = new URL(params.baseUrl);
   if (params.name.trim()) url.searchParams.set("name", params.name.trim());
   if (params.email.trim()) url.searchParams.set("email", params.email.trim());
   url.searchParams.set("metadata[orderId]", params.orderId);
@@ -64,7 +77,7 @@ export function buildCalBookingUrl(params: CalBookingLinkParams): string | null 
 
 /**
  * Gera próximos dias úteis e horários disponíveis para o Modo Demonstração
- * quando o Cal.com ainda não está conectado no .env.local.
+ * (site sem Supabase). No site real, sem Cal.com, o horário é combinado pelo WhatsApp.
  */
 export function getDemoUpcomingDays(count = 6): Date[] {
   const result: Date[] = [];

@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { assertNoDbError } from "@/lib/webhook-events";
 
 interface ProvisionPaidOrderInput {
   orderId: string;
@@ -18,13 +19,13 @@ interface ProvisionPaidOrderInput {
  * Libera o que um pedido pago precisa: formulário de anamnese, vagas de consulta
  * e a fatura do mês. Usado pelo webhook do Asaas e pelo cadastro manual do painel,
  * para que os dois caminhos deixem o paciente com as mesmas coisas.
- * Tudo é idempotente (pode rodar de novo sem duplicar).
+ * Tudo é idempotente (pode rodar de novo sem duplicar). Lança erro se o banco falhar.
  */
 export async function provisionPaidOrder(
   admin: SupabaseClient,
   input: ProvisionPaidOrderInput
 ): Promise<void> {
-  await admin.from("anamnesis_forms").upsert(
+  const { error: formErr } = await admin.from("anamnesis_forms").upsert(
     {
       order_id: input.orderId,
       user_id: input.userId,
@@ -32,6 +33,7 @@ export async function provisionPaidOrder(
     },
     { onConflict: "order_id", ignoreDuplicates: true }
   );
+  assertNoDbError(formErr, "liberar anamnese");
 
   if (input.consultationsCount > 0) {
     const slots = Array.from({ length: input.consultationsCount }, (_, i) => ({
@@ -40,15 +42,16 @@ export async function provisionPaidOrder(
       consultation_number: i + 1,
       status: "pending_schedule",
     }));
-    await admin.from("appointments").upsert(slots, {
+    const { error: slotsErr } = await admin.from("appointments").upsert(slots, {
       onConflict: "order_id,consultation_number",
       ignoreDuplicates: true,
     });
+    assertNoDbError(slotsErr, "liberar consultas");
   }
 
   const paidNow = new Date();
   const nowIso = paidNow.toISOString();
-  await admin.from("invoices").upsert(
+  const { error: invoiceErr } = await admin.from("invoices").upsert(
     {
       order_id: input.orderId,
       user_id: input.userId,
@@ -66,4 +69,5 @@ export async function provisionPaidOrder(
     },
     { onConflict: "order_id,reference_year,reference_month" }
   );
+  assertNoDbError(invoiceErr, "criar fatura");
 }

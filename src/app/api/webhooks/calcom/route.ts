@@ -1,6 +1,18 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import {
+  advanceOrderAfterBooking,
+  reopenDeliveryAfterFollowUp,
+} from "@/lib/appointments-server";
+import {
+  assertNoDbError,
+  markWebhookProcessed,
+  wasWebhookProcessed,
+} from "@/lib/webhook-events";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface CalWebhookPayload {
   triggerEvent?: string;
@@ -85,136 +97,136 @@ export async function POST(request: Request) {
     );
   }
 
-  // Idempotência: evita reprocessar o mesmo evento + timestamp
   const eventId = `${triggerEvent}:${bookingUid}:${body.createdAt ?? ""}`;
-  const { error: idempotencyErr } = await admin.from("webhook_events").insert({
-    provider: "calcom",
-    event_id: eventId,
-    event_type: triggerEvent,
-    payload: body,
-  });
-
-  if (idempotencyErr?.code === "23505") {
-    return NextResponse.json({ ok: true, duplicate: true });
+  try {
+    if (await wasWebhookProcessed(admin, "calcom", eventId)) {
+      return NextResponse.json({ ok: true, duplicate: true });
+    }
+    const appointmentId = await applyBooking(admin, triggerEvent, booking, bookingUid);
+    // Só marca como processado depois de tudo gravado: se algo falhar antes, o
+    // Cal.com reenvia e a consulta não se perde.
+    await markWebhookProcessed(admin, {
+      provider: "calcom",
+      event_id: eventId,
+      event_type: triggerEvent,
+      payload: body,
+    });
+    return NextResponse.json({
+      ok: true,
+      matched: Boolean(appointmentId),
+      appointmentId,
+      event: triggerEvent,
+    });
+  } catch (err) {
+    console.error("[calcom-webhook] falha ao processar", err);
+    return NextResponse.json({ ok: false, error: "Erro interno." }, { status: 500 });
   }
+}
+
+type Booking = NonNullable<CalWebhookPayload["payload"]>;
+interface Target {
+  id: string;
+  order_id: string;
+  consultation_number: number;
+}
+const TARGET_COLUMNS = "id, order_id, consultation_number, user_id";
+
+/** Consulta do site ligada a esta reserva: pelo código da reserva, pelo pedido ou pelo e-mail. */
+async function findTarget(
+  admin: SupabaseClient,
+  booking: Booking,
+  bookingUid: string
+): Promise<Target | null> {
+  const { data: byUid, error: uidErr } = await admin
+    .from("appointments")
+    .select(TARGET_COLUMNS)
+    .in("cal_booking_uid", [booking.rescheduleUid, bookingUid].filter(Boolean))
+    .limit(1)
+    .maybeSingle();
+  assertNoDbError(uidErr, "buscar reserva");
+  if (byUid) return byUid;
+
+  const attendeeEmail = booking.attendees?.[0]?.email?.trim().toLowerCase();
+  if (!attendeeEmail) return null;
 
   const metadata = booking.metadata ?? {};
-  const metaOrderId =
-    typeof metadata.orderId === "string" ? metadata.orderId : null;
-  const metaConsultationNum = Number(metadata.consultationNumber ?? 1) || 1;
-  const attendee = booking.attendees?.[0];
-  const attendeeEmail = attendee?.email?.trim().toLowerCase() ?? null;
-  const attendeeTimezone = attendee?.timeZone ?? null;
-  const meetingUrl = extractMeetingUrl(booking);
-
-  // Localiza o appointment alvo: primeiro por cal_booking_uid, depois por orderId + consultationNumber, depois por email do paciente
-  let targetAppointmentId: string | null = null;
-  let targetOrderId: string | null = metaOrderId;
-
-  const lookupUid = booking.rescheduleUid || bookingUid;
-  const { data: byUid } = await admin
-    .from("appointments")
-    .select("id, order_id")
-    .eq("cal_booking_uid", lookupUid)
-    .maybeSingle();
-
-  if (byUid) {
-    targetAppointmentId = byUid.id;
-    targetOrderId = byUid.order_id;
-  } else if (metaOrderId) {
+  if (typeof metadata.orderId === "string" && metadata.orderId) {
     // Segurança: o orderId vem da URL de agendamento (editável por qualquer pessoa).
     // Só vincula se o e-mail de quem agendou for o mesmo do dono do pedido.
-    const { data: byOrder } = await admin
+    if (!UUID_RE.test(metadata.orderId)) return null;
+    const { data: byOrder, error: orderErr } = await admin
       .from("appointments")
-      .select("id, order_id, user_id")
-      .eq("order_id", metaOrderId)
-      .eq("consultation_number", metaConsultationNum)
+      .select(TARGET_COLUMNS)
+      .eq("order_id", metadata.orderId)
+      .eq("consultation_number", Number(metadata.consultationNumber ?? 1) || 1)
       .maybeSingle();
-    if (byOrder && attendeeEmail) {
-      const { data: owner } = await admin
-        .from("profiles")
-        .select("email")
-        .eq("id", byOrder.user_id)
-        .maybeSingle();
-      if (owner?.email?.trim().toLowerCase() === attendeeEmail) {
-        targetAppointmentId = byOrder.id;
-        targetOrderId = byOrder.order_id;
-      }
-    }
-  } else if (attendeeEmail) {
-    const { data: profile } = await admin
+    assertNoDbError(orderErr, "buscar consulta do pedido");
+    if (!byOrder) return null;
+    const { data: owner, error: ownerErr } = await admin
       .from("profiles")
-      .select("id")
-      .eq("email", attendeeEmail)
+      .select("email")
+      .eq("id", byOrder.user_id)
       .maybeSingle();
-
-    if (profile?.id) {
-      const { data: pendingSlot } = await admin
-        .from("appointments")
-        .select("id, order_id")
-        .eq("user_id", profile.id)
-        .eq("status", "pending_schedule")
-        .order("consultation_number", { ascending: true })
-        .limit(1)
-        .maybeSingle();
-
-      if (pendingSlot) {
-        targetAppointmentId = pendingSlot.id;
-        targetOrderId = pendingSlot.order_id;
-      }
-    }
+    assertNoDbError(ownerErr, "conferir paciente");
+    return owner?.email?.trim().toLowerCase() === attendeeEmail ? byOrder : null;
   }
 
-  if (!targetAppointmentId) {
-    return NextResponse.json({ ok: true, matched: false });
-  }
+  const { data: profile, error: profileErr } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("email", attendeeEmail)
+    .maybeSingle();
+  assertNoDbError(profileErr, "buscar paciente");
+  if (!profile) return null;
+
+  const { data: pending, error: pendingErr } = await admin
+    .from("appointments")
+    .select(TARGET_COLUMNS)
+    .eq("user_id", profile.id)
+    .eq("status", "pending_schedule")
+    .order("consultation_number", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+  assertNoDbError(pendingErr, "buscar consulta pendente");
+  return pending;
+}
+
+async function applyBooking(
+  admin: SupabaseClient,
+  triggerEvent: string,
+  booking: Booking,
+  bookingUid: string
+): Promise<string | null> {
+  const target = await findTarget(admin, booking, bookingUid);
+  if (!target) return null;
+
+  const update = async (values: Record<string, unknown>) => {
+    const { error } = await admin.from("appointments").update(values).eq("id", target.id);
+    assertNoDbError(error, "atualizar consulta");
+  };
 
   if (triggerEvent === "BOOKING_CREATED" || triggerEvent === "BOOKING_RESCHEDULED") {
-    await admin
-      .from("appointments")
-      .update({
-        cal_booking_uid: bookingUid,
-        scheduled_at: booking.startTime ?? null,
-        meeting_url: meetingUrl,
-        attendee_timezone: attendeeTimezone,
-        rescheduled_from_uid:
-          triggerEvent === "BOOKING_RESCHEDULED"
-            ? booking.rescheduleUid ?? null
-            : null,
-        status: "scheduled",
-      })
-      .eq("id", targetAppointmentId);
-
-    // Avança status clínico do pedido para `in_preparation` quando a consulta é agendada
-    if (targetOrderId) {
-      await admin
-        .from("orders")
-        .update({ clinical_status: "in_preparation" })
-        .eq("id", targetOrderId)
-        .in("clinical_status", ["awaiting_schedule", "awaiting_anamnesis"]);
-    }
+    await update({
+      cal_booking_uid: bookingUid,
+      scheduled_at: booking.startTime ?? null,
+      meeting_url: extractMeetingUrl(booking),
+      attendee_timezone: booking.attendees?.[0]?.timeZone ?? null,
+      rescheduled_from_uid:
+        triggerEvent === "BOOKING_RESCHEDULED" ? (booking.rescheduleUid ?? null) : null,
+      status: "scheduled",
+    });
+    await advanceOrderAfterBooking(admin, target.order_id);
   } else if (triggerEvent === "BOOKING_CANCELLED") {
-    await admin
-      .from("appointments")
-      .update({
-        status: "pending_schedule",
-        scheduled_at: null,
-        meeting_url: null,
-        cal_booking_uid: null,
-        cancelled_reason: booking.cancellationReason ?? null,
-      })
-      .eq("id", targetAppointmentId);
+    await update({
+      status: "pending_schedule",
+      scheduled_at: null,
+      meeting_url: null,
+      cal_booking_uid: null,
+      cancelled_reason: booking.cancellationReason ?? null,
+    });
   } else if (triggerEvent === "MEETING_ENDED") {
-    await admin
-      .from("appointments")
-      .update({ status: "completed" })
-      .eq("id", targetAppointmentId);
+    await update({ status: "completed" });
+    await reopenDeliveryAfterFollowUp(admin, target.order_id, target.consultation_number);
   }
-
-  return NextResponse.json({
-    ok: true,
-    matched: true,
-    appointmentId: targetAppointmentId,
-    event: triggerEvent,
-  });
+  return target.id;
 }
