@@ -82,10 +82,11 @@ export async function POST(request: Request) {
   }
 
   const triggerEvent = body.triggerEvent ?? "UNKNOWN";
-  const booking = body.payload;
-  const bookingUid = booking?.uid || String(booking?.bookingId || "");
+  // MEETING_ENDED chega "achatado": os dados da reserva vêm na raiz, sem `payload`.
+  const booking = body.payload ?? (body as Booking);
+  const bookingUid = booking.uid || String(booking.bookingId || "");
 
-  if (!booking || !bookingUid) {
+  if (!bookingUid) {
     return NextResponse.json({ ok: true, ignored: true });
   }
 
