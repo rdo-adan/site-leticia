@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { verifyAsaasWebhookToken } from "@/lib/asaas";
 import { sendTransactionalEmail } from "@/lib/email-resend";
+import { provisionPaidOrder } from "@/lib/order-provisioning";
+import { escapeHtml } from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
 interface AsaasWebhookBody {
@@ -77,6 +79,20 @@ export async function POST(request: Request) {
       order.payment_status === "confirmed" ||
       order.payment_status === "received";
 
+    // No cartão, o Asaas manda PAYMENT_CONFIRMED (aprovação) e, uns 30 dias depois,
+    // PAYMENT_RECEIVED (repasse). O segundo aviso só atualiza o status financeiro:
+    // não pode voltar o pedido para "aguardando anamnese", trocar a data do
+    // pagamento nem criar outra fatura no mês do repasse.
+    if (wasAlreadyPaid) {
+      if (eventType === "PAYMENT_RECEIVED" && order.payment_status !== "received") {
+        await admin
+          .from("orders")
+          .update({ payment_status: "received" })
+          .eq("id", order.id);
+      }
+      return NextResponse.json({ ok: true, alreadyPaid: true }, { status: 200 });
+    }
+
     await admin
       .from("orders")
       .update({
@@ -87,50 +103,19 @@ export async function POST(request: Request) {
       })
       .eq("id", order.id);
 
-    // Libera formulário de anamnese (idempotente por UNIQUE(order_id))
-    await admin.from("anamnesis_forms").upsert(
-      {
-        order_id: order.id,
-        user_id: order.user_id,
-        status: "draft",
-      },
-      { onConflict: "order_id", ignoreDuplicates: true }
-    );
-
-    // Libera slots de consulta (1 para LC30, 2 para LC60)
+    // Libera anamnese, vagas de consulta (1 para LC30, 2 para LC60) e a fatura do mês
+    // (Etapa 1/2: pago no gateway Asaas, aguardando OK final da Dra. Letícia)
     const planInfo = Array.isArray(order.plans) ? order.plans[0] : order.plans;
     const consultations = planInfo?.consultations_count ?? 0;
-
-    if (consultations > 0) {
-      const slots = Array.from({ length: consultations }, (_, i) => ({
-        order_id: order.id,
-        user_id: order.user_id,
-        consultation_number: i + 1,
-        status: "pending_schedule",
-      }));
-      await admin.from("appointments").upsert(slots, {
-        onConflict: "order_id,consultation_number",
-        ignoreDuplicates: true,
-      });
-    }
-
-    // Cria/atualiza fatura mensal (Etapa 1/2: pago no gateway Asaas, aguardando OK final da Dra. Letícia)
-    const paidNow = new Date();
-    await admin.from("invoices").upsert(
-      {
-        order_id: order.id,
-        user_id: order.user_id,
-        reference_year: paidNow.getFullYear(),
-        reference_month: paidNow.getMonth() + 1,
-        plan_name: planInfo?.name ?? "Plano Nutricional",
-        amount_cents: order.final_amount_cents ?? 0,
-        due_date: paidNow.toISOString().slice(0, 10),
-        asaas_payment_id: paymentId,
-        asaas_invoice_url: order.asaas_invoice_url ?? null,
-        gateway_status: "paid_gateway",
-      },
-      { onConflict: "order_id,reference_year,reference_month" }
-    );
+    await provisionPaidOrder(admin, {
+      orderId: order.id,
+      userId: order.user_id,
+      planName: planInfo?.name ?? "Plano Nutricional",
+      consultationsCount: consultations,
+      amountCents: order.final_amount_cents ?? 0,
+      asaasPaymentId: paymentId,
+      asaasInvoiceUrl: order.asaas_invoice_url ?? null,
+    });
 
     // Incrementa uso do cupom apenas na primeira confirmação
     if (!wasAlreadyPaid && order.coupon_id) {
@@ -151,7 +136,7 @@ export async function POST(request: Request) {
         await sendTransactionalEmail({
           to: profile.email,
           subject: "Inscrição confirmada! Acesse sua Área do Paciente — Dra. Letícia Cabeça",
-          html: `<p>Olá, ${profile.full_name || "paciente"}!</p><p>Seu pagamento foi recebido com sucesso. Acesse agora sua <strong>Área do Paciente</strong> para preencher seu Questionário Clínico${
+          html: `<p>Olá, ${escapeHtml(profile.full_name || "paciente")}!</p><p>Seu pagamento foi recebido com sucesso. Acesse agora sua <strong>Área do Paciente</strong> para preencher seu Questionário Clínico${
             consultations > 0 ? " e agendar sua consulta por videochamada" : ""
           }.</p>`,
         });

@@ -29,6 +29,11 @@ const checkoutSchema = z.object({
   lgpdConsent: z.literal(true),
 });
 
+// Mensagem única para qualquer conflito de cadastro: não revela se um e-mail,
+// CPF ou WhatsApp já é paciente (ou é a conta da administradora).
+const ACCOUNT_CONFLICT_MESSAGE =
+  "Não foi possível concluir a inscrição com estes dados. Se você já é paciente, entre em /entrar para renovar seu plano, ou fale com o suporte.";
+
 function getDueDateIso(daysFromNow = 2): string {
   const date = new Date();
   date.setDate(date.getDate() + daysFromNow);
@@ -172,10 +177,9 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error:
-            "Este e-mail pertence à conta administrativa. Utilize um e-mail de paciente para realizar a inscrição.",
+          error: ACCOUNT_CONFLICT_MESSAGE,
         },
-        { status: 403 }
+        { status: 409 }
       );
     }
 
@@ -193,8 +197,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error:
-            "Não foi possível concluir o cadastro: CPF, WhatsApp ou e-mail já vinculados a outra conta. Faça login em /entrar ou fale com o suporte.",
+          error: ACCOUNT_CONFLICT_MESSAGE,
         },
         { status: 409 }
       );
@@ -217,8 +220,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error:
-            "Não foi possível concluir o cadastro: CPF, WhatsApp ou e-mail já vinculados a outra conta. Faça login em /entrar ou fale com o suporte.",
+          error: ACCOUNT_CONFLICT_MESSAGE,
         },
         { status: 409 }
       );
@@ -238,8 +240,7 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           ok: false,
-          error:
-            "Os dados informados não conferem com o cadastro existente. Faça login em /entrar para renovar seu plano.",
+          error: ACCOUNT_CONFLICT_MESSAGE,
         },
         { status: 409 }
       );
@@ -407,7 +408,8 @@ export async function POST(request: Request) {
       );
     }
 
-    // 5. Cria cobrança na API v3 do Asaas
+    // 5. Cria cobrança na API v3 do Asaas. Se falhar, o pedido recém-criado é
+    // cancelado para não ficar "pendente" sem cobrança (e não se acumular a cada nova tentativa).
     const payment = await createAsaasPayment({
       customerId: asaasCustomerId,
       billingType: input.billingType,
@@ -417,6 +419,12 @@ export async function POST(request: Request) {
       }`,
       externalReference: orderRow.id,
       dueDateIso: getDueDateIso(2),
+    }).catch(async (err) => {
+      await admin
+        .from("orders")
+        .update({ payment_status: "cancelled", clinical_status: "cancelled" })
+        .eq("id", orderRow.id);
+      throw err;
     });
 
     await admin

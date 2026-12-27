@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { provisionPaidOrder } from "@/lib/order-provisioning";
 import { z } from "zod";
 import { requireAdminApiContext } from "@/lib/admin-auth-server";
 
@@ -121,7 +122,7 @@ export async function POST(request: Request) {
 
   const { data: planRow } = await ctx.admin
     .from("plans")
-    .select("id, name")
+    .select("id, name, consultations_count")
     .eq("slug", input.planSlug)
     .single();
 
@@ -147,6 +148,17 @@ export async function POST(request: Request) {
   if (orderErr || !order) {
     return NextResponse.json({ ok: false, error: "Erro ao criar pedido do paciente." }, { status: 500 });
   }
+
+  // Mesmo que o webhook do Asaas faz num pagamento pelo site: libera anamnese,
+  // vagas de consulta (sem elas o agendamento não se liga ao pedido) e fatura.
+  await provisionPaidOrder(ctx.admin, {
+    orderId: order.id,
+    userId,
+    planName: planRow.name,
+    consultationsCount: planRow.consultations_count ?? 0,
+    amountCents: input.amountCents,
+    verifiedByNutritionist: true,
+  });
 
   return NextResponse.json({ ok: true, mode: "live", orderId: order.id, userId });
 }

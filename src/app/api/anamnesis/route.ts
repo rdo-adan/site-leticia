@@ -236,6 +236,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Depois de enviado, o questionário fica travado: um rascunho (ou uma segunda aba
+  // aberta) não pode sobrescrever as respostas enquanto a Dra. Letícia monta a dieta.
+  if (existingForm?.status === "submitted") {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Seu questionário já foi enviado. Para corrigir alguma resposta, fale com a Dra. Letícia.",
+      },
+      { status: 409 }
+    );
+  }
+
   const nowIso = new Date().toISOString();
   const nextStatus = action === "submit" ? "submitted" : "draft";
 

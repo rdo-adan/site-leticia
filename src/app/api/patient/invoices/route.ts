@@ -106,13 +106,20 @@ export async function POST(request: Request) {
 
   const { data: inv } = await admin
     .from("invoices")
-    .select("id, order_id, user_id, reference_month, reference_year, plan_name")
+    .select("id, order_id, user_id, reference_month, reference_year, plan_name, nutritionist_verified")
     .eq("id", invoiceId)
     .eq("user_id", user.id)
     .maybeSingle();
 
   if (!inv) {
     return NextResponse.json({ ok: false, error: "Fatura não encontrada." }, { status: 404 });
+  }
+
+  if (inv.nutritionist_verified) {
+    return NextResponse.json(
+      { ok: false, error: "Esta fatura já foi conferida pela Dra. Letícia." },
+      { status: 409 }
+    );
   }
 
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
@@ -126,13 +133,23 @@ export async function POST(request: Request) {
     );
   }
 
-  await admin.storage.from("patient-dossiers").upload(storagePath, buffer, {
-    contentType: file.type,
-    upsert: true,
-  });
+  const { error: uploadErr } = await admin.storage
+    .from("patient-dossiers")
+    .upload(storagePath, buffer, {
+      contentType: file.type,
+      upsert: true,
+    });
+  if (uploadErr) {
+    // Sem arquivo guardado, a fatura não pode aparecer como "comprovante enviado".
+    console.error("[patient-invoices] falha no upload do comprovante", uploadErr);
+    return NextResponse.json(
+      { ok: false, error: "Não foi possível guardar o comprovante. Tente de novo." },
+      { status: 500 }
+    );
+  }
 
   const nowIso = new Date().toISOString();
-  await admin
+  const { error: updateErr } = await admin
     .from("invoices")
     .update({
       gateway_status: "receipt_submitted",
@@ -141,6 +158,13 @@ export async function POST(request: Request) {
       receipt_uploaded_at: nowIso,
     })
     .eq("id", inv.id);
+  if (updateErr) {
+    console.error("[patient-invoices] falha ao registrar comprovante", updateErr);
+    return NextResponse.json(
+      { ok: false, error: "Não foi possível registrar o comprovante. Tente de novo." },
+      { status: 500 }
+    );
+  }
 
   const adminNotify = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
   if (adminNotify) {
