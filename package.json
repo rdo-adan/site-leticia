@@ -18,31 +18,31 @@
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.3.0",
-    "@opennextjs/cloudflare": "^1.20.20",
-    "@supabase/ssr": "^0.6.1",
-    "@supabase/supabase-js": "^2.49.4",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.1",
     "clsx": "^2.1.1",
     "jspdf": "^4.2.1",
-    "lenis": "^1.3.30",
+    "lenis": "^1.3.32",
     "lucide-react": "^0.487.0",
     "next": "^15.3.0",
     "react": "^19.1.0",
-    "react-colorful": "^5.6.1",
+    "react-colorful": "^5.9.0",
     "react-dom": "^19.1.0",
     "tailwind-merge": "^3.2.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.1.3",
     "@types/node": "^22.14.0",
-    "@types/react": "^19.1.0",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.0",
-    "sharp": "^0.34.1",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.1.3",
     "typescript": "^5.8.3",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   }
 }
