@@ -22,22 +22,9 @@ npm run dev
 
 Abra `http://localhost:3000`. Mesmo sem preencher as chaves do `.env.local`, o site já carrega com o catálogo completo dos planos (`Start Nutri`, `LC30`, `LC60`) e fotos otimizadas em WebP.
 
-## Publicar Preview no GitHub Pages (automático)
+## Endereço antigo no GitHub Pages
 
-> **Importante:** crie o repositório Git **dentro da pasta `web/`** (não na pasta pai `Site Leticia Cabeça/`) para não enviar as fotos brutas de `Contexto/` nem o `Formulario.pdf`.
-
-1. Crie um repositório no GitHub (ex.: `site-leticia-cabeca`).
-2. Na pasta `web/`, inicialize e envie o código:
-   ```powershell
-   git init
-   git add .
-   git commit -m "Versão inicial do site da Dra. Letícia Cabeça"
-   git branch -M main
-   git remote add origin https://github.com/SEU_USUARIO/site-leticia-cabeca.git
-   git push -u origin main
-   ```
-3. No GitHub, abra **Settings → Pages → Build and deployment → Source** e selecione **GitHub Actions**.
-4. O workflow `.github/workflows/deploy-gh-pages.yml` roda automaticamente e publica o site com todas as imagens e rotas funcionando. A cada novo `git push`, o preview da Dra. Letícia atualiza sozinho em ~1 minuto!
+O site oficial é publicado na Cloudflare a cada push na `main`. O endereço antigo do GitHub Pages só encaminha para ele, pela página `.github/pages-redirect/index.html` e pelo workflow `.github/workflows/deploy-gh-pages.yml`. Se o site ganhar domínio próprio, troque o endereço nessa página.
 
 ## Testes automáticos (Playwright + acessibilidade)
 
@@ -115,7 +102,7 @@ No GitHub, o workflow `.github/workflows/e2e.yml` roda os testes a cada commit e
 
 ## Segurança & Deploy Final na Cloudflare (Produção R$ 0/mês)
 
-**Publicar o site completo (com checkout, webhooks e anamnese):** o GitHub Pages só serve as páginas; as APIs precisam do Cloudflare Workers.
+**Publicar o site completo (com checkout, webhooks e anamnese):** as APIs precisam do Cloudflare Workers.
 
 1. Crie uma conta grátis na Cloudflare e um API Token com o modelo **"Edit Cloudflare Workers"**.
 2. No GitHub, em **Settings → Secrets and variables → Actions**, cadastre os *Secrets* `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`, e as *Variables* `NEXT_PUBLIC_*` listadas em `.github/workflows/deploy-cloudflare.yml`.
