@@ -20,6 +20,10 @@ export interface MealItemRecord {
   proteinG?: number;
   carbsG?: number;
   fatG?: number;
+  /** Alimento da tabela que calcula os macros ("taco:3" ou "own:<id>") */
+  foodRef?: string;
+  foodBase?: string;
+  per100?: { kcal: number; proteinG: number; carbsG: number; fatG: number };
   substitutions: string;
 }
 
@@ -39,6 +43,8 @@ export interface ShoppingItemRecord {
   category: string;
   item: string;
   quantity: string;
+  /** Somado das refeições (refeito a cada atualização) */
+  auto?: boolean;
 }
 
 export interface MealPlanRecord {

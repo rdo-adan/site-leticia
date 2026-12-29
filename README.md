@@ -80,6 +80,7 @@ No GitHub, o workflow `.github/workflows/e2e.yml` roda os testes a cada commit e
    - `supabase/migrations/0011_consulta_avulsa.sql`
    - `supabase/migrations/0012_endurece_funcoes.sql`
    - `supabase/migrations/0014_perfil_do_paciente.sql`
+   - `supabase/migrations/0015_alimentos_proprios.sql`
 3. Copie `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `SUPABASE_SERVICE_ROLE_KEY` para o `.env.local`.
 
 ## Pagamentos e Webhook (Asaas API v3)

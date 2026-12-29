@@ -336,6 +336,15 @@ export function loadDemoMealPlan(orderId: string): MealPlanRecord {
   return fresh;
 }
 
+/** Alergias e aversões fictícias, só para a demonstração do editor de dieta. */
+export function loadDemoRestrictions(
+  orderId: string
+): { allergies: string; dislikes: string } | null {
+  return orderId === "DEMO-LC60-01"
+    ? { allergies: "Alergia a amendoim e intolerância à lactose", dislikes: "Beterraba" }
+    : null;
+}
+
 export function saveDemoMealPlan(plan: MealPlanRecord): void {
   if (typeof window === "undefined") return;
   try {
