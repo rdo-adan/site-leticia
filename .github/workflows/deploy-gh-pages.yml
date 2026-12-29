@@ -1,8 +1,15 @@
-name: Deploy Preview no GitHub Pages
+name: Redirecionar GitHub Pages para o site oficial
+
+# O site oficial fica na Cloudflare (deploy-cloudflare.yml). O endereço antigo do
+# GitHub Pages só encaminha para ele. Para voltar a publicar a prévia, reverta o
+# commit que criou .github/pages-redirect/.
 
 on:
   push:
     branches: ["main"]
+    paths:
+      - ".github/pages-redirect/**"
+      - ".github/workflows/deploy-gh-pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -21,33 +28,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        with:
-          node-version: "22"
-          cache: "npm"
-
       - name: Configure Pages
-        id: pages
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
-      - name: Install dependencies
-        run: npm ci
-
-      # GitHub Pages serve apenas arquivos estáticos (output: "export").
-      # Removemos src/app/api apenas dentro do runner de preview; no repositório e no deploy final (Cloudflare), as rotas de API permanecem intactas.
-      - name: Remove dynamic API routes and middleware for static preview
-        run: rm -rf src/app/api src/middleware.ts
-
-      - name: Build static export for GitHub Pages
-        env:
-          GITHUB_PAGES: "true"
-          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          NEXT_PUBLIC_SITE_URL: ${{ steps.pages.outputs.base_url }}
-        run: npm run build
-
-      - name: Add .nojekyll
-        run: touch out/.nojekyll
+      # O 404.html repete a página para encaminhar também os links internos antigos.
+      - name: Prepare redirect
+        run: |
+          mkdir out
+          cp .github/pages-redirect/index.html out/index.html
+          cp .github/pages-redirect/index.html out/404.html
+          touch out/.nojekyll
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
