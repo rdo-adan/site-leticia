@@ -19,6 +19,7 @@ test.beforeEach(async ({ page }) => {
 const SECTIONS = [
   ["pacientes", "Pacientes"],
   ["dieta", "Dieta e chat com o paciente"],
+  ["acompanhamento", "Acompanhamento"],
   ["agenda", "Agenda e regras"],
   ["consultas-avulsas", "Consultas avulsas"],
   ["documentos", "Documentos timbrados"],
