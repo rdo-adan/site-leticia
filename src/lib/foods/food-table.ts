@@ -360,7 +360,10 @@ function looseWords(text: string, ignore: RegExp[]): string[] {
 
 function matchLoose(words: string[], food: string): string | undefined {
   // Palavras curtas ("uva", "mel") só valem inteiras, para não achar "melancia".
-  return words.find((w) => new RegExp(w.length > 4 ? `\\b${w}` : `\\b${w}s?\\b`).test(food));
+  const parts = food.split(" ");
+  return words.find((w) =>
+    parts.some((p) => (w.length > 4 ? p.startsWith(w) : p === w || p === `${w}s`))
+  );
 }
 
 export function findRestrictions(
