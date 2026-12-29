@@ -479,7 +479,7 @@ export function EntrarContent() {
           <div className="flex items-center justify-between gap-3">
             <SectionEyebrow label={ui.eyebrow} />
             <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-cream-50 ring-1 ring-cream-200">
-              <LCMonogram tone="wine" className="h-7 w-10" />
+              <LCMonogram tone="wine" weight={10} className="h-7 w-10" />
             </span>
           </div>
 

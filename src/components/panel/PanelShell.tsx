@@ -222,7 +222,7 @@ export function PanelShell<T extends string>({
               aria-hidden="true"
               className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-cream-50 px-1"
             >
-              <LCMonogram tone="wine" className="h-7 w-10" />
+              <LCMonogram tone="wine" weight={10} className="h-7 w-10" />
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-white">
