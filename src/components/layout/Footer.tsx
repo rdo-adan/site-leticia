@@ -33,7 +33,7 @@ export function Footer() {
     <footer data-site-chrome className="fx-grain bg-wine-900 text-cream-100">
       <div className="mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 lg:px-8">
         <div className="flex flex-col items-center">
-          <LCMonogram tone="cream" className="h-14 w-24 opacity-90" />
+          <LCMonogram tone="cream" weight={4} className="h-14 w-24 opacity-90" />
           <p className="mt-3 font-display text-3xl font-medium italic text-cream-50">
             {SITE_CONFIG.brandName}
           </p>

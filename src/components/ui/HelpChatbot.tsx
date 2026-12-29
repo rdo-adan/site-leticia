@@ -956,7 +956,7 @@ function HelpChatbotWidget() {
           <div className="bg-wine-editorial flex items-center justify-between gap-3 px-5 py-4 text-cream-50">
             <div className="flex items-center gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cream-50/95 p-1">
-                <LCMonogram tone="wine" className="h-6 w-8" />
+                <LCMonogram tone="wine" weight={12} className="h-6 w-8" />
               </span>
               <div>
                 <p className="font-display text-lg font-semibold leading-tight text-cream-50">
