@@ -14,6 +14,7 @@ import {
   FileDown,
   KeyRound,
   LayoutDashboard,
+  LineChart,
   LogOut,
   Mail,
   MessageCircle,
@@ -28,8 +29,10 @@ import { DietPlanPanel } from "@/components/patient/DietPlanPanel";
 import { ExtraConsultationPanel } from "@/components/patient/ExtraConsultationPanel";
 import { InvoicesPanel } from "@/components/patient/InvoicesPanel";
 import { ProfilePanel } from "@/components/patient/ProfilePanel";
+import { ProgressPanel } from "@/components/patient/ProgressPanel";
 import { SchedulePanel } from "@/components/patient/SchedulePanel";
 import { usePatientProfile } from "@/components/patient/usePatientProfile";
+import { useProgress } from "@/components/patient/useProgress";
 import { LanguageSwitcher } from "@/components/layout/Navbar";
 import {
   PanelShell,
@@ -58,7 +61,7 @@ import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { buildWhatsAppUrl, cn, formatBRL } from "@/lib/utils";
 
 type PlanSlug = "start-nutri" | "lc30" | "lc60";
-type PortalView = "overview" | "anamnesis" | "diet" | "invoices" | "schedule" | "extra" | "profile";
+type PortalView = "overview" | "anamnesis" | "diet" | "progress" | "invoices" | "schedule" | "extra" | "profile";
 
 interface PatientOrderView {
   rawOrderId: string;
@@ -147,6 +150,7 @@ const VIEW_HASH: Record<PortalView, string> = {
   overview: "resumo",
   anamnesis: "questionario",
   diet: "dieta",
+  progress: "evolucao",
   invoices: "faturas",
   schedule: "agenda",
   extra: "consulta-avulsa",
@@ -245,6 +249,7 @@ const COPY: Record<
       overview: string;
       anamnesis: string;
       diet: string;
+      progress: string;
       invoices: string;
       schedule: string;
       extra: string;
@@ -315,6 +320,7 @@ const COPY: Record<
       overview: "Visão Geral",
       anamnesis: "Questionário",
       diet: "Dieta & Compras",
+      progress: "Evolução",
       invoices: "Faturas",
       schedule: "Agenda",
       extra: "Consulta avulsa",
@@ -398,6 +404,7 @@ const COPY: Record<
       overview: "Overview",
       anamnesis: "Questionnaire",
       diet: "Diet & Shopping",
+      progress: "Progress",
       invoices: "Invoices",
       schedule: "Schedule",
       extra: "Extra consultation",
@@ -481,6 +488,7 @@ const COPY: Record<
       overview: "Resumen",
       anamnesis: "Cuestionario",
       diet: "Dieta y Compras",
+      progress: "Evolución",
       invoices: "Facturas",
       schedule: "Agenda",
       extra: "Consulta adicional",
@@ -574,6 +582,8 @@ export function PacienteContent() {
   );
 
   const profileState = usePatientProfile(supabaseReady, !supabaseReady || Boolean(userEmail));
+
+  const progressState = useProgress(supabaseReady, !supabaseReady || Boolean(userEmail));
 
   // Carrega dados do Modo Demo a partir do localStorage para o plano selecionado
   const hydrateDemoState = useCallback((slug: PlanSlug, baseOrder: PatientOrderView) => {
@@ -1238,6 +1248,12 @@ export function PacienteContent() {
                 title: ui.tabs.diet,
                 icon: Utensils,
               },
+              {
+                id: "progress" as const,
+                label: ui.tabs.progress,
+                title: ui.tabs.progress,
+                icon: LineChart,
+              },
             ]
           : []),
         ...(order && order.consultationsCount > 0
@@ -1445,6 +1461,8 @@ export function PacienteContent() {
                 patientName={order.customerName}
                 onBack={() => goToView("overview")}
               />
+            ) : activeView === "progress" ? (
+              <ProgressPanel state={progressState} locale={locale} />
             ) : activeView === "invoices" ? (
               <InvoicesPanel
                 orderId={order.rawOrderId}
@@ -1462,6 +1480,9 @@ export function PacienteContent() {
                 patientName={order.customerName}
                 patientEmail={order.customerEmail}
                 initials={initials}
+                hideWeight={
+                  progressState.data ? progressState.data.hideWeight : !progressState.loadError
+                }
                 locale={locale}
               />
             ) : activeView === "extra" ? (

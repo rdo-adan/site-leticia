@@ -20,6 +20,7 @@ import {
   EyeOff,
   FolderArchive,
   KeyRound,
+  LineChart,
   Lock,
   LogOut,
   Megaphone,
@@ -48,6 +49,7 @@ import { AdminDietBuilder } from "@/components/admin/AdminDietBuilder";
 import { AdminDocumentsStudio } from "@/components/admin/AdminDocumentsStudio";
 import { AdminExtraConsultations } from "@/components/admin/AdminExtraConsultations";
 import { ConfirmedRing, StatCard } from "@/components/admin/AdminFinanceVisuals";
+import { AdminFollowUp } from "@/components/admin/AdminFollowUp";
 import { AdminMaterialsStudio } from "@/components/admin/AdminMaterialsStudio";
 import { AdminNewsManager } from "@/components/admin/AdminNewsManager";
 import { AdminPatientProfile } from "@/components/admin/AdminPatientProfile";
@@ -106,6 +108,7 @@ type AdminTab =
   | "patients"
   | "finance"
   | "diet"
+  | "followup"
   | "materials"
   | "news"
   | "agenda"
@@ -118,6 +121,7 @@ type AdminTab =
 const TAB_HASH: Record<AdminTab, string> = {
   patients: "pacientes",
   diet: "dieta",
+  followup: "acompanhamento",
   agenda: "agenda",
   extra: "consultas-avulsas",
   documents: "documentos",
@@ -1400,6 +1404,14 @@ export function AdminContent() {
           alerts: openSwapRequests,
         },
         {
+          id: "followup",
+          label: "Acompanhamento",
+          title: "Acompanhamento",
+          subtitle:
+            "Quem precisa de retorno, quem ainda não respondeu a semana e a evolução de cada paciente.",
+          icon: LineChart,
+        },
+        {
           id: "agenda",
           label: "Agenda e regras",
           title: "Agenda e regras",
@@ -1577,6 +1589,7 @@ export function AdminContent() {
         {/* ================================================================= */}
         {/* ABA 1: PACIENTES (ADICIONAR, INTERAGIR, PASTA ZIP, EXCLUIR)       */}
         {/* ================================================================= */}
+        {activeTab === "followup" && <AdminFollowUp />}
         {activeTab === "patients" && (
           <div>
             {showAddPatient && (

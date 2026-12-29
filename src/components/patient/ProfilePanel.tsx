@@ -232,6 +232,8 @@ interface ProfilePanelProps {
   patientName: string;
   patientEmail: string;
   initials: string;
+  /** Modo sem peso, escolhido pela Dra. Letícia. */
+  hideWeight: boolean;
   locale: Locale;
 }
 
@@ -268,6 +270,7 @@ function ProfileForm({
   patientName,
   patientEmail,
   initials,
+  hideWeight,
   locale,
 }: ProfilePanelProps & { profile: PatientProfile }) {
   const ui = COPY[locale];
@@ -424,7 +427,9 @@ function ProfileForm({
           {PROFILE_FIELDS.some(isFromAnamnesis) ? `${ui.anamnesisHint} ` : ""}
           {ui.accountHint}
         </p>
-        <div className="mt-5 grid gap-4 sm:grid-cols-6">{PERSONAL.map(renderField)}</div>
+        <div className="mt-5 grid gap-4 sm:grid-cols-6">
+          {PERSONAL.filter(([key]) => !(hideWeight && key === "weightKg")).map(renderField)}
+        </div>
       </section>
 
       <section className="pnl-card p-6 sm:p-7">
