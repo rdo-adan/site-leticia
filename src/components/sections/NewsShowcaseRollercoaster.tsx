@@ -780,8 +780,9 @@ export function NewsShowcaseRollercoaster() {
                 <div className="flex flex-1 flex-col gap-3">
                   {filteredItems.map((it, idx) => {
                     const active = idx === safeIndex;
+                    // Cor livre: a bolinha usa o fundo do card (a do botão some no item ativo, vinho).
                     const dotColor =
-                      resolveStudioTheme(it).accentDot;
+                      it.customColors?.background ?? resolveStudioTheme(it).accentDot;
                     return (
                       <button
                         key={it.id}
