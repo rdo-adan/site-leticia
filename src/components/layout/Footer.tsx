@@ -3,11 +3,10 @@
 import Link from "next/link";
 import {
   ExternalLink,
-  Instagram,
-  Linkedin,
   Mail,
   MessageCircle,
 } from "lucide-react";
+import { Instagram, Linkedin } from "@/components/ui/BrandIcons";
 import { LCMonogram } from "@/components/brand/LCMonogram";
 import { useLanguage } from "@/lib/i18n/context";
 import { getDictionary } from "@/lib/i18n/translations";
