@@ -52,10 +52,20 @@ test.describe("Área do Paciente (Modo Demonstração)", () => {
     expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
   });
 
+  test("mostra os materiais exclusivos do plano", async ({ page }) => {
+    await page.getByRole("button", { name: "Start Nutri", exact: true }).click();
+    await abrirSecao(page, "Materiais");
+    await expect(page.getByRole("heading", { name: /Substituições/ })).toBeVisible();
+    // Exclusivo do LC30 e do LC60.
+    await expect(page.getByRole("heading", { name: /Avaliação Física/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Pedir pelo WhatsApp" }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: "Ver guias gratuitos" })).toBeVisible();
+  });
+
   test("agenda uma consulta e cancela a reserva", async ({ page }) => {
     await page.getByRole("button", { name: "LC60", exact: true }).click();
     await abrirSecao(page, "Agenda");
-    await expect(page.getByRole("heading", { name: /Agenda Integrada/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sua consulta por videochamada" })).toBeVisible();
 
     await page.getByRole("button", { name: "Escolher data e horário" }).first().click();
     await page.getByRole("button", { name: /livre\(s\)/ }).first().click();

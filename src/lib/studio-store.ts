@@ -345,56 +345,6 @@ export const DEFAULT_NEWS_FEED: NewsFeedState = {
         },
       },
     },
-    {
-      id: "news-cupons-parceria",
-      title: "Benefício especial para parceiros: 10% OFF nos planos",
-      subtitle:
-        "Use seu cupom de parceria no momento da inscrição e comece seu plano alimentar hoje mesmo.",
-      body: "Pacientes vindos de parceiros credenciados têm 10% de desconto imediato no Start Nutri, LC30 ou LC60 diretamente no checkout seguro via Pix ou cartão.",
-      bullets: [
-        "Desconto aplicado na hora no resumo da inscrição",
-        "Válido para pagamento via Pix ou Cartão de Crédito",
-        "Acesso imediato ao questionário após confirmação",
-      ],
-      category: "promocao",
-      badgeText: "Condição Especial",
-      theme: "obsidian",
-      effect: "pulse",
-      coverImageUrl: "",
-      ctaLabel: "Ver planos e valores",
-      ctaHref: "/inscricao",
-      pinned: false,
-      isPublished: true,
-      publishedAt: new Date().toISOString().slice(0, 10),
-      translations: {
-        "en-US": {
-          badgeText: "Partner Benefit",
-          title: "Special partner benefit: 10% OFF nutrition plans",
-          subtitle:
-            "Apply your partner promo code at checkout and start your individualized plan today.",
-          body: "Patients referred by accredited partners receive an instant 10% discount on Start Nutri, LC30, or LC60 during secure checkout.",
-          bullets: [
-            "Instant discount applied in your order summary",
-            "Valid for Pix or Credit Card checkout",
-            "Immediate access to your clinical intake after confirmation",
-          ],
-          ctaLabel: "View plans & pricing",
-        },
-        "es-ES": {
-          badgeText: "Condición Especial",
-          title: "Beneficio especial para socios: 10% DTO en planes",
-          subtitle:
-            "Aplica tu cupón de convenio al inscribirte y comienza hoy mismo tu plan nutricional.",
-          body: "Los pacientes de socios acreditados disfrutan de un 10% de descuento inmediato en Start Nutri, LC30 o LC60 en el pago seguro.",
-          bullets: [
-            "Descuento aplicado al instante en el resumen",
-            "Válido para pago con Pix o Tarjeta",
-            "Acceso inmediato al cuestionario tras la confirmación",
-          ],
-          ctaLabel: "Ver planes y tarifas",
-        },
-      },
-    },
   ],
 };
 
@@ -473,6 +423,16 @@ export interface RichCustomMaterial {
   isPublished: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Se há algo para abrir: PDF, texto ou link. Só título e descrição não contam. */
+export function hasMaterialContent(material: RichCustomMaterial): boolean {
+  return Boolean(
+    material.pdfStoragePath ||
+      material.pdfDemoDataUrl ||
+      material.externalUrl?.trim() ||
+      material.sections.some((section) => section.blocks.length > 0)
+  );
 }
 
 export interface CustomMaterialsStudioPayload {

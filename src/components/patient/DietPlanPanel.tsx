@@ -63,6 +63,7 @@ export function DietPlanPanel({
   const [commentTag, setCommentTag] = useState<
     "swap_request" | "liked" | "question"
   >("swap_request");
+  const [commentError, setCommentError] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [livePulse, setLivePulse] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState<string | null>(null);
@@ -177,6 +178,7 @@ export function DietPlanPanel({
     const text = commentText.trim();
     if (text.length < 2) return;
 
+    setCommentError(false);
     if (isSupabaseConfigured()) {
       const res = await fetch("/api/patient/meal-plan", {
         method: "POST",
@@ -199,6 +201,9 @@ export function DietPlanPanel({
           return;
         }
       }
+      // O texto continua na caixa para ela tentar de novo.
+      setCommentError(true);
+      return;
     }
 
     const newEntry: MealPlanCommentRecord = {
@@ -797,6 +802,12 @@ export function DietPlanPanel({
               placeholder="Ex.: Dra., não encontrei mamão essa semana, posso trocar por melão ou morango no café da manhã?"
               className="mt-3 w-full rounded-2xl border border-cream-300 bg-white px-4 py-3 text-xs text-ink-900 focus:border-wine-900 focus:outline-none"
             />
+
+            {commentError && (
+              <p role="alert" className="mt-2 text-xs font-semibold text-red-700">
+                Sua mensagem não foi enviada. Confira a conexão e tente de novo.
+              </p>
+            )}
 
             <div className="mt-3 flex justify-end">
               <button

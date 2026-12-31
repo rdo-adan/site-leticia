@@ -22,6 +22,7 @@ const SECTIONS = [
   ["acompanhamento", "Acompanhamento"],
   ["agenda", "Agenda e regras"],
   ["consultas-avulsas", "Consultas avulsas"],
+  ["contatos", "Contatos do site"],
   ["documentos", "Documentos timbrados"],
   ["financeiro", "Financeiro"],
   ["cupons", "Cupons de desconto"],

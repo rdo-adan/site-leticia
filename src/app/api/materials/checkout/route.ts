@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import {
@@ -8,6 +9,7 @@ import {
   isAsaasSandbox,
 } from "@/lib/asaas";
 import { isValidCpf, stripDigits } from "@/lib/cpf";
+import { buildMaterialAccessUrl, buildMaterialReference } from "@/lib/material-access";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { type RichCustomMaterial } from "@/lib/studio-store";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -58,9 +60,12 @@ export async function POST(request: Request) {
     const admin = createAdminSupabase();
     const asaasReady = isAsaasConfigured();
 
+    const purchaseCode = `MAT-${Date.now().toString(36).toUpperCase()}${randomBytes(3).toString("hex").toUpperCase()}`;
+
     // Confere preço oficial no servidor (se material existir em site_settings)
     let officialPriceCents = input.priceCents;
     let officialTitle = input.materialTitle;
+    let officialMaterialId = input.materialId;
 
     if (admin) {
       const { data: settingsRow } = await admin
@@ -90,6 +95,7 @@ export async function POST(request: Request) {
         );
       }
       officialTitle = found.title;
+      officialMaterialId = found.id;
       officialPriceCents =
         found.promoPriceCents && found.promoPriceCents > 0
           ? found.promoPriceCents
@@ -101,7 +107,7 @@ export async function POST(request: Request) {
         email: input.email.toLowerCase(),
         whatsapp: stripDigits(input.whatsapp),
         source: "material",
-        message: `Compra de material: ${officialTitle} (${input.billingType} · R$ ${(officialPriceCents / 100).toFixed(2)})`,
+        message: `Compra de material ${purchaseCode}: ${officialTitle} (${input.billingType} · R$ ${(officialPriceCents / 100).toFixed(2)})`,
         lgpd_consent: true,
       });
     }
@@ -113,8 +119,6 @@ export async function POST(request: Request) {
         { status: 503 }
       );
     }
-
-    const purchaseCode = `MAT-${Date.now().toString(36).toUpperCase()}`;
 
     if (!asaasReady) {
       return NextResponse.json({
@@ -139,8 +143,8 @@ export async function POST(request: Request) {
       customerId,
       billingType: input.billingType,
       valueReais: officialPriceCents / 100,
-      description: `Material Dra. Letícia Cabeça — ${officialTitle}`,
-      externalReference: purchaseCode,
+      description: `Material Dra. Letícia Cabeça — ${officialTitle} (${purchaseCode})`,
+      externalReference: buildMaterialReference(officialMaterialId),
       dueDateIso: getDueDateIso(2),
     });
 
@@ -163,6 +167,7 @@ export async function POST(request: Request) {
       amountCents: officialPriceCents,
       billingType: input.billingType,
       invoiceUrl: payment.invoiceUrl,
+      accessUrl: buildMaterialAccessUrl(officialMaterialId, payment.id),
       pix,
     });
   } catch (err) {

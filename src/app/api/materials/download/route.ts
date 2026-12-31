@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
-import { requireAdminApiContext } from "@/lib/admin-auth-server";
+import { checkMaterialAccess, findStudioMaterial } from "@/lib/material-access";
 import { checkRateLimit, getClientIp } from "@/lib/security";
 import { type RichCustomMaterial } from "@/lib/studio-store";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
  * GET /api/materials/download?id=<materialId>
  * Faz download seguro de PDF pronto enviado pela Dra. Letícia:
  * - Materiais gratuitos (`free`): liberados após validação pública
  * - Exclusivos (`exclusive_plans`): exige paciente autenticado com plano ativo (ou admin)
- * - Pagos (`paid_store`): bloqueado para não-admin antes da confirmação de compra
+ * - Pagos (`paid_store`): exige o link assinado da compra (`compra` + `chave`) e o pagamento confirmado no Asaas
  */
 export async function GET(request: Request) {
   const rl = checkRateLimit("material-download", getClientIp(request), 30, 60_000);
@@ -21,7 +20,8 @@ export async function GET(request: Request) {
     );
   }
 
-  const id = new URL(request.url).searchParams.get("id")?.trim();
+  const params = new URL(request.url).searchParams;
+  const id = params.get("id")?.trim();
   if (!id) {
     return NextResponse.json(
       { ok: false, error: "Material não informado." },
@@ -37,76 +37,25 @@ export async function GET(request: Request) {
     );
   }
 
-  const { data: row } = await admin
-    .from("site_settings")
-    .select("value")
-    .eq("key", "custom_materials_studio")
-    .maybeSingle();
-
-  const items =
-    (row?.value as { items?: RichCustomMaterial[] } | null)?.items ?? [];
-  const mat = items.find((m) => m.id === id || m.slug === id);
-
-  if (!mat || !mat.pdfStoragePath || !mat.isPublished) {
-    return NextResponse.json(
-      { ok: false, error: "Arquivo PDF não encontrado." },
-      { status: 404 }
-    );
-  }
-
-  const adminCtx = await requireAdminApiContext();
-  const isAdmin = adminCtx.status === "ok";
-
-  if (!isAdmin) {
-    if (mat.pricingMode === "paid_store") {
+  let mat: RichCustomMaterial | null;
+  try {
+    mat = await findStudioMaterial(admin, id);
+    if (!mat?.pdfStoragePath || (!mat.isPublished && mat.pricingMode !== "paid_store")) {
       return NextResponse.json(
-        {
-          ok: false,
-          error:
-            "Este PDF é um material pago. Após a confirmação do pagamento, a Dra. Letícia libera o arquivo diretamente para você.",
-        },
-        { status: 403 }
+        { ok: false, error: "Arquivo PDF não encontrado." },
+        { status: 404 }
       );
     }
-
-    if (mat.pricingMode === "exclusive_plans") {
-      const supabase = await createServerSupabase();
-      const user = supabase
-        ? (await supabase.auth.getUser()).data.user
-        : null;
-      if (!user) {
-        return NextResponse.json(
-          { ok: false, error: "Faça login como paciente para baixar este material." },
-          { status: 401 }
-        );
-      }
-
-      const { data: orders } = await admin
-        .from("orders")
-        .select("payment_status, plans(slug)")
-        .eq("user_id", user.id)
-        .in("payment_status", ["confirmed", "received"]);
-
-      const hasEligiblePlan = (orders ?? []).some((o) => {
-        const plan = Array.isArray(o.plans) ? o.plans[0] : o.plans;
-        return Boolean(
-          plan?.slug &&
-            mat.allowedPlans.includes(
-              plan.slug as "start-nutri" | "lc30" | "lc60"
-            )
-        );
-      });
-
-      if (!hasEligiblePlan) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: "Material exclusivo para pacientes com plano elegível ativo.",
-          },
-          { status: 403 }
-        );
-      }
+    const denied = await checkMaterialAccess(admin, mat, params);
+    if (denied) {
+      return NextResponse.json({ ok: false, error: denied.error }, { status: denied.status });
     }
+  } catch (err) {
+    console.error("[material-download]", err);
+    return NextResponse.json(
+      { ok: false, error: "Não foi possível liberar o arquivo agora. Tente de novo." },
+      { status: 502 }
+    );
   }
 
   const { data: fileBlob, error: dlErr } = await admin.storage

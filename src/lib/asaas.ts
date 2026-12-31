@@ -119,6 +119,20 @@ export async function createAsaasPayment(
   });
 }
 
+/** Dados de quem pagou (para enviar o material comprado). */
+export async function getAsaasCustomer(
+  customerId: string
+): Promise<{ name: string; email: string }> {
+  return asaasFetch(`/customers/${encodeURIComponent(customerId)}`);
+}
+
+/** Consulta a cobrança direto no Asaas: estorno ou exclusão valem na hora. */
+export async function getAsaasPayment(
+  paymentId: string
+): Promise<{ status: string; externalReference: string | null }> {
+  return asaasFetch(`/payments/${encodeURIComponent(paymentId)}`);
+}
+
 export interface AsaasPixQrCodeResponse {
   encodedImage: string; // Base64 PNG
   payload: string; // Pix Copia e Cola

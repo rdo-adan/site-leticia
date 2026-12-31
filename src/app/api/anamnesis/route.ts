@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { notifyAdmin } from "@/lib/admin-notify";
 import {
   anamnesisDraftSchema,
   anamnesisSubmitSchema,
@@ -8,7 +9,8 @@ import {
   type AnamnesisAnswers,
 } from "@/lib/anamnesis-schema";
 import { buildClinicalNutritionReport } from "@/lib/nutrition-calculations";
-import { checkRateLimit, getClientIp } from "@/lib/security";
+import { checkRateLimit, escapeHtml, getClientIp } from "@/lib/security";
+import { absoluteUrl } from "@/lib/site-config";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -196,7 +198,7 @@ export async function POST(request: Request) {
   const { data: order, error: orderErr } = await admin
     .from("orders")
     .select(
-      "id, user_id, payment_status, clinical_status, plans(slug, consultations_count)"
+      "id, user_id, payment_status, clinical_status, plans(slug, name, consultations_count)"
     )
     .eq("id", orderId)
     .eq("user_id", user.id)
@@ -236,6 +238,19 @@ export async function POST(request: Request) {
     );
   }
 
+  // Depois de enviado, o questionário fica travado: um rascunho (ou uma segunda aba
+  // aberta) não pode sobrescrever as respostas enquanto a Dra. Letícia monta a dieta.
+  if (existingForm?.status === "submitted") {
+    return NextResponse.json(
+      {
+        ok: false,
+        error:
+          "Seu questionário já foi enviado. Para corrigir alguma resposta, fale com a Dra. Letícia.",
+      },
+      { status: 409 }
+    );
+  }
+
   const nowIso = new Date().toISOString();
   const nextStatus = action === "submit" ? "submitted" : "draft";
 
@@ -267,22 +282,43 @@ export async function POST(request: Request) {
 
     if (consultationsCount > 0) {
       nextClinicalStatus = "awaiting_schedule";
-      await admin
+      const { error } = await admin
         .from("orders")
         .update({ clinical_status: nextClinicalStatus })
         .eq("id", order.id);
+      if (error) console.error("[anamnesis] status do pedido não atualizado", error);
     } else {
       nextClinicalStatus = "in_preparation";
       const dueDate = new Date();
       dueDate.setDate(dueDate.getDate() + 7);
-      await admin
+      const { error } = await admin
         .from("orders")
         .update({
           clinical_status: nextClinicalStatus,
           delivery_due_at: dueDate.toISOString(),
         })
         .eq("id", order.id);
+      if (error) console.error("[anamnesis] prazo de entrega não gravado", error);
     }
+  }
+
+  if (action === "submit") {
+    const { data: profile } = await admin
+      .from("profiles")
+      .select("full_name")
+      .eq("id", user.id)
+      .maybeSingle();
+    const name = profile?.full_name || user.email || "Paciente";
+    const plan = Array.isArray(order.plans) ? order.plans[0] : order.plans;
+    const next =
+      (plan?.consultations_count ?? 0) > 0
+        ? "O próximo passo é a consulta por videochamada."
+        : "O prazo para entregar o plano já está contando e aparece na lista de pacientes.";
+    // Sem respostas do questionário no e-mail: são dados de saúde e ficam só no painel.
+    await notifyAdmin(admin, "onNewAnamnesis", {
+      subject: `Questionário recebido — ${name}`,
+      html: `<p><strong>${escapeHtml(name)}</strong> (${escapeHtml(plan?.name ?? "plano")}) enviou o questionário de saúde. ${next}</p><p><a href="${absoluteUrl("/admin#pacientes")}">Abrir no Consultório Digital</a></p>`,
+    });
   }
 
   return NextResponse.json({

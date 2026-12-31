@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -20,6 +20,7 @@ import {
   EyeOff,
   FolderArchive,
   KeyRound,
+  Inbox,
   LineChart,
   Lock,
   LogOut,
@@ -49,6 +50,7 @@ import { AdminDietBuilder } from "@/components/admin/AdminDietBuilder";
 import { AdminDocumentsStudio } from "@/components/admin/AdminDocumentsStudio";
 import { AdminExtraConsultations } from "@/components/admin/AdminExtraConsultations";
 import { ConfirmedRing, StatCard } from "@/components/admin/AdminFinanceVisuals";
+import { AdminLeads, readLeadsSeenAt, type AdminLead } from "@/components/admin/AdminLeads";
 import { AdminFollowUp } from "@/components/admin/AdminFollowUp";
 import { AdminMaterialsStudio } from "@/components/admin/AdminMaterialsStudio";
 import { AdminNewsManager } from "@/components/admin/AdminNewsManager";
@@ -113,6 +115,7 @@ type AdminTab =
   | "news"
   | "agenda"
   | "extra"
+  | "leads"
   | "documents"
   | "coupons"
   | "account";
@@ -124,6 +127,7 @@ const TAB_HASH: Record<AdminTab, string> = {
   followup: "acompanhamento",
   agenda: "agenda",
   extra: "consultas-avulsas",
+  leads: "contatos",
   documents: "documentos",
   finance: "financeiro",
   coupons: "cupons",
@@ -161,6 +165,27 @@ const PLAN_PRICES_CENTS: Record<"start-nutri" | "lc30" | "lc60", number> = {
   lc30: 20000,
   lc60: 36000,
 };
+
+function DeliveryDue({ iso }: { iso: string }) {
+  const overdue = new Date(iso).getTime() < Date.now();
+  const when = new Date(iso).toLocaleString("pt-BR", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  return (
+    <p
+      className={cn(
+        "mt-1.5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+        overdue ? "bg-red-100 text-red-900" : "bg-amber-100 text-amber-950"
+      )}
+    >
+      <Clock className="h-3 w-3" aria-hidden="true" />
+      {overdue ? `Entrega atrasada: era até ${when}` : `Entregar o plano até ${when}`}
+    </p>
+  );
+}
 
 function buildSampleAgenda(): AdminAgendaItem[] {
   const now = new Date();
@@ -223,6 +248,9 @@ export function AdminContent() {
   // Navegação e estado global sincronizado
   const [activeTab, goToTab] = useHashTab<AdminTab>(TAB_HASH, "patients");
   const [extraRequestsCount, setExtraRequestsCount] = useState(0);
+  const [leads, setLeads] = useState<AdminLead[] | null>(supabaseReady ? null : []);
+  const [leadsFailed, setLeadsFailed] = useState(false);
+  const [leadsSeenAt, setLeadsSeenAt] = useState(0);
 
   // No site real (Supabase) a lista começa vazia e é preenchida pelas APIs:
   // pacientes, faturas e cupons de demonstração nunca aparecem para a Dra. Letícia.
@@ -406,6 +434,20 @@ export function AdminContent() {
     });
   }, [supabaseReady]);
 
+  const loadLeads = useCallback(async () => {
+    setLeadsFailed(false);
+    const res = await fetch("/api/admin/leads", { cache: "no-store" }).catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    if (data?.ok) setLeads(data.leads);
+    else setLeadsFailed(true);
+  }, []);
+
+  useEffect(() => {
+    if (!supabaseReady || !isAuthorizedAdmin) return;
+    setLeadsSeenAt(readLeadsSeenAt());
+    void loadLeads();
+  }, [supabaseReady, isAuthorizedAdmin, loadLeads]);
+
   // Carrega dados REAIS do Supabase quando logada como admin em produção;
   // caso contrário, sincroniza dados de demonstração via localStorage/BroadcastChannel.
   useEffect(() => {
@@ -429,6 +471,7 @@ export function AdminContent() {
               clinical_status: string;
               created_at: string;
               admin_notes?: string | null;
+              delivery_due_at?: string | null;
               profiles?:
                 | { full_name?: string; email?: string; whatsapp?: string }
                 | Array<{ full_name?: string; email?: string; whatsapp?: string }>;
@@ -470,6 +513,7 @@ export function AdminContent() {
                 amountCents: row.final_amount_cents ?? 0,
                 clinicalStatus: status,
                 createdAt: row.created_at,
+                deliveryDueAt: row.delivery_due_at ?? null,
                 notes: row.admin_notes ?? "",
               };
             });
@@ -1382,6 +1426,15 @@ export function AdminContent() {
     });
   };
 
+  const newLeadsCount = (leads ?? []).filter(
+    (l) => new Date(l.created_at).getTime() > leadsSeenAt
+  ).length;
+  // Entregas atrasadas ou que vencem nas próximas 24 horas.
+  const dueSoonCount = patients.filter(
+    (p) =>
+      p.deliveryDueAt && new Date(p.deliveryDueAt).getTime() < Date.now() + 24 * 60 * 60 * 1000
+  ).length;
+
   const navGroups: PanelNavGroup<AdminTab>[] = [
     {
       label: "Atendimento",
@@ -1426,6 +1479,14 @@ export function AdminContent() {
             "Pedidos fora das consultas incluídas nos planos. Aprove informando o valor, combine o dia pela conversa e registre o horário: o paciente vê tudo no painel dele, sem poder alterar.",
           icon: CalendarPlus,
           alerts: extraRequestsCount,
+        },
+        {
+          id: "leads",
+          label: "Contatos do site",
+          title: "Contatos do site",
+          subtitle: "Quem escreveu pelo formulário ou baixou um guia gratuito.",
+          icon: Inbox,
+          alerts: newLeadsCount,
         },
         {
           id: "documents",
@@ -1498,6 +1559,14 @@ export function AdminContent() {
     openSwapRequests > 0 && {
       label: `${openSwapRequests} comentário(s) na dieta`,
       onOpen: () => goToTab("diet"),
+    },
+    dueSoonCount > 0 && {
+      label: `${dueSoonCount} plano(s) para entregar até amanhã`,
+      onOpen: () => goToTab("patients"),
+    },
+    newLeadsCount > 0 && {
+      label: `${newLeadsCount} contato(s) novo(s) pelo site`,
+      onOpen: () => goToTab("leads"),
     },
     extraRequestsCount > 0 && {
       label: `${extraRequestsCount} pedido(s) de consulta avulsa`,
@@ -1698,6 +1767,7 @@ export function AdminContent() {
                       <p className="mt-0.5 text-xs text-ink-600">
                         {pat.email} · Pedido #{pat.orderId}
                       </p>
+                      {pat.deliveryDueAt && <DeliveryDue iso={pat.deliveryDueAt} />}
                       {pat.notes && (
                         <p className="mt-1 text-xs italic text-ink-700">
                           {pat.notes}
@@ -2099,6 +2169,7 @@ export function AdminContent() {
             patients={patients}
             initialOrderId={dietOrderId}
             onFlashSuccess={flashSuccess}
+            onFlashError={flashError}
           />
         )}
 
@@ -2115,6 +2186,15 @@ export function AdminContent() {
         {/* ABA 5: ESTÚDIO DE AGENDA & REGRAS PERSONALIZÁVEIS */}
         {activeTab === "agenda" && (
           <AdminAgendaStudio patients={patients} onFlashSuccess={flashSuccess} onFlashError={flashError} />
+        )}
+
+        {activeTab === "leads" && (
+          <AdminLeads
+            leads={leads}
+            failed={leadsFailed}
+            onRetry={() => void loadLeads()}
+            onSeen={setLeadsSeenAt}
+          />
         )}
 
         {/* ABA 5B: CONSULTAS AVULSAS (fora dos planos) */}

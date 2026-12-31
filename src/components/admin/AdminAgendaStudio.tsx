@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Calendar,
   CalendarOff,
@@ -12,8 +12,10 @@ import {
   Trash2,
   Video,
 } from "lucide-react";
+import { parseCalLink } from "@/lib/calcom";
 import {
   buildGoogleCalendarUrl,
+  type AdminAppointment,
   type AdminPatientRecord,
 } from "@/lib/portal-store";
 import {
@@ -23,6 +25,7 @@ import {
   type AgendaConfigState,
   type ManualAgendaEntry,
 } from "@/lib/studio-store";
+import { isSupabaseConfigured } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
 const WEEKDAYS = [
@@ -51,13 +54,56 @@ interface AdminAgendaStudioProps {
   onFlashError?: (msg: string) => void;
 }
 
+const SOURCE_LABEL: Record<AdminAppointment["source"], string | null> = {
+  calcom: "Marcada pelo Cal.com",
+  extra: "Consulta avulsa",
+  panel: null,
+};
+
+/** "https://meet.google.com/" sem o código da sala não leva a lugar nenhum. */
+function isEmptyMeetLink(url: string): boolean {
+  return /^https:\/\/meet\.google\.com\/?$/.test(url);
+}
+
+/** Demonstração (sem Supabase): a lista fica nas configurações, só neste navegador. */
+function toDemoAppointment(entry: ManualAgendaEntry): AdminAppointment {
+  return {
+    id: entry.id,
+    orderId: "",
+    source: "panel",
+    patientName: entry.patientName,
+    patientEmail: entry.patientEmail,
+    patientWhatsapp: entry.patientWhatsapp ?? "",
+    planName: entry.planName,
+    consultationNumber: entry.consultationNumber,
+    scheduledAt: entry.scheduledAt,
+    meetingUrl: entry.meetingUrl,
+    status: entry.status,
+    notes: entry.notes,
+  };
+}
+
 export function AdminAgendaStudio({
   patients,
   onFlashSuccess,
   onFlashError,
 }: AdminAgendaStudioProps) {
+  const isLive = isSupabaseConfigured();
   const [config, setConfig] = useState<AgendaConfigState>(DEFAULT_AGENDA_CONFIG);
   const [saving, setSaving] = useState(false);
+  const [liveList, setLiveList] = useState<AdminAppointment[] | null>(null);
+  const [listFailed, setListFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  // Fora da demonstração, só entra quem tem consulta no plano; as outras usam a avulsa.
+  const bookable = isLive
+    ? patients.filter(
+        (p) => p.planSlug !== "start-nutri" && p.clinicalStatus !== "awaiting_payment"
+      )
+    : patients;
+  const appointments = isLive
+    ? (liveList ?? [])
+    : config.appointments.map(toDemoAppointment);
 
   // Bloqueio de data / férias
   const [blockDate, setBlockDate] = useState("");
@@ -84,6 +130,47 @@ export function AdminAgendaStudio({
       }
     });
   }, []);
+
+  const loadAppointments = useCallback(async () => {
+    const res = await fetch("/api/admin/appointments").catch(() => null);
+    const data = res?.ok ? await res.json().catch(() => null) : null;
+    setListFailed(!data?.ok);
+    if (data?.ok) setLiveList(data.appointments);
+  }, []);
+
+  useEffect(() => {
+    if (isLive) void loadAppointments();
+  }, [isLive, loadAppointments]);
+
+  /** Envia a mudança e só mostra sucesso quando o servidor confirma. */
+  const sendChange = async (method: "PUT" | "PATCH", payload: object, success: string) => {
+    setBusy(true);
+    const res = await fetch("/api/admin/appointments", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }).catch(() => null);
+    const data = await res?.json().catch(() => null);
+    setBusy(false);
+    if (!res?.ok || !data?.ok) {
+      onFlashError?.(data?.error ?? "Sem resposta do servidor. Confira a conexão e tente de novo.");
+      return false;
+    }
+    onFlashSuccess(success);
+    void loadAppointments();
+    return true;
+  };
+
+  const handleSaveRules = () => {
+    const badLink = [config.calLc30Url, config.calLc60Url].find(
+      (url) => url.trim() && !parseCalLink(url)
+    );
+    if (badLink) {
+      onFlashError?.("O link do Cal.com precisa começar com https://cal.com/. Confira e salve de novo.");
+      return;
+    }
+    persist(config, "Configurações da agenda salvas com sucesso!");
+  };
 
   const persist = async (next: AgendaConfigState, msg: string) => {
     setSaving(true);
@@ -123,11 +210,37 @@ export function AdminAgendaStudio({
     persist(next, "Data bloqueada na agenda!");
   };
 
-  const handleCreateManualBooking = (e: React.FormEvent) => {
+  const handleCreateManualBooking = async (e: React.FormEvent) => {
     e.preventDefault();
-    const pat = patients.find((p) => p.id === selPatientId) ?? patients[0];
+    const pat = bookable.find((p) => p.id === selPatientId) ?? bookable[0];
     if (!pat || !bookingDate || !bookingTime) return;
     const iso = new Date(`${bookingDate}T${bookingTime}:00`).toISOString();
+    const blocked = config.blockedDates.find((b) => b.date === bookingDate);
+    if (
+      blocked &&
+      !window.confirm(`Este dia está bloqueado (${blocked.reason}). Marcar mesmo assim?`)
+    ) {
+      return;
+    }
+
+    if (isLive) {
+      const room = [bookingMeetUrl, config.meetingFallbackUrl]
+        .map((url) => url.trim())
+        .find((url) => url && !isEmptyMeetLink(url));
+      const saved = await sendChange(
+        "PUT",
+        {
+          orderId: pat.orderId,
+          consultationNumber: bookingConsultNum,
+          scheduledAt: iso,
+          meetingUrl: room,
+        },
+        `Consulta de ${pat.fullName} marcada. Ela já aparece na Área do Paciente.`
+      );
+      if (saved) setShowNewBooking(false);
+      return;
+    }
+
     const entry: ManualAgendaEntry = {
       id: `ag-${Date.now().toString(36)}`,
       patientName: pat.fullName,
@@ -154,6 +267,12 @@ export function AdminAgendaStudio({
     id: string,
     status: ManualAgendaEntry["status"]
   ) => {
+    if (isLive) {
+      if (status === "completed") {
+        void sendChange("PATCH", { id, action: "complete" }, "Consulta concluída.");
+      }
+      return;
+    }
     const next: AgendaConfigState = {
       ...config,
       appointments: config.appointments.map((a) =>
@@ -164,6 +283,12 @@ export function AdminAgendaStudio({
   };
 
   const handleRemoveBooking = (id: string) => {
+    if (isLive) {
+      if (window.confirm("Cancelar esta consulta? A paciente recebe um e-mail e pode marcar outro horário.")) {
+        void sendChange("PATCH", { id, action: "cancel" }, "Consulta cancelada.");
+      }
+      return;
+    }
     if (!window.confirm("Remover este agendamento da lista?")) return;
     const next: AgendaConfigState = {
       ...config,
@@ -189,9 +314,7 @@ export function AdminAgendaStudio({
           <button
             type="button"
             disabled={saving}
-            onClick={() =>
-              persist(config, "Configurações da agenda salvas com sucesso!")
-            }
+            onClick={handleSaveRules}
             className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-5 py-2.5 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase shadow-soft hover:bg-wine-800"
           >
             <Save className="h-3.5 w-3.5" />
@@ -400,7 +523,7 @@ export function AdminAgendaStudio({
           </div>
           <div className="sm:col-span-3">
             <label className="text-[11px] font-bold text-wine-900">
-              Instrução Automática de Pré-Consulta (exibida ao paciente)
+              Instrução de Pré-Consulta (aparece na agenda da paciente)
             </label>
             <textarea
               rows={2}
@@ -415,6 +538,11 @@ export function AdminAgendaStudio({
             />
           </div>
         </div>
+
+        <p className="mt-3 rounded-2xl bg-cream-50 px-4 py-3 text-xs leading-relaxed text-ink-700">
+          <strong>Com o Cal.com ligado</strong>, os horários livres, os intervalos e as folgas vêm do próprio Cal.com: configure lá também.{" "}
+          <strong>Sem o Cal.com</strong>, a paciente vê estes dias e horários e combina com você pelo WhatsApp; depois você marca a consulta abaixo.
+        </p>
 
         {/* BLOQUEIO DE DATAS / FÉRIAS / FERIADOS */}
         <div className="mt-5 border-t border-cream-200 pt-4">
@@ -485,10 +613,10 @@ export function AdminAgendaStudio({
           <div>
             <h3 className="flex items-center gap-2 font-display text-2xl font-medium text-wine-900">
               <Calendar className="h-5 w-5 text-wine-700" />
-              Consultas Agendadas ({config.appointments.length})
+              Consultas Agendadas ({appointments.length})
             </h3>
             <p className="text-xs text-ink-500">
-              Visão exclusiva da Dra. Letícia — agende manualmente, mude status ou envie lembrete no WhatsApp.
+              É a mesma lista que a paciente vê na área dela: o que você marca aqui aparece lá, e as reservas do Cal.com entram sozinhas.
             </p>
           </div>
           <button
@@ -507,11 +635,15 @@ export function AdminAgendaStudio({
             className="mt-4 grid gap-3 rounded-2xl border border-wine-900/15 bg-cream-50 p-4 sm:grid-cols-3"
           >
             <select
+              aria-label="Paciente"
               value={selPatientId}
               onChange={(e) => setSelPatientId(e.target.value)}
               className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs font-semibold"
             >
-              {patients.map((p) => (
+              {bookable.length === 0 && (
+                <option value="">Nenhuma paciente com consulta no plano</option>
+              )}
+              {bookable.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.fullName} ({p.planName})
                 </option>
@@ -520,6 +652,7 @@ export function AdminAgendaStudio({
             <input
               type="date"
               required
+              aria-label="Dia da consulta"
               value={bookingDate}
               onChange={(e) => setBookingDate(e.target.value)}
               className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
@@ -527,6 +660,7 @@ export function AdminAgendaStudio({
             <input
               type="time"
               required
+              aria-label="Horário da consulta"
               value={bookingTime}
               onChange={(e) => setBookingTime(e.target.value)}
               className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
@@ -537,6 +671,7 @@ export function AdminAgendaStudio({
               max={10}
               value={bookingConsultNum}
               onChange={(e) => setBookingConsultNum(Number(e.target.value) || 1)}
+              aria-label="Número da consulta"
               placeholder="Consulta nº"
               className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
             />
@@ -544,16 +679,19 @@ export function AdminAgendaStudio({
               type="url"
               value={bookingMeetUrl}
               onChange={(e) => setBookingMeetUrl(e.target.value)}
+              aria-label="Link da videochamada"
               placeholder="Link Google Meet"
               className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
             />
-            <input
-              type="text"
-              value={bookingNotes}
-              onChange={(e) => setBookingNotes(e.target.value)}
-              placeholder="Observação clínica"
-              className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
-            />
+            {!isLive && (
+              <input
+                type="text"
+                value={bookingNotes}
+                onChange={(e) => setBookingNotes(e.target.value)}
+                placeholder="Observação clínica"
+                className="rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs"
+              />
+            )}
             <div className="flex justify-end gap-2 sm:col-span-3">
               <button
                 type="button"
@@ -564,7 +702,8 @@ export function AdminAgendaStudio({
               </button>
               <button
                 type="submit"
-                className="rounded-full bg-wine-900 px-5 py-2 text-xs font-bold text-cream-50 uppercase"
+                disabled={busy || bookable.length === 0}
+                className="rounded-full bg-wine-900 px-5 py-2 text-xs font-bold text-cream-50 uppercase disabled:opacity-50"
               >
                 Confirmar Agendamento
               </button>
@@ -573,14 +712,29 @@ export function AdminAgendaStudio({
         )}
 
         <div className="mt-4 space-y-3">
-          {config.appointments.length === 0 ? (
+          {isLive && listFailed ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-xs text-red-900">
+              <p>Não foi possível carregar as consultas.</p>
+              <button
+                type="button"
+                onClick={() => void loadAppointments()}
+                className="mt-2 font-bold underline"
+              >
+                Tentar de novo
+              </button>
+            </div>
+          ) : isLive && !liveList ? (
+            <p className="p-6 text-center text-xs text-ink-500">Carregando consultas...</p>
+          ) : appointments.length === 0 ? (
             <p className="rounded-2xl border border-dashed border-cream-300 bg-cream-50/50 p-6 text-center text-xs text-ink-500">
-              Nenhuma consulta manual cadastrada ainda. Clique em &ldquo;Agendar Consulta Manual&rdquo; acima ou conecte o Cal.com para sincronização automática!
+              Nenhuma consulta marcada ainda. Clique em &ldquo;Agendar Consulta Manual&rdquo; acima ou preencha os links do Cal.com para a paciente marcar sozinha.
             </p>
           ) : (
-            config.appointments.map((ag) => {
+            appointments.map((ag) => {
               const dt = new Date(ag.scheduledAt);
               const badge = STATUS_BADGE[ag.status];
+              const editable = !isLive || (ag.source === "panel" && ag.status === "scheduled");
+              const canComplete = !isLive || (ag.source !== "extra" && ag.status === "scheduled");
               return (
                 <div
                   key={ag.id}
@@ -602,13 +756,17 @@ export function AdminAgendaStudio({
                         {dt.toLocaleTimeString("pt-BR", {
                           hour: "2-digit",
                           minute: "2-digit",
-                        })}{" "}
-                        ({ag.durationMin} min)
+                        })}
                       </span>
+                      {SOURCE_LABEL[ag.source] && (
+                        <span className="text-[10.5px] font-semibold text-ink-500">
+                          {SOURCE_LABEL[ag.source]}
+                        </span>
+                      )}
                     </div>
                     <p className="mt-1 font-display text-xl font-medium text-wine-900">
-                      {ag.patientName} · {ag.planName} (Consulta #
-                      {ag.consultationNumber})
+                      {ag.patientName} · {ag.planName}
+                      {ag.consultationNumber ? ` (Consulta #${ag.consultationNumber})` : ""}
                     </p>
                     {ag.notes && (
                       <p className="text-xs text-ink-600">{ag.notes}</p>
@@ -616,39 +774,54 @@ export function AdminAgendaStudio({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <select
-                      value={ag.status}
-                      onChange={(e) =>
-                        handleUpdateBookingStatus(
-                          ag.id,
-                          e.target.value as ManualAgendaEntry["status"]
-                        )
-                      }
-                      className="rounded-full border border-cream-300 bg-white px-3 py-1.5 text-[11px] font-semibold"
-                    >
-                      <option value="scheduled">Agendada</option>
-                      <option value="completed">Concluída</option>
-                      <option value="rescheduled">Reagendada</option>
-                      <option value="cancelled">Cancelada</option>
-                    </select>
+                    {isLive ? (
+                      canComplete && (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleUpdateBookingStatus(ag.id, "completed")}
+                          className="rounded-full border border-cream-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-wine-900 hover:bg-cream-100 disabled:opacity-50"
+                        >
+                          Marcar como concluída
+                        </button>
+                      )
+                    ) : (
+                      <select
+                        value={ag.status}
+                        onChange={(e) =>
+                          handleUpdateBookingStatus(
+                            ag.id,
+                            e.target.value as ManualAgendaEntry["status"]
+                          )
+                        }
+                        className="rounded-full border border-cream-300 bg-white px-3 py-1.5 text-[11px] font-semibold"
+                      >
+                        <option value="scheduled">Agendada</option>
+                        <option value="completed">Concluída</option>
+                        <option value="rescheduled">Reagendada</option>
+                        <option value="cancelled">Cancelada</option>
+                      </select>
+                    )}
 
-                    <a
-                      href={ag.meetingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full bg-wine-900 px-3 py-1.5 text-[10px] font-bold text-cream-50 uppercase hover:bg-wine-800"
-                    >
-                      <Video className="h-3 w-3" />
-                      Meet
-                    </a>
+                    {ag.meetingUrl && (
+                      <a
+                        href={ag.meetingUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 rounded-full bg-wine-900 px-3 py-1.5 text-[10px] font-bold text-cream-50 uppercase hover:bg-wine-800"
+                      >
+                        <Video className="h-3 w-3" />
+                        Meet
+                      </a>
+                    )}
 
                     <a
                       href={buildGoogleCalendarUrl({
                         title: `Consulta ${ag.planName} — ${ag.patientName}`,
                         startIso: ag.scheduledAt,
-                        durationMinutes: ag.durationMin,
-                        details: `Consulta #${ag.consultationNumber} (${ag.patientEmail}). Sala: ${ag.meetingUrl}`,
-                        location: ag.meetingUrl,
+                        durationMinutes: config.defaultDurationMin,
+                        details: `${ag.planName} (${ag.patientEmail}). Sala: ${ag.meetingUrl ?? "a combinar"}`,
+                        location: ag.meetingUrl ?? "Google Meet",
                       })}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -660,7 +833,7 @@ export function AdminAgendaStudio({
                     {ag.patientWhatsapp && (
                       <a
                         href={`https://wa.me/${ag.patientWhatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(
-                          `Olá ${ag.patientName}! Lembrando da nossa consulta ${ag.planName} em ${dt.toLocaleDateString("pt-BR")} às ${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}. Link Google Meet: ${ag.meetingUrl}`
+                          `Olá ${ag.patientName}! Lembrando da nossa consulta ${ag.planName} em ${dt.toLocaleDateString("pt-BR")} às ${dt.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}.${ag.meetingUrl ? ` Link da videochamada: ${ag.meetingUrl}` : ""}`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -671,13 +844,21 @@ export function AdminAgendaStudio({
                       </a>
                     )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveBooking(ag.id)}
-                      className="rounded-lg p-1.5 text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                    {editable && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleRemoveBooking(ag.id)}
+                        aria-label={
+                          isLive
+                            ? `Cancelar consulta de ${ag.patientName}`
+                            : `Remover consulta de ${ag.patientName}`
+                        }
+                        className="rounded-lg p-1.5 text-red-700 hover:bg-red-50 disabled:opacity-50"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdminApiContext } from "@/lib/admin-auth-server";
+import { resolveDeliveryDue } from "@/lib/delivery-due";
+import { provisionPaidOrder } from "@/lib/order-provisioning";
 
 const createPatientSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
@@ -23,7 +25,7 @@ export async function GET() {
   const { data, error } = await ctx.admin
     .from("orders")
     .select(
-      "id, user_id, final_amount_cents, clinical_status, created_at, admin_notes, profiles(full_name, email, whatsapp), plans(slug, name)"
+      "id, user_id, final_amount_cents, clinical_status, created_at, admin_notes, delivery_due_at, profiles(full_name, email, whatsapp), plans(slug, name), appointments(status, scheduled_at)"
     )
     .order("created_at", { ascending: false })
     .limit(100);
@@ -32,7 +34,16 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: "Erro ao listar pacientes." }, { status: 500 });
   }
 
-  return NextResponse.json({ ok: true, mode: "live", patients: data ?? [] });
+  const patients = (data ?? []).map(({ appointments, ...row }) => ({
+    ...row,
+    delivery_due_at: resolveDeliveryDue({
+      clinicalStatus: row.clinical_status,
+      storedDueAt: row.delivery_due_at,
+      appointments: appointments ?? [],
+    }),
+  }));
+
+  return NextResponse.json({ ok: true, mode: "live", patients });
 }
 
 export async function POST(request: Request) {
@@ -121,7 +132,7 @@ export async function POST(request: Request) {
 
   const { data: planRow } = await ctx.admin
     .from("plans")
-    .select("id, name")
+    .select("id, name, consultations_count")
     .eq("slug", input.planSlug)
     .single();
 
@@ -146,6 +157,27 @@ export async function POST(request: Request) {
 
   if (orderErr || !order) {
     return NextResponse.json({ ok: false, error: "Erro ao criar pedido do paciente." }, { status: 500 });
+  }
+
+  // Mesmo que o webhook do Asaas faz num pagamento pelo site: libera anamnese,
+  // vagas de consulta (sem elas o agendamento não se liga ao pedido) e fatura.
+  try {
+    await provisionPaidOrder(ctx.admin, {
+      orderId: order.id,
+      userId,
+      planName: planRow.name,
+      consultationsCount: planRow.consultations_count ?? 0,
+      amountCents: input.amountCents,
+      verifiedByNutritionist: true,
+    });
+  } catch (err) {
+    // Desfaz o pedido para não sobrar um cadastro sem anamnese ou consultas.
+    console.error("[admin-patients] falha ao liberar o pedido", err);
+    await ctx.admin.from("orders").delete().eq("id", order.id);
+    return NextResponse.json(
+      { ok: false, error: "Não foi possível concluir o cadastro. Tente de novo." },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json({ ok: true, mode: "live", orderId: order.id, userId });

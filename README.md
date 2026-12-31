@@ -81,9 +81,10 @@ No GitHub, o workflow `.github/workflows/e2e.yml` roda os testes a cada commit e
 ## Agendamento de Consultas e Webhook (Cal.com + Google Meet)
 
 1. Crie uma conta gratuita em [cal.com](https://cal.com) conectada ao Google Calendar / Google Meet da Dra. Letícia.
-2. Crie dois tipos de evento (50–60 min) e coloque as URLs em `NEXT_PUBLIC_CAL_LC30_URL` e `NEXT_PUBLIC_CAL_LC60_URL` no `.env.local`.
+2. Crie dois tipos de evento (50–60 min) e coloque as URLs em `NEXT_PUBLIC_CAL_LC30_URL` e `NEXT_PUBLIC_CAL_LC60_URL` no `.env.local`, ou cole os links em **Agenda e regras** no painel (se os dois existirem, vale o do servidor).
 3. Em **Settings → Developer → Webhooks** no Cal.com, cadastre `https://SEU_DOMINIO/api/webhooks/calcom`, selecione `BOOKING_CREATED`, `BOOKING_RESCHEDULED`, `BOOKING_CANCELLED` e `MEETING_ENDED`, e configure o **Secret** com o mesmo valor de `CAL_WEBHOOK_SECRET`.
-4. Sem essas URLs preenchidas, a aba **Agendar Consulta** em `/paciente` funciona com um simulador interativo de datas/horários para testes locais e preview.
+   Este passo é obrigatório: sem ele a reserva existe no Cal.com, mas não aparece no painel nem para a paciente.
+4. Sem essas URLs, a paciente combina o horário pelo WhatsApp e a Dra. Letícia marca a consulta em **Agenda e regras**. O calendário simulado só aparece no Modo Demonstração (sem Supabase).
 
 ## Identidade Visual Extraída do PDF Oficial
 

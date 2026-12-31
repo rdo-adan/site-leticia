@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { sendTransactionalEmail } from "@/lib/email-resend";
+import { notifyAdmin } from "@/lib/admin-notify";
 import { checkRateLimit, escapeHtml, getClientIp } from "@/lib/security";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -133,17 +133,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Erro ao enviar comentário." }, { status: 500 });
   }
 
-  const adminNotify = process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
-  if (adminNotify) {
-    const safeAuthor = escapeHtml(authorName);
-    const safeTag = escapeHtml(parsed.data.tag);
-    const safeMsg = escapeHtml(parsed.data.message);
-    await sendTransactionalEmail({
-      to: adminNotify,
-      subject: `Novo comentário na dieta — ${authorName}`,
-      html: `<p><strong>${safeAuthor}</strong> deixou um comentário (${safeTag}):</p><blockquote>${safeMsg}</blockquote><p>Responda e ajuste a dieta em tempo real no Consultório Digital.</p>`,
-    });
-  }
+  await notifyAdmin(admin, "onNewDietComment", {
+    subject: `Novo comentário na dieta — ${authorName}`,
+    html: `<p><strong>${escapeHtml(authorName)}</strong> deixou um comentário (${escapeHtml(parsed.data.tag)}):</p><blockquote>${escapeHtml(parsed.data.message)}</blockquote><p>Responda e ajuste a dieta em tempo real no Consultório Digital.</p>`,
+  });
 
   return NextResponse.json({
     ok: true,
