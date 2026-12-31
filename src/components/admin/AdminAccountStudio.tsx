@@ -446,19 +446,6 @@ export function AdminAccountStudio({
               </div>
               <div>
                 <label className="text-[10.5px] font-bold text-wine-900">
-                  Link DietSystem
-                </label>
-                <input
-                  type="url"
-                  value={brand.dietsystemUrl}
-                  onChange={(e) =>
-                    setBrand((b) => ({ ...b, dietsystemUrl: e.target.value }))
-                  }
-                  className="mt-1 w-full rounded-xl border border-cream-300 px-3 py-2 text-xs"
-                />
-              </div>
-              <div>
-                <label className="text-[10.5px] font-bold text-wine-900">
                   LinkedIn
                 </label>
                 <input

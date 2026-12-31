@@ -719,9 +719,9 @@ export const DEFAULT_MATERIALS: MaterialItem[] = [
     allowedPlans: ["start-nutri", "lc30", "lc60"],
     readTimeMinutes: 10,
     pagesLabel: {
-      "pt-BR": "PDF Exclusivo · Guia do App",
-      "en-US": "Exclusive PDF · App Guide",
-      "es-ES": "PDF Exclusivo · Guía de la App",
+      "pt-BR": "PDF Exclusivo · Guia de Trocas",
+      "en-US": "Exclusive PDF · Swaps Guide",
+      "es-ES": "PDF Exclusivo · Guía de Intercambios",
     },
     formatBadge: {
       "pt-BR": "Material de Apoio",
@@ -729,22 +729,22 @@ export const DEFAULT_MATERIALS: MaterialItem[] = [
       "es-ES": "Material de Apoyo",
     },
     category: {
-      "pt-BR": "Aplicativo DietSystem",
-      "en-US": "DietSystem App",
-      "es-ES": "Aplicación DietSystem",
+      "pt-BR": "Substituições",
+      "en-US": "Food swaps",
+      "es-ES": "Equivalencias",
     },
     title: {
-      "pt-BR": "Manual de Substituições Inteligentes no DietSystem",
-      "en-US": "Smart Food-Swaps Manual for DietSystem",
-      "es-ES": "Manual de Equivalencias Inteligentes en DietSystem",
+      "pt-BR": "Manual de Substituições Inteligentes",
+      "en-US": "Smart Food-Swaps Manual",
+      "es-ES": "Manual de Equivalencias Inteligentes",
     },
     description: {
       "pt-BR":
-        "Como navegar pelas listas de equivalência do aplicativo para variar o cardápio todos os dias sem comprometer proteínas, calorias ou resposta metabólica.",
+        "Como navegar pelas listas de substituição do seu plano para variar o cardápio todos os dias sem comprometer proteínas, calorias ou resposta metabólica.",
       "en-US":
-        "How to navigate the app’s food-swap lists to enjoy daily menu variety without compromising protein targets, calories, or metabolic balance.",
+        "How to navigate your plan’s food-swap lists to enjoy daily menu variety without compromising protein targets, calories, or metabolic balance.",
       "es-ES":
-        "Cómo utilizar las listas de equivalencias de la app para variar tus comidas cada día sin alterar proteínas, calorías ni respuesta metabólica.",
+        "Cómo utilizar las listas de equivalencias de tu plan para variar tus comidas cada día sin alterar proteínas, calorías ni respuesta metabólica.",
     },
     includedTopics: {
       "pt-BR": [

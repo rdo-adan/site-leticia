@@ -9,7 +9,7 @@ export const metadata = {
     "Como a Dra. Letícia Cabeça coleta, usa e protege seus dados pessoais e de saúde, de acordo com a LGPD (Lei 13.709/2018).",
 };
 
-const UPDATED_AT = "11 de dezembro de 2026";
+const UPDATED_AT = "31 de dezembro de 2026";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -113,7 +113,6 @@ export default function PrivacidadePage() {
               <li><strong>Cal.com</strong>: agendamento das consultas por vídeo.</li>
               <li><strong>Resend</strong>: envio de e-mails de confirmação.</li>
               <li><strong>Google (Gemini)</strong>: pré-análise das fotos, quando usada.</li>
-              <li><strong>{SITE_CONFIG.deliveryAppName}</strong>: aplicativo de entrega do plano alimentar.</li>
               <li>
                 <strong>Google e Meta (anúncios)</strong>: apenas dados de navegação, e só se você aceitar os
                 cookies.

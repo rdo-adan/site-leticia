@@ -198,7 +198,7 @@ export const DEFAULT_NEWS_FEED: NewsFeedState = {
       title: "Agenda aberta para acompanhamentos LC30 e LC60",
       subtitle:
         "Novos horários disponíveis para consulta clínica por videochamada com avaliação metabólica completa.",
-      body: "Abrimos a nova janela de atendimento online com acompanhamento individualizado via Google Meet, liberação do plano em até 48h no aplicativo DietSystem e suporte direto pelo WhatsApp.",
+      body: "Abrimos a nova janela de atendimento online com acompanhamento individualizado via Google Meet, liberação do plano em até 48h na Área do Paciente e suporte direto pelo WhatsApp.",
       bullets: [
         "Consulta aprofundada de 50 a 60 minutos ao vivo",
         "Avaliação corporal com protocolos oficiais US Navy + Deurenberg",
@@ -220,7 +220,7 @@ export const DEFAULT_NEWS_FEED: NewsFeedState = {
           title: "New spots open for LC30 & LC60 nutrition programs",
           subtitle:
             "Fresh live video consultation slots with complete metabolic and clinical assessment.",
-          body: "We have opened new online consultation windows via Google Meet, with individualized nutrition plans delivered within 48h in the DietSystem app and direct WhatsApp support.",
+          body: "We have opened new online consultation windows via Google Meet, with individualized nutrition plans delivered within 48h in your Patient Area and direct WhatsApp support.",
           bullets: [
             "50–60 min live clinical consultation via video call",
             "Body composition tracking using US Navy & Deurenberg protocols",
@@ -233,7 +233,7 @@ export const DEFAULT_NEWS_FEED: NewsFeedState = {
           title: "Agenda abierta para seguimientos LC30 y LC60",
           subtitle:
             "Nuevos horarios disponibles para consulta clínica por videollamada con evaluación metabólica completa.",
-          body: "Abrimos nueva ventana de atención online por Google Meet, entrega del plan en hasta 48h en la app DietSystem y soporte directo por WhatsApp.",
+          body: "Abrimos nueva ventana de atención online por Google Meet, entrega del plan en hasta 48h en tu Área de Paciente y soporte directo por WhatsApp.",
           bullets: [
             "Consulta clínica en vivo de 50 a 60 minutos",
             "Evaluación corporal con protocolos oficiales US Navy y Deurenberg",
@@ -517,7 +517,6 @@ export interface BrandProfileConfig {
   linkedinUrl: string;
   orcidUrl: string;
   lattesUrl: string;
-  dietsystemUrl: string;
   notifications: {
     onNewPayment: boolean;
     onNewAnamnesis: boolean;
@@ -550,7 +549,6 @@ export const DEFAULT_BRAND_PROFILE: BrandProfileConfig = {
   linkedinUrl: "https://www.linkedin.com/in/leticia-cabeca/",
   orcidUrl: "https://orcid.org/0000-0002-9303-8643",
   lattesUrl: "http://lattes.cnpq.br/6167587016731433",
-  dietsystemUrl: "https://dietsystem.com.br",
   notifications: {
     onNewPayment: true,
     onNewAnamnesis: true,

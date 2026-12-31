@@ -156,7 +156,7 @@ const STATUS_LABELS: Record<AdminPatientRecord["clinicalStatus"], string> = {
   awaiting_anamnesis: "Aguardando anamnese",
   awaiting_schedule: "Aguardando agendamento",
   in_preparation: "Em elaboração",
-  delivered_dietsystem: "Liberado no DietSystem",
+  delivered_dietsystem: "Dieta liberada",
   completed: "Concluído",
 };
 

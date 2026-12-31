@@ -282,7 +282,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP3Prefix: "Seja no ",
       approachP3Mid: " ou no acompanhamento por videochamada (",
       approachP3Suffix:
-        "), você recebe seu plano individualizado com substituições no app DietSystem para evoluir com segurança e constância.",
+        "), você recebe seu plano individualizado com substituições na Área do Paciente para evoluir com segurança e constância.",
       approachCta: "Conheça minha trajetória e Lattes",
       resultsEyebrow: "Resultados",
       resultsTitle:
@@ -323,7 +323,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         },
         {
           number: "2",
-          title: "Plano flexível no app DietSystem",
+          title: "Plano flexível, sempre à mão",
           description:
             "Cardápio estruturado para o seu gosto e orçamento, com lista completa de substituições sempre à mão no celular.",
         },
@@ -363,9 +363,9 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "No Start Nutri, elaboro seu plano em até 5 dias úteis. No LC30 e LC60, realizamos a consulta ao vivo (50–60 min) por videochamada.",
         },
         {
-          title: "Plano no DietSystem + evolução",
+          title: "Plano online + evolução",
           description:
-            "Seu plano, lista de substituições e materiais ficam liberados no app DietSystem (em até 48h após a consulta no LC30/LC60) com acompanhamento.",
+            "Seu plano, lista de substituições e materiais ficam liberados na Área do Paciente (em até 48h após a consulta no LC30/LC60) com acompanhamento.",
         },
       ],
       nutrilhaEyebrow: "Inovação · Ecossistema",
@@ -373,7 +373,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: o próximo passo do acompanhamento nutricional",
       nutrilhaSlogan: "“Cada refeição, um passo.”",
       nutrilhaIntro:
-        "Além do atendimento clínico (hoje entregue pelo app DietSystem), sou cofundadora da Nutrilha, uma plataforma tecnológica em desenvolvimento para transformar a constância diária entre nutricionistas e pacientes.",
+        "Além do atendimento clínico, sou cofundadora da Nutrilha, uma plataforma tecnológica em desenvolvimento para transformar a constância diária entre nutricionistas e pacientes.",
       nutrilhaForPatientsTitle: "Para meus pacientes",
       nutrilhaForPatientsBody:
         "Em breve, você terá uma experiência ainda mais próxima: plano alimentar, check-ins diários, evolução contínua e acompanhamento centralizado em um só app multiplataforma.",
@@ -389,13 +389,13 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           question: "Qual a diferença entre o Start Nutri, o LC30 e o LC60?",
           answer:
-            "O Start Nutri (R$ 100) é uma consultoria 100% assíncrona (sem videochamada): você responde ao questionário detalhado e recebe seu plano individualizado com substituições no app DietSystem em até 5 dias úteis. O LC30 (R$ 200) inclui 1 consulta online ao vivo por videochamada, plano em até 48h e suporte via WhatsApp por 30 dias. Já o LC60 (R$ 360) é o acompanhamento bimestral completo com 2 consultas (inicial + reavaliação após 30 dias), atualização do plano e suporte via WhatsApp durante todos os 60 dias.",
+            "O Start Nutri (R$ 100) é uma consultoria 100% assíncrona (sem videochamada): você responde ao questionário detalhado e recebe seu plano individualizado com substituições na Área do Paciente em até 5 dias úteis. O LC30 (R$ 200) inclui 1 consulta online ao vivo por videochamada, plano em até 48h e suporte via WhatsApp por 30 dias. Já o LC60 (R$ 360) é o acompanhamento bimestral completo com 2 consultas (inicial + reavaliação após 30 dias), atualização do plano e suporte via WhatsApp durante todos os 60 dias.",
         },
         {
           question:
-            "Como funciona a entrega do plano no aplicativo DietSystem?",
+            "Como recebo meu plano alimentar?",
           answer:
-            "Assim que o plano alimentar fica pronto, você recebe seu acesso individual ao aplicativo DietSystem. Lá ficam organizadas todas as refeições, opções equivalentes na lista de substituições, orientações práticas e materiais complementares para consultar no celular quando precisar.",
+            "Assim que o plano alimentar fica pronto, ele aparece na sua Área do Paciente, aqui no site, com o mesmo e-mail da inscrição. Lá ficam organizadas todas as refeições, opções equivalentes na lista de substituições, orientações práticas e materiais complementares para consultar no celular quando precisar.",
         },
         {
           question:
@@ -429,7 +429,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       eyebrow: "Planos e acompanhamento",
       title: "Escolha o formato ideal para o seu momento",
       subtitle:
-        "Do planejamento alimentar assíncrono ao acompanhamento bimestral por videochamada. Todos entregues no app DietSystem e compatíveis com cupons de desconto.",
+        "Do planejamento alimentar assíncrono ao acompanhamento bimestral por videochamada. Todos entregues na Área do Paciente e compatíveis com cupons de desconto.",
       mostCompleteBadge: "Mais completo",
       paymentHint: "Pix ou cartão",
       contractPrefix: "Contratar",
@@ -448,7 +448,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "Entrega: até 5 dias úteis após o preenchimento do questionário",
           highlights: [
             "Planejamento alimentar individualizado",
-            "Lista de substituições e materiais de apoio no app DietSystem",
+            "Lista de substituições e materiais de apoio na Área do Paciente",
             "Entrega: até 5 dias úteis após o preenchimento do questionário",
           ],
           audiencePoints: [
@@ -465,7 +465,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Autonomia no dia a dia",
               description:
-                "Quem prefere responder a um questionário detalhado e acompanhar tudo pelo app DietSystem.",
+                "Quem prefere responder a um questionário detalhado e acompanhar tudo pela Área do Paciente.",
             },
             {
               title: "Segurança nas escolhas",
@@ -476,7 +476,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Análise completa do questionário detalhado (rotina, preferências, histórico e treinos)",
             "Cálculo e elaboração de plano alimentar individualizado com lista de substituições",
-            "Acesso ao plano e materiais de apoio pelo aplicativo DietSystem",
+            "Acesso ao plano e materiais de apoio pela Área do Paciente",
             "Prazo de entrega: até 5 dias úteis após o preenchimento completo do formulário",
           ],
         },
@@ -486,11 +486,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Atendimento nutricional individualizado por videochamada (duração média de 50 a 60 minutos) com foco em investigação clínica, ajuste de hábitos e estratégia nutricional personalizada.",
           deliverySlaText:
-            "Plano no app DietSystem em até 48h após a consulta",
+            "Plano na Área do Paciente em até 48h após a consulta",
           highlights: [
             "Atendimento por videochamada com foco em investigação clínica",
             "Ajuste de hábitos e estratégia personalizada",
-            "Plano no app DietSystem em até 48h após a consulta",
+            "Plano na Área do Paciente em até 48h após a consulta",
             "Materiais complementares e suporte via WhatsApp por 30 dias",
           ],
           audiencePoints: [
@@ -507,7 +507,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Plano estruturado e prático",
               description:
-                "Quem deseja receber o plano alimentar no app DietSystem em até 48h após a consulta, com clareza para aplicar na rotina.",
+                "Quem deseja receber o plano alimentar na Área do Paciente em até 48h após a consulta, com clareza para aplicar na rotina.",
             },
             {
               title: "Evolução contínua",
@@ -518,7 +518,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Pré-consulta com questionário clínico e guia de avaliação física por fotos/medidas",
             "Consulta online ao vivo (50 a 60 min) para anamnese aprofundada e definição de metas",
-            "Plano alimentar individualizado liberado no aplicativo DietSystem em até 48h após a consulta",
+            "Plano alimentar individualizado liberado na Área do Paciente em até 48h após a consulta",
             "Materiais complementares e suporte via WhatsApp por 30 dias para dúvidas sobre o plano",
           ],
         },
@@ -528,11 +528,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Programa de acompanhamento contínuo com duração de 60 dias, voltado para evolução consistente, ajustes periódicos de estratégia e suporte próximo na adesão ao plano.",
           deliverySlaText:
-            "Plano no app DietSystem em até 48h após cada consulta",
+            "Plano na Área do Paciente em até 48h após cada consulta",
           highlights: [
             "Atendimento por videochamada com foco em investigação clínica",
             "Ajuste de hábitos e estratégia personalizada",
-            "Plano no app DietSystem em até 48h após a consulta",
+            "Plano na Área do Paciente em até 48h após a consulta",
             "Materiais complementares e suporte via WhatsApp por 60 dias",
           ],
           audiencePoints: [
@@ -554,12 +554,12 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Evolução sustentável",
               description:
-                "Quem quer construir mudanças reais e duradouras, com plano no app DietSystem em até 48h e ajustes ao longo do percurso.",
+                "Quem quer construir mudanças reais e duradouras, com plano na Área do Paciente em até 48h e ajustes ao longo do percurso.",
             },
           ],
           includedItems: [
             "2 consultas online ao vivo (consulta inicial + reavaliação e ajuste de rota após 30 dias)",
-            "Avaliação evolutiva por fotos e medidas no aplicativo (30 e 60 dias)",
+            "Avaliação evolutiva por fotos e medidas na Área do Paciente (30 e 60 dias)",
             "Uma atualização do plano alimentar e lista de substituições após 30 dias, conforme sua resposta metabólica e rotina",
             "Suporte direto via WhatsApp durante todo o período de 60 dias para dúvidas e ajustes pontuais",
           ],
@@ -589,8 +589,8 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Suffix:
         " me permite olhar além da superfície: analisar o metabolismo, a absorção real de nutrientes, a resposta glicêmica e os exames bioquímicos com rigor científico.",
       diffP2Prefix:
-        "Mas a ciência só transforma vidas quando cabe na sua rotina. Por isso, cada plano alimentar, entregue de forma organizada no app ",
-      diffP2Bold: "DietSystem",
+        "Mas a ciência só transforma vidas quando cabe na sua rotina. Por isso, cada plano alimentar, entregue de forma organizada na sua ",
+      diffP2Bold: "Área do Paciente",
       diffP2Suffix:
         " com lista de substituições e materiais de apoio, é pensado para gerar constância, prazer em comer bem e resultados sustentáveis.",
       stat1Sub: "Registro 20308",
@@ -661,7 +661,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Atuação Clínica Atual",
           title: "Nutricionista Clínica Online · CRN-7 20308",
-          institution: "Consultório Digital · DietSystem",
+          institution: "Consultório Digital · Atendimento online",
           detail:
             "Atendimentos individualizados (Start Nutri, LC30 e LC60) com foco em emagrecimento, hipertrofia, saúde da mulher e produção de materiais educativos práticos.",
         },
@@ -713,7 +713,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       exclusiveBodyPrefix:
         "Pacientes dos planos Start Nutri, LC30 e LC60 têm acesso liberado na ",
       exclusiveLinkLabel: "Área do Paciente",
-      exclusiveBodySuffix: " e também no aplicativo DietSystem.",
+      exclusiveBodySuffix: ".",
     },
     contact: {
       backHome: "Voltar para a página inicial",
@@ -773,7 +773,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Materiais & Status",
           description:
-            "Linha do tempo do plano até a liberação no DietSystem + downloads exclusivos.",
+            "Linha do tempo do plano até a liberação da dieta + downloads exclusivos.",
         },
       ],
     },
@@ -846,7 +846,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP3Prefix: "Whether through ",
       approachP3Mid: " or live video-call care (",
       approachP3Suffix:
-        "), your individualized plan and swap lists are delivered inside the DietSystem app so you can progress consistently.",
+        "), your individualized plan and swap lists are delivered in your Patient Area so you can progress consistently.",
       approachCta: "Explore my academic background",
       resultsEyebrow: "Outcomes",
       resultsTitle:
@@ -887,7 +887,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         },
         {
           number: "2",
-          title: "Flexible plan on DietSystem",
+          title: "Flexible plan, always at hand",
           description:
             "A meal plan tailored to your tastes and budget, complete with practical substitution lists on your phone.",
         },
@@ -927,9 +927,9 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "In Start Nutri, your plan is crafted within 5 business days. In LC30 and LC60, we meet live on a 50–60 minute video consultation.",
         },
         {
-          title: "DietSystem delivery & progress",
+          title: "Online plan & progress",
           description:
-            "Your meal plan, substitution lists, and materials are released in the DietSystem app (within 48h after LC30/LC60 calls) with ongoing support.",
+            "Your meal plan, substitution lists, and materials are released in your Patient Area (within 48h after LC30/LC60 calls) with ongoing support.",
         },
       ],
       nutrilhaEyebrow: "Innovation · Ecosystem",
@@ -937,7 +937,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: the next chapter of nutritional care",
       nutrilhaSlogan: "“Every meal, a step forward.”",
       nutrilhaIntro:
-        "Alongside my clinical practice (currently delivered through the DietSystem app), I am the Co-founder of Nutrilha, an upcoming cross-platform nutrition ecosystem built to elevate daily consistency between dietitians and clients.",
+        "Alongside my clinical practice, I am the Co-founder of Nutrilha, an upcoming cross-platform nutrition ecosystem built to elevate daily consistency between dietitians and clients.",
       nutrilhaForPatientsTitle: "For my clients",
       nutrilhaForPatientsBody:
         "Soon, you will enjoy an even closer experience: individualized meal plans, daily check-ins, progress tracking, and streamlined care in one unified app.",
@@ -953,12 +953,12 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           question: "What is the difference between Start Nutri, LC30, and LC60?",
           answer:
-            "Start Nutri (R$ 100) is a 100% asynchronous nutrition consulting plan (no video call): you fill out a detailed questionnaire and receive your individualized plan with swap lists in the DietSystem app within 5 business days. LC30 (R$ 200) includes 1 live online video consultation, plan delivery within 48h, and 30 days of WhatsApp support. LC60 (R$ 360) is our complete 60-day bimonthly program with 2 live consultations (initial + 30-day review), a full plan update, and 60 days of direct WhatsApp support.",
+            "Start Nutri (R$ 100) is a 100% asynchronous nutrition consulting plan (no video call): you fill out a detailed questionnaire and receive your individualized plan with swap lists in your Patient Area within 5 business days. LC30 (R$ 200) includes 1 live online video consultation, plan delivery within 48h, and 30 days of WhatsApp support. LC60 (R$ 360) is our complete 60-day bimonthly program with 2 live consultations (initial + 30-day review), a full plan update, and 60 days of direct WhatsApp support.",
         },
         {
-          question: "How is my nutrition plan delivered in the DietSystem app?",
+          question: "How do I receive my nutrition plan?",
           answer:
-            "Once ready, you receive personal login credentials for the DietSystem mobile app, where all meals, equivalent food swaps, clinical notes, and supporting guides stay organized and easy to check anytime.",
+            "Once ready, it appears in your Patient Area on this website, using the same email as your registration. All meals, equivalent food swaps, practical notes, and supporting guides stay organized there and are easy to check anytime on your phone.",
         },
         {
           question: "How do payments and discount coupons work?",
@@ -989,7 +989,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       eyebrow: "Plans & care options",
       title: "Choose the format that fits your current stage",
       subtitle:
-        "From asynchronous meal planning to bimonthly live video consultations. All plans are delivered in the DietSystem app (prices in BRL, eligible for promo codes).",
+        "From asynchronous meal planning to bimonthly live video consultations. All plans are delivered in your Patient Area (prices in BRL, eligible for promo codes).",
       mostCompleteBadge: "Most complete",
       paymentHint: "Billed in BRL",
       contractPrefix: "Choose",
@@ -1008,7 +1008,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "Delivery: up to 5 business days after completing the questionnaire",
           highlights: [
             "Individualized nutrition plan",
-            "Food-swap lists & support materials in the DietSystem app",
+            "Food-swap lists & support materials in your Patient Area",
             "Delivery within 5 business days after completing the questionnaire",
           ],
           audiencePoints: [
@@ -1025,7 +1025,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Daily autonomy",
               description:
-                "Those who prefer filling out an in-depth questionnaire and tracking everything in the DietSystem app.",
+                "Those who prefer filling out an in-depth questionnaire and tracking everything in their Patient Area.",
             },
             {
               title: "Confident food choices",
@@ -1036,7 +1036,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Full review of a detailed questionnaire (routine, preferences, clinical history, and workouts)",
             "Individualized meal plan calculation with comprehensive substitution list",
-            "Access to your plan and supporting guides in the DietSystem app",
+            "Access to your plan and supporting guides in your Patient Area",
             "Turnaround: up to 5 business days after full questionnaire submission",
           ],
         },
@@ -1046,11 +1046,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Individualized live video consultation (50–60 minutes) focused on clinical investigation, habit coaching, and personalized nutritional strategy.",
           deliverySlaText:
-            "Plan delivered in the DietSystem app within 48h after consultation",
+            "Plan delivered in your Patient Area within 48h after consultation",
           highlights: [
             "Live video consultation focused on clinical investigation",
             "Habit adjustment & personalized strategy",
-            "Plan in the DietSystem app within 48h after consultation",
+            "Plan in your Patient Area within 48h after consultation",
             "Supporting guides & 30 days of WhatsApp support",
           ],
           audiencePoints: [
@@ -1067,7 +1067,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Structured & practical plan",
               description:
-                "Those who want their meal plan delivered in DietSystem within 48h with clarity for everyday execution.",
+                "Those who want their meal plan delivered in their Patient Area within 48h with clarity for everyday execution.",
             },
             {
               title: "Steady progress",
@@ -1078,7 +1078,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Pre-consultation clinical questionnaire + photo/measurement self-assessment guide",
             "Live online consultation (50–60 min) for thorough anamnesis and goal setting",
-            "Individualized meal plan released in DietSystem within 48h after the call",
+            "Individualized meal plan released in your Patient Area within 48h after the call",
             "Complementary resources + 30 days of WhatsApp support for plan questions",
           ],
         },
@@ -1088,11 +1088,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Continuous 60-day nutrition program focused on consistent evolution, periodic strategy refinements, and close support for long-term adherence.",
           deliverySlaText:
-            "Plan in DietSystem within 48h after each consultation",
+            "Plan in your Patient Area within 48h after each consultation",
           highlights: [
             "Live video consultations focused on clinical investigation",
             "Habit adjustment & personalized strategy",
-            "Plan in the DietSystem app within 48h after consultation",
+            "Plan in your Patient Area within 48h after consultation",
             "Supporting guides & 60 days of WhatsApp support",
           ],
           audiencePoints: [
@@ -1114,12 +1114,12 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Lasting transformation",
               description:
-                "Those committed to sustainable results with DietSystem delivery in 48h and a 30-day plan update.",
+                "Those committed to sustainable results with online delivery within 48h and a 30-day plan update.",
             },
           ],
           includedItems: [
             "2 live online consultations (initial assessment + 30-day follow-up and strategy adjustment)",
-            "Progress tracking via photos and measurements in the app (at 30 and 60 days)",
+            "Progress tracking via photos and measurements in your Patient Area (at 30 and 60 days)",
             "1 full meal-plan and food-swap update at day 30 tailored to your metabolic response",
             "Direct WhatsApp support throughout the entire 60-day period",
           ],
@@ -1150,10 +1150,10 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Suffix:
         " allows me to look beneath the surface, analyzing metabolism, nutrient bioaccessibility, glycemic response, and lab markers with scientific rigor.",
       diffP2Prefix:
-        "Yet science only changes lives when it fits your daily routine. Every nutrition plan, neatly organized inside the ",
-      diffP2Bold: "DietSystem",
+        "Yet science only changes lives when it fits your daily routine. Every nutrition plan, neatly organized in your ",
+      diffP2Bold: "Patient Area",
       diffP2Suffix:
-        " app with substitution lists and practical guides, is designed for consistency, enjoyment, and lasting health.",
+        " with substitution lists and practical guides, is designed for consistency, enjoyment, and lasting health.",
       stat1Sub: "License 20308",
       stat2Sub: "MSc & PhD (UEM)",
       stat3Sub: "Evidence-based",
@@ -1222,7 +1222,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Current Clinical Practice",
           title: "Online Clinical Dietitian · CRN-7 20308",
-          institution: "Digital Practice · DietSystem",
+          institution: "Digital Practice · Online care",
           detail:
             "Individualized nutrition programs (Start Nutri, LC30, and LC60) focused on fat loss, hypertrophy, women’s health, and practical educational e-books.",
         },
@@ -1274,7 +1274,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       exclusiveBodyPrefix:
         "Patients enrolled in Start Nutri, LC30, and LC60 unlock exclusive guides inside the ",
       exclusiveLinkLabel: "Patient Portal",
-      exclusiveBodySuffix: " as well as the DietSystem app.",
+      exclusiveBodySuffix: ".",
     },
     contact: {
       backHome: "Back to home",
@@ -1334,7 +1334,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Resources & Status",
           description:
-            "Live timeline from payment to DietSystem release + exclusive guide downloads.",
+            "Live timeline from payment to meal plan release + exclusive guide downloads.",
         },
       ],
     },
@@ -1407,7 +1407,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       approachP3Prefix: "Tanto en ",
       approachP3Mid: " como en el seguimiento por videollamada (",
       approachP3Suffix:
-        "), recibes tu plan individualizado con listas de intercambios en la app DietSystem para avanzar con seguridad y constancia.",
+        "), recibes tu plan individualizado con listas de intercambios en tu Área de Paciente para avanzar con seguridad y constancia.",
       approachCta: "Conoce mi trayectoria y Lattes",
       resultsEyebrow: "Resultados",
       resultsTitle:
@@ -1448,7 +1448,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         },
         {
           number: "2",
-          title: "Plan flexible en la app DietSystem",
+          title: "Plan flexible, siempre a mano",
           description:
             "Menú estructurado según tus gustos y presupuesto, con lista completa de sustituciones siempre a mano en el móvil.",
         },
@@ -1488,9 +1488,9 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "En Start Nutri preparo tu plan en un máximo de 5 días laborables. En LC30 y LC60 nos reunimos en directo por videollamada (50–60 min).",
         },
         {
-          title: "Plan en DietSystem y evolución",
+          title: "Plan online y evolución",
           description:
-            "Tu plan, lista de intercambios y materiales se activan en la app DietSystem (en un máximo de 48h tras la consulta en LC30/LC60) con seguimiento.",
+            "Tu plan, lista de intercambios y materiales se activan en tu Área de Paciente (en un máximo de 48h tras la consulta en LC30/LC60) con seguimiento.",
         },
       ],
       nutrilhaEyebrow: "Innovación · Ecosistema",
@@ -1498,7 +1498,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       nutrilhaTitle: "Nutrilha: el siguiente paso del seguimiento nutricional",
       nutrilhaSlogan: "«Cada comida, un paso.»",
       nutrilhaIntro:
-        "Además de mi consulta clínica (actualmente gestionada mediante la app DietSystem), soy cofundadora de Nutrilha, una plataforma tecnológica multiplataforma en desarrollo para impulsar la constancia diaria entre nutricionistas y pacientes.",
+        "Además de mi consulta clínica, soy cofundadora de Nutrilha, una plataforma tecnológica multiplataforma en desarrollo para impulsar la constancia diaria entre nutricionistas y pacientes.",
       nutrilhaForPatientsTitle: "Para mis pacientes",
       nutrilhaForPatientsBody:
         "Muy pronto disfrutarás de una experiencia aún más cercana: plan nutricional, registros diarios, evolución continua y seguimiento centralizado en una sola app.",
@@ -1514,12 +1514,12 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           question: "¿Cuál es la diferencia entre Start Nutri, LC30 y LC60?",
           answer:
-            "Start Nutri (R$ 100) es una asesoría 100% asíncrona (sin videollamada): rellenas el cuestionario detallado y recibes tu plan individualizado con equivalencias en DietSystem en un máximo de 5 días laborables. LC30 (R$ 200) incluye 1 consulta online en directo por videollamada, entrega del plan en 48h y 30 días de soporte por WhatsApp. LC60 (R$ 360) es el seguimiento bimestral completo con 2 consultas (inicial + revisión a los 30 días), actualización del plan y soporte directo por WhatsApp durante los 60 días.",
+            "Start Nutri (R$ 100) es una asesoría 100% asíncrona (sin videollamada): rellenas el cuestionario detallado y recibes tu plan individualizado con equivalencias en tu Área de Paciente en un máximo de 5 días laborables. LC30 (R$ 200) incluye 1 consulta online en directo por videollamada, entrega del plan en 48h y 30 días de soporte por WhatsApp. LC60 (R$ 360) es el seguimiento bimestral completo con 2 consultas (inicial + revisión a los 30 días), actualización del plan y soporte directo por WhatsApp durante los 60 días.",
         },
         {
-          question: "¿Cómo se entrega el plan en la aplicación DietSystem?",
+          question: "¿Cómo recibo mi plan alimentario?",
           answer:
-            "En cuanto el plan está listo, recibes tus credenciales personales para la app DietSystem, donde tendrás organizadas todas las comidas, opciones equivalentes en la lista de sustituciones, pautas prácticas y materiales complementarios.",
+            "En cuanto el plan está listo, aparece en tu Área de Paciente, en este mismo sitio web y con el mismo correo de tu inscripción, donde tendrás organizadas todas las comidas, opciones equivalentes en la lista de sustituciones, pautas prácticas y materiales complementarios.",
         },
         {
           question: "¿Cómo funcionan el pago y los cupones de descuento?",
@@ -1550,7 +1550,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       eyebrow: "Planes y acompañamiento",
       title: "Elige el formato ideal para tu momento actual",
       subtitle:
-        "Desde planificación alimentaria asíncrona hasta seguimiento bimestral por videollamada. Todos entregados en DietSystem (precios en BRL, compatibles con cupones).",
+        "Desde planificación alimentaria asíncrona hasta seguimiento bimestral por videollamada. Todos entregados en tu Área de Paciente (precios en BRL, compatibles con cupones).",
       mostCompleteBadge: "Más completo",
       paymentHint: "Cobro en BRL",
       contractPrefix: "Contratar",
@@ -1569,7 +1569,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             "Entrega: hasta 5 días laborables tras completar el cuestionario",
           highlights: [
             "Planificación alimentaria individualizada",
-            "Lista de equivalencias y materiales de apoyo en la app DietSystem",
+            "Lista de equivalencias y materiales de apoyo en tu Área de Paciente",
             "Entrega en un máximo de 5 días laborables tras el cuestionario",
           ],
           audiencePoints: [
@@ -1586,7 +1586,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Autonomía diaria",
               description:
-                "Quienes prefieren completar un cuestionario detallado y consultarlo todo cómodamente en DietSystem.",
+                "Quienes prefieren completar un cuestionario detallado y consultarlo todo cómodamente en su Área de Paciente.",
             },
             {
               title: "Seguridad al elegir",
@@ -1597,7 +1597,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Análisis completo del cuestionario detallado (rutina, gustos, historial y entrenamientos)",
             "Cálculo y diseño del plan alimentario individualizado con lista de equivalencias",
-            "Acceso al plan y guías de apoyo en la aplicación DietSystem",
+            "Acceso al plan y guías de apoyo en tu Área de Paciente",
             "Plazo de entrega: hasta 5 días laborables tras enviar el cuestionario completo",
           ],
         },
@@ -1607,11 +1607,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Consulta nutricional individualizada por videollamada (50–60 minutos) centrada en investigación clínica, mejora de hábitos y estrategia nutricional a medida.",
           deliverySlaText:
-            "Plan disponible en DietSystem en un máximo de 48h tras la consulta",
+            "Plan disponible en tu Área de Paciente en un máximo de 48h tras la consulta",
           highlights: [
             "Consulta por videollamada con enfoque en investigación clínica",
             "Ajuste de hábitos y estrategia personalizada",
-            "Plan en la app DietSystem en hasta 48h tras la consulta",
+            "Plan en tu Área de Paciente en hasta 48h tras la consulta",
             "Materiales complementarios y soporte por WhatsApp durante 30 días",
           ],
           audiencePoints: [
@@ -1628,7 +1628,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
             {
               title: "Plan claro y práctico",
               description:
-                "Quienes quieren recibir su pauta en DietSystem en 48h con total claridad para aplicarla en casa.",
+                "Quienes quieren recibir su pauta en su Área de Paciente en 48h con total claridad para aplicarla en casa.",
             },
             {
               title: "Progreso continuo",
@@ -1639,7 +1639,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           includedItems: [
             "Preconsulta con cuestionario clínico y guía de valoración física por fotos y medidas",
             "Consulta online en directo (50–60 min) para anamnesis profunda y definición de objetivos",
-            "Plan alimentario individualizado publicado en DietSystem en hasta 48h tras la consulta",
+            "Plan alimentario individualizado publicado en tu Área de Paciente en hasta 48h tras la consulta",
             "Materiales complementarios y soporte vía WhatsApp durante 30 días",
           ],
         },
@@ -1649,11 +1649,11 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           shortDescription:
             "Programa de acompañamiento continuo de 60 días orientado a una evolución sólida, revisiones estratégicas y soporte cercano para afianzar la adherencia.",
           deliverySlaText:
-            "Plan en DietSystem en hasta 48h tras cada consulta",
+            "Plan en tu Área de Paciente en hasta 48h tras cada consulta",
           highlights: [
             "Consultas por videollamada con enfoque en investigación clínica",
             "Ajuste de hábitos y estrategia personalizada",
-            "Plan en la app DietSystem en hasta 48h tras la consulta",
+            "Plan en tu Área de Paciente en hasta 48h tras la consulta",
             "Materiales complementarios y soporte por WhatsApp durante 60 días",
           ],
           audiencePoints: [
@@ -1680,7 +1680,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
           ],
           includedItems: [
             "2 consultas online en directo (consulta inicial + revisión y ajuste de estrategia a los 30 días)",
-            "Seguimiento evolutivo por fotos y medidas en la app (a los 30 y 60 días)",
+            "Seguimiento evolutivo por fotos y medidas en tu Área de Paciente (a los 30 y 60 días)",
             "Una actualización completa del plan y lista de sustituciones al cumplir los 30 días",
             "Soporte directo por WhatsApp durante los 60 días del programa",
           ],
@@ -1711,8 +1711,8 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       diffP1Suffix:
         " me permite ir más allá de lo superficial: analizar el metabolismo, la bioaccesibilidad real de los nutrientes, la respuesta glucémica y tus analíticas con rigor.",
       diffP2Prefix:
-        "Pero la ciencia solo transforma vidas cuando encaja en tu rutina. Por eso cada plan, organizado con claridad en la app ",
-      diffP2Bold: "DietSystem",
+        "Pero la ciencia solo transforma vidas cuando encaja en tu rutina. Por eso cada plan, organizado con claridad en tu ",
+      diffP2Bold: "Área de Paciente",
       diffP2Suffix:
         " con listas de equivalencias y guías prácticas, busca constancia, disfrute al comer y resultados duraderos.",
       stat1Sub: "Colegiada 20308",
@@ -1783,7 +1783,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           period: "Práctica Clínica Actual",
           title: "Dietista-Nutricionista Clínica Online · CRN-7 20308",
-          institution: "Consulta Digital · DietSystem",
+          institution: "Consulta Digital · Atención online",
           detail:
             "Acompañamientos individualizados (Start Nutri, LC30 y LC60) enfocados en pérdida de peso, hipertrofia, salud femenina y materiales educativos prácticos.",
         },
@@ -1835,7 +1835,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
       exclusiveBodyPrefix:
         "Los pacientes de Start Nutri, LC30 y LC60 acceden a estos materiales exclusivos desde el ",
       exclusiveLinkLabel: "Área de Paciente",
-      exclusiveBodySuffix: " y también en la app DietSystem.",
+      exclusiveBodySuffix: ".",
     },
     contact: {
       backHome: "Volver al inicio",
@@ -1895,7 +1895,7 @@ export const TRANSLATIONS: Record<Locale, SiteDictionary> = {
         {
           title: "Recursos y Estado",
           description:
-            "Seguimiento paso a paso hasta la publicación en DietSystem y descargas exclusivas.",
+            "Seguimiento paso a paso hasta la publicación de la dieta y descargas exclusivas.",
         },
       ],
     },

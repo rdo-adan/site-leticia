@@ -153,7 +153,7 @@ const COPY: Record<
     afterFormItems: [
       "Acesso imediato ao Questionário de Saúde na Área do Paciente",
       "Agendamento da videochamada (LC30 e LC60)",
-      "Acesso ao plano e substituições no aplicativo DietSystem",
+      "Acesso ao plano e substituições na Área do Paciente",
     ],
     successBadgeLive: "Cobrança Asaas gerada",
     successBadgePreview: "Inscrição registrada · Modo Preview",
@@ -214,7 +214,7 @@ const COPY: Record<
     afterFormItems: [
       "Immediate access to the Health Questionnaire in the Patient Portal",
       "Online video-call scheduling (LC30 & LC60)",
-      "Access to your individualized plan in the DietSystem app",
+      "Access to your individualized plan in your Patient Area",
     ],
     successBadgeLive: "Asaas invoice ready",
     successBadgePreview: "Registration created · Preview Mode",
@@ -275,7 +275,7 @@ const COPY: Record<
     afterFormItems: [
       "Acceso inmediato al Cuestionario de Salud en el Área de Paciente",
       "Reserva de videollamada (LC30 y LC60)",
-      "Acceso al plan y equivalencias en la app DietSystem",
+      "Acceso al plan y equivalencias en tu Área de Paciente",
     ],
     successBadgeLive: "Cobro Asaas generado",
     successBadgePreview: "Inscripción registrada · Modo Preview",

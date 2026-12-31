@@ -94,7 +94,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
             next: "exams-assessment",
           },
           {
-            label: "6. Como funciona o app DietSystem e prazos",
+            label: "6. Como recebo o plano e prazos",
             next: "dietsystem-sla",
           },
           {
@@ -136,7 +136,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-start-nutri": {
         answer:
-          "O ideal para você é o Start Nutri (R$ 100): consultoria 100% online e assíncrona. Você preenche o questionário detalhado e recebe seu plano alimentar individualizado + lista de substituições no app DietSystem em até 5 dias úteis.",
+          "O ideal para você é o Start Nutri (R$ 100): consultoria 100% online e assíncrona. Você preenche o questionário detalhado e recebe seu plano alimentar individualizado + lista de substituições na Área do Paciente em até 5 dias úteis.",
         links: [
           {
             label: "Ir para inscrição do Start Nutri",
@@ -160,7 +160,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-lc30": {
         answer:
-          "O LC30 (R$ 200) é o acompanhamento mensal com 1 consulta ao vivo por videochamada (50–60 min), investigação clínica, guia de avaliação física por fotos/medidas, plano no DietSystem em até 48h e suporte via WhatsApp por 30 dias.",
+          "O LC30 (R$ 200) é o acompanhamento mensal com 1 consulta ao vivo por videochamada (50–60 min), investigação clínica, guia de avaliação física por fotos/medidas, plano na Área do Paciente em até 48h e suporte via WhatsApp por 30 dias.",
         links: [
           {
             label: "Ir para inscrição do LC30",
@@ -239,7 +239,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
         ],
         options: [
           { label: "Me ajude a escolher o plano", next: "choose-plan" },
-          { label: "Prazos e entrega no DietSystem", next: "dietsystem-sla" },
+          { label: "Prazos e entrega do plano", next: "dietsystem-sla" },
           { label: "← Todos os temas", next: "root" },
         ],
       },
@@ -276,7 +276,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "dietsystem-sla": {
         answer:
-          "Todos os planos são liberados no aplicativo DietSystem com cardápio, lista de substituições e materiais de apoio. Prazos: até 5 dias úteis após o questionário (Start Nutri) ou até 48h após a consulta ao vivo (LC30 e LC60). Nos planos LC30 e LC60 há suporte direto via WhatsApp por 30 ou 60 dias.",
+          "Todos os planos são liberados na Área do Paciente com cardápio, lista de substituições e materiais de apoio. Prazos: até 5 dias úteis após o questionário (Start Nutri) ou até 48h após a consulta ao vivo (LC30 e LC60). Nos planos LC30 e LC60 há suporte direto via WhatsApp por 30 ou 60 dias.",
         links: [
           { label: "Ver Área do Paciente", href: "/paciente", primary: true },
           { label: "Iniciar inscrição", href: "/inscricao" },
@@ -389,7 +389,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
             next: "exams-assessment",
           },
           {
-            label: "6. DietSystem app, timelines & WhatsApp support",
+            label: "6. Plan delivery, timelines & WhatsApp support",
             next: "dietsystem-sla",
           },
           { label: "7. Free downloadable PDF guides", next: "free-materials" },
@@ -424,7 +424,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-start-nutri": {
         answer:
-          "Start Nutri (R$ 100) is your best match: 100% online asynchronous consulting. Complete the detailed questionnaire and receive your individualized plan + food swaps in DietSystem within 5 business days.",
+          "Start Nutri (R$ 100) is your best match: 100% online asynchronous consulting. Complete the detailed questionnaire and receive your individualized plan + food swaps in your Patient Area within 5 business days.",
         links: [
           {
             label: "Enroll in Start Nutri",
@@ -448,7 +448,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-lc30": {
         answer:
-          "LC30 (R$ 200) includes 1 live video consultation (50–60 min), clinical investigation, photo/measurement guide, plan release in DietSystem within 48h, and 30 days of WhatsApp support.",
+          "LC30 (R$ 200) includes 1 live video consultation (50–60 min), clinical investigation, photo/measurement guide, plan release in your Patient Area within 48h, and 30 days of WhatsApp support.",
         links: [
           {
             label: "Enroll in LC30",
@@ -516,7 +516,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
         ],
         options: [
           { label: "Help me pick a plan", next: "choose-plan" },
-          { label: "DietSystem & turnaround", next: "dietsystem-sla" },
+          { label: "Plan delivery & turnaround", next: "dietsystem-sla" },
           { label: "← All topics", next: "root" },
         ],
       },
@@ -549,7 +549,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "dietsystem-sla": {
         answer:
-          "All plans are released in DietSystem with meal schedules, food swaps, and guides. Turnaround: up to 5 business days (Start Nutri) or 48h after your live call (LC30/LC60), plus 30 or 60 days of WhatsApp support on LC30/LC60.",
+          "All plans are released in your Patient Area with meal schedules, food swaps, and guides. Turnaround: up to 5 business days (Start Nutri) or 48h after your live call (LC30/LC60), plus 30 or 60 days of WhatsApp support on LC30/LC60.",
         links: [
           { label: "Patient Portal", href: "/paciente", primary: true },
           { label: "Start registration", href: "/inscricao" },
@@ -643,7 +643,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
             next: "exams-assessment",
           },
           {
-            label: "6. App DietSystem, plazos y soporte WhatsApp",
+            label: "6. Entrega del plan, plazos y soporte WhatsApp",
             next: "dietsystem-sla",
           },
           { label: "7. Guías gratuitas en PDF", next: "free-materials" },
@@ -681,7 +681,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-start-nutri": {
         answer:
-          "Start Nutri (R$ 100) es ideal para ti: asesoría 100% online y asíncrona. Rellenas el cuestionario detallado y recibes tu plan + equivalencias en DietSystem en hasta 5 días laborables.",
+          "Start Nutri (R$ 100) es ideal para ti: asesoría 100% online y asíncrona. Rellenas el cuestionario detallado y recibes tu plan + equivalencias en tu Área de Paciente en hasta 5 días laborables.",
         links: [
           {
             label: "Inscribirme en Start Nutri",
@@ -704,7 +704,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "rec-lc30": {
         answer:
-          "LC30 (R$ 200) incluye 1 consulta en directo por videollamada (50–60 min), valoración clínica profunda, guía de fotos/medidas, plan en DietSystem en 48h y 30 días de soporte por WhatsApp.",
+          "LC30 (R$ 200) incluye 1 consulta en directo por videollamada (50–60 min), valoración clínica profunda, guía de fotos/medidas, plan en tu Área de Paciente en 48h y 30 días de soporte por WhatsApp.",
         links: [
           {
             label: "Inscribirme en LC30",
@@ -788,7 +788,7 @@ const CHAT_CONTENT: Record<Locale, ChatUiStrings> = {
       },
       "dietsystem-sla": {
         answer:
-          "Todos los planes se publican en DietSystem con menú, equivalencias y guías. Plazos: hasta 5 días laborables (Start Nutri) o 48h tras la consulta (LC30/LC60), con 30 o 60 días de soporte por WhatsApp.",
+          "Todos los planes se publican en tu Área de Paciente con menú, equivalencias y guías. Plazos: hasta 5 días laborables (Start Nutri) o 48h tras la consulta (LC30/LC60), con 30 o 60 días de soporte por WhatsApp.",
         links: [
           { label: "Área de Paciente", href: "/paciente", primary: true },
           { label: "Iniciar inscripción", href: "/inscricao" },

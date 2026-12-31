@@ -352,7 +352,7 @@ const COPY: Record<
         n === 1
           ? "1 Consulta online ao vivo (50–60 min)"
           : "2 Consultas online (Inicial + Retorno 30 dias)",
-      dietsystem: "Plano e substituições no app DietSystem",
+      dietsystem: "Plano e substituições na Área do Paciente",
     },
     stepDone: "Concluído",
     stepNext: "Próxima etapa",
@@ -385,7 +385,7 @@ const COPY: Record<
     supportCardBody: (days) =>
       `Seu plano inclui suporte direto via WhatsApp por ${days} dias para dúvidas sobre o plano e ajustes na rotina.`,
     supportCardAsync:
-      "Precisa de ajuda com sua inscrição ou acesso ao DietSystem? Fale conosco pelo WhatsApp Business.",
+      "Precisa de ajuda com sua inscrição ou acesso à Área do Paciente? Fale conosco pelo WhatsApp Business.",
     supportCta: "Falar no WhatsApp Business",
   },
   "en-US": {
@@ -436,7 +436,7 @@ const COPY: Record<
         n === 1
           ? "1 Live online consultation (50–60 min)"
           : "2 Live online consultations (Initial + 30-day review)",
-      dietsystem: "Meal plan & swaps in DietSystem",
+      dietsystem: "Meal plan & swaps in your Patient Area",
     },
     stepDone: "Done",
     stepNext: "Next step",
@@ -469,7 +469,7 @@ const COPY: Record<
     supportCardBody: (days) =>
       `Your plan includes ${days} days of direct WhatsApp support for daily meal questions and adjustments.`,
     supportCardAsync:
-      "Need help with your registration or DietSystem access? Message us on WhatsApp Business.",
+      "Need help with your registration or Patient Area access? Message us on WhatsApp Business.",
     supportCta: "Chat on WhatsApp Business",
   },
   "es-ES": {
@@ -520,7 +520,7 @@ const COPY: Record<
         n === 1
           ? "1 Consulta online en directo (50–60 min)"
           : "2 Consultas online (Inicial + Revisión 30 días)",
-      dietsystem: "Plan y equivalencias en DietSystem",
+      dietsystem: "Plan y equivalencias en tu Área de Paciente",
     },
     stepDone: "Completado",
     stepNext: "Siguiente paso",
@@ -553,7 +553,7 @@ const COPY: Record<
     supportCardBody: (days) =>
       `Tu plan incluye soporte directo por WhatsApp durante ${days} días para dudas y ajustes del plan.`,
     supportCardAsync:
-      "¿Necesitas ayuda con tu inscripción o acceso a DietSystem? Escríbenos por WhatsApp Business.",
+      "¿Necesitas ayuda con tu inscripción o acceso al Área de Paciente? Escríbenos por WhatsApp Business.",
     supportCta: "Escribir por WhatsApp Business",
   },
 };

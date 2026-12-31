@@ -3,7 +3,6 @@ export const SITE_CONFIG = {
   fullName: "Cynthia Letícia Serra Cabeça",
   crn: "CRN-7 20308",
   /** Aplicativo atual de entrega dos planos (pronto para migrar para "Nutrilha" no futuro) */
-  deliveryAppName: "DietSystem",
   nutrilha: {
     name: "Nutrilha",
     sloganPt: "Cada refeição, um passo.",
