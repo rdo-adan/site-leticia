@@ -8,14 +8,13 @@ import {
   FlaskConical,
   GraduationCap,
   HeartPulse,
-  Instagram,
   Leaf,
-  Linkedin,
   Microscope,
   Scale,
   Sparkles,
   Stethoscope,
 } from "lucide-react";
+import { Instagram, Linkedin } from "@/components/ui/BrandIcons";
 import { LCMonogram } from "@/components/brand/LCMonogram";
 import {
   PillCta,

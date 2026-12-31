@@ -8,14 +8,13 @@ import {
   ArrowUpRight,
   CheckCircle2,
   GraduationCap,
-  Instagram,
-  Linkedin,
   Mail,
   MessageCircle,
   Microscope,
   Send,
   ShieldCheck,
 } from "lucide-react";
+import { Instagram, Linkedin } from "@/components/ui/BrandIcons";
 import {
   PillCta,
   SectionEyebrow,
