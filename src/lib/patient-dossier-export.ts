@@ -18,7 +18,7 @@ function slugifyName(name: string): string {
     .slice(0, 40) || "Paciente";
 }
 
-function buildDietSystemNotesText(
+function buildClinicalNotesText(
   params: ExportAnamnesisPdfParams,
   report: ClinicalNutritionReport
 ): string {
@@ -31,7 +31,7 @@ function buildDietSystemNotesText(
     `Sexo biológico: ${params.answers.biologicalSex === "female" ? "Feminino" : "Masculino"} | Idade: ${params.answers.ageYears} anos`,
     `Peso: ${params.answers.weightKg} kg | Altura: ${params.answers.heightCm} cm | Meta: ${params.answers.targetWeightKg || "—"} kg`,
     "",
-    "--- ÍNDICES CALCULADOS (REFERÊNCIA DIETSYSTEM) ---",
+    "--- ÍNDICES CALCULADOS ---",
     `• IMC: ${report.bmi ?? "—"} kg/m² (${report.bmiClassification})`,
     `• Faixa peso saudável: ${report.healthyWeightMinKg ?? "—"} a ${report.healthyWeightMaxKg ?? "—"} kg | Peso ideal Devine: ${report.idealWeightDevineKg ?? "—"} kg`,
     `• TMB Mifflin-St Jeor: ${report.bmrMifflinKcal ?? "—"} kcal | Harris-Benedict: ${report.bmrHarrisBenedictKcal ?? "—"} kcal | Katch-McArdle: ${report.bmrKatchMcArdleKcal ?? "—"} kcal`,
@@ -72,9 +72,9 @@ function buildDietSystemNotesText(
 
 /**
  * Gera e faz download da Pasta Completa do Paciente (.ZIP) contendo:
- * 1. Relatório Clínico Completo em PDF (com todos os cálculos estilo DietSystem + parecer IA)
+ * 1. Relatório Clínico Completo em PDF (com todos os cálculos + parecer IA)
  * 2. Dados estruturados da Anamnese (.JSON)
- * 3. Resumo pronto para colar no prontuário DietSystem (.TXT)
+ * 3. Resumo pronto para colar no prontuário (.TXT)
  * 4. Pasta fotos/ com as fotos corporais enviadas pelo paciente
  * 5. Pasta exames/ com exames laboratoriais / arquivos enviados
  */
@@ -120,8 +120,8 @@ export async function downloadPatientDossierZip(
       ),
     },
     {
-      path: `${folderName}/03_Resumo_Prontuario_DietSystem.txt`,
-      data: encoder.encode(buildDietSystemNotesText(params, report)),
+      path: `${folderName}/03_Resumo_Prontuario.txt`,
+      data: encoder.encode(buildClinicalNotesText(params, report)),
     },
   ];
 

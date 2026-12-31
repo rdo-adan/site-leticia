@@ -299,16 +299,16 @@ const COPY: Record<
     submittedBadge: "Dossiê Clínico Gerado",
     submittedTitle: "Anamnese enviada e pasta da Dra. Letícia pronta!",
     submittedBodyAsync:
-      "Todos os seus índices clínicos, respostas e arquivos já foram consolidados para a Dra. Letícia elaborar seu plano alimentar no app DietSystem (até 5 dias úteis).",
+      "Todos os seus índices clínicos, respostas e arquivos já foram consolidados para a Dra. Letícia elaborar seu plano alimentar, que chega aqui na Área do Paciente (até 5 dias úteis).",
     submittedBodyCall:
       "Todos os seus índices clínicos, análise fotográfica e arquivos estão consolidados para sua consulta ao vivo! Agora você já pode agendar seu horário.",
     downloadPdf: "Baixar Relatório Clínico (.PDF)",
     downloadZip: "Baixar Pasta Completa do Paciente (.ZIP)",
     zipHint:
-      "Contém: Relatório PDF completo + Dados JSON + Resumo para prontuário DietSystem (.TXT) + pastas fotos/ e exames/.",
+      "Contém: Relatório PDF completo + Dados JSON + Resumo para prontuário (.TXT) + pastas fotos/ e exames/.",
     goSchedule: "Agendar minha consulta agora",
     reopenDemo: "Editar novamente (Modo Demo)",
-    reportTitle: "Relatório de Índices Nutricionais (Referência DietSystem)",
+    reportTitle: "Relatório de Índices Nutricionais",
     reportSubtitle:
       "Cálculos clínicos extraídos automaticamente das suas medidas, rotina e análise fotográfica para apoiar a avaliação da Dra. Letícia.",
     sexLabels: [
@@ -484,16 +484,16 @@ const COPY: Record<
     submittedBadge: "Clinical Dossier Ready",
     submittedTitle: "Intake submitted & Dr. Letícia's patient folder is ready!",
     submittedBodyAsync:
-      "All your clinical indices, answers, and files are consolidated for Dr. Letícia to design your meal plan in DietSystem (within 5 business days).",
+      "All your clinical indices, answers, and files are consolidated for Dr. Letícia to design your meal plan, which arrives here in your Patient Area (within 5 business days).",
     submittedBodyCall:
       "All your clinical indices, AI photo assessment, and files are ready for your live video consultation! You can book your time slot now.",
     downloadPdf: "Download Clinical Report (.PDF)",
     downloadZip: "Download Full Patient Folder (.ZIP)",
     zipHint:
-      "Includes: Full PDF Report + Structured JSON + DietSystem Notes (.TXT) + fotos/ and exames/ folders.",
+      "Includes: Full PDF Report + Structured JSON + Clinical Notes (.TXT) + fotos/ and exames/ folders.",
     goSchedule: "Book my consultation now",
     reopenDemo: "Edit again (Demo Mode)",
-    reportTitle: "Clinical Nutrition Indices Report (DietSystem Reference)",
+    reportTitle: "Clinical Nutrition Indices Report",
     reportSubtitle:
       "Automatically calculated from your measurements, lifestyle, and photo analysis to assist Dr. Letícia's clinical evaluation.",
     sexLabels: [
@@ -651,16 +651,16 @@ const COPY: Record<
     submittedBadge: "Dossier Clínico Listo",
     submittedTitle: "¡Anamnesis enviada y carpeta de la Dra. Letícia lista!",
     submittedBodyAsync:
-      "Todos tus índices clínicos, respuestas y archivos están listos para que la Dra. Letícia diseñe tu plan en DietSystem (hasta 5 días laborables).",
+      "Todos tus índices clínicos, respuestas y archivos están listos para que la Dra. Letícia diseñe tu plan, que llega aquí a tu Área de Paciente (hasta 5 días laborables).",
     submittedBodyCall:
       "Todos tus índices clínicos, análisis fotográfico y archivos están listos para tu consulta online. Ahora puedes reservar tu cita.",
     downloadPdf: "Descargar Informe Clínico (.PDF)",
     downloadZip: "Descargar Carpeta Completa del Paciente (.ZIP)",
     zipHint:
-      "Incluye: Informe PDF completo + Datos JSON + Resumen DietSystem (.TXT) + carpetas fotos/ y exames/.",
+      "Incluye: Informe PDF completo + Datos JSON + Resumen clínico (.TXT) + carpetas fotos/ y exames/.",
     goSchedule: "Reservar mi consulta ahora",
     reopenDemo: "Editar de nuevo (Modo Demo)",
-    reportTitle: "Informe de Índices Nutricionales (Referencia DietSystem)",
+    reportTitle: "Informe de Índices Nutricionales",
     reportSubtitle:
       "Calculados automáticamente a partir de tus medidas, hábitos y análisis fotográfico para apoyar la consulta de la Dra. Letícia.",
     sexLabels: [
@@ -1555,10 +1555,10 @@ export function AnamnesisWizard({
           </div>
         </div>
 
-        {/* Painel Completo de Índices Calculados (Estilo DietSystem) */}
+        {/* Painel Completo de Índices Calculados */}
         <div className="rounded-[30px] bg-white p-7 shadow-card sm:p-10">
           <p className="font-sans text-[10px] font-bold tracking-[0.16em] text-wine-700 uppercase">
-            DietSystem Reference · CRN-7 20308
+            CRN-7 20308
           </p>
           <h3 className="mt-1 font-display text-3xl font-medium text-wine-900">
             {ui.reportTitle}

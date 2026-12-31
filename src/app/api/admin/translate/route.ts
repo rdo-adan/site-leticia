@@ -68,7 +68,7 @@ async function translateAllViaGemini(
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const prompt = `Traduza o conteúdo editorial abaixo (escrito em português do Brasil para o site da nutricionista clínica Dra. Letícia Cabeça, Doutora em Bioquímica) para Inglês americano ("en-US") e Espanhol da Espanha ("es-ES").
-Mantenha tom acolhedor, científico e editorial elegante. Preserve nomes próprios como "Dra. Letícia Cabeça", "Start Nutri", "LC30", "LC60", "DietSystem" e "CRN-7 20308".
+Mantenha tom acolhedor, científico e editorial elegante. Preserve nomes próprios como "Dra. Letícia Cabeça", "Start Nutri", "LC30", "LC60" e "CRN-7 20308".
 
 Entrada JSON:
 ${JSON.stringify(input)}

@@ -38,7 +38,7 @@ export const DEFAULT_PLANS: PlanRecord[] = [
     deliverySlaText: "Entrega: até 5 dias úteis após o preenchimento do questionário",
     highlights: [
       "Planejamento alimentar individualizado",
-      "Lista de substituições e materiais de apoio no app DietSystem",
+      "Lista de substituições e materiais de apoio na Área do Paciente",
       "Entrega: até 5 dias úteis após o preenchimento do questionário",
     ],
     audiencePoints: [
@@ -55,7 +55,7 @@ export const DEFAULT_PLANS: PlanRecord[] = [
       {
         title: "Autonomia no dia a dia",
         description:
-          "Quem prefere responder a um questionário detalhado e acompanhar tudo pelo app DietSystem.",
+          "Quem prefere responder a um questionário detalhado e acompanhar tudo pela Área do Paciente.",
       },
       {
         title: "Segurança nas escolhas",
@@ -66,7 +66,7 @@ export const DEFAULT_PLANS: PlanRecord[] = [
     includedItems: [
       "Análise completa do questionário detalhado (rotina, preferências, histórico e treinos)",
       "Cálculo e elaboração de plano alimentar individualizado com lista de substituições",
-      "Acesso ao plano e materiais de apoio pelo aplicativo DietSystem",
+      "Acesso ao plano e materiais de apoio pela Área do Paciente",
       "Prazo de entrega: até 5 dias úteis após o preenchimento completo do formulário",
     ],
     theme: "wine",
@@ -81,11 +81,11 @@ export const DEFAULT_PLANS: PlanRecord[] = [
     priceCents: 20000,
     consultationsCount: 1,
     whatsappSupportDays: 30,
-    deliverySlaText: "Plano no app DietSystem em até 48h após a consulta",
+    deliverySlaText: "Plano na Área do Paciente em até 48h após a consulta",
     highlights: [
       "Atendimento por videochamada com foco em investigação clínica",
       "Ajuste de hábitos e estratégia personalizada",
-      "Plano no app DietSystem em até 48h após a consulta",
+      "Plano na Área do Paciente em até 48h após a consulta",
       "Materiais complementares e suporte via WhatsApp por 30 dias",
     ],
     audiencePoints: [
@@ -102,7 +102,7 @@ export const DEFAULT_PLANS: PlanRecord[] = [
       {
         title: "Plano estruturado e prático",
         description:
-          "Quem deseja receber o plano alimentar no app DietSystem em até 48h após a consulta, com clareza para aplicar na rotina.",
+          "Quem deseja receber o plano alimentar na Área do Paciente em até 48h após a consulta, com clareza para aplicar na rotina.",
       },
       {
         title: "Evolução contínua",
@@ -113,7 +113,7 @@ export const DEFAULT_PLANS: PlanRecord[] = [
     includedItems: [
       "Pré-consulta com questionário clínico e guia de avaliação física por fotos/medidas",
       "Consulta online ao vivo (50 a 60 min) para anamnese aprofundada e definição de metas",
-      "Plano alimentar individualizado liberado no aplicativo DietSystem em até 48h após a consulta",
+      "Plano alimentar individualizado liberado na Área do Paciente em até 48h após a consulta",
       "Materiais complementares e suporte via WhatsApp por 30 dias para dúvidas sobre o plano",
     ],
     theme: "cream",
@@ -128,11 +128,11 @@ export const DEFAULT_PLANS: PlanRecord[] = [
     priceCents: 36000,
     consultationsCount: 2,
     whatsappSupportDays: 60,
-    deliverySlaText: "Plano no app DietSystem em até 48h após cada consulta",
+    deliverySlaText: "Plano na Área do Paciente em até 48h após cada consulta",
     highlights: [
       "Atendimento por videochamada com foco em investigação clínica",
       "Ajuste de hábitos e estratégia personalizada",
-      "Plano no app DietSystem em até 48h após a consulta",
+      "Plano na Área do Paciente em até 48h após a consulta",
       "Materiais complementares e suporte via WhatsApp por 60 dias",
     ],
     audiencePoints: [
@@ -154,12 +154,12 @@ export const DEFAULT_PLANS: PlanRecord[] = [
       {
         title: "Evolução sustentável",
         description:
-          "Quem quer construir mudanças reais e duradouras, com plano no app DietSystem em até 48h e ajustes ao longo do percurso.",
+          "Quem quer construir mudanças reais e duradouras, com plano na Área do Paciente em até 48h e ajustes ao longo do percurso.",
       },
     ],
     includedItems: [
       "2 consultas online ao vivo (consulta inicial + reavaliação e ajuste de rota após 30 dias)",
-      "Avaliação evolutiva por fotos e medidas no aplicativo (30 e 60 dias)",
+      "Avaliação evolutiva por fotos e medidas na Área do Paciente (30 e 60 dias)",
       "Uma atualização do plano alimentar e lista de substituições após 30 dias, conforme sua resposta metabólica e rotina",
       "Suporte direto via WhatsApp durante todo o período de 60 dias para dúvidas e ajustes pontuais",
     ],

@@ -22,7 +22,7 @@ export interface ClinicalNutritionReport {
   idealWeightDevineKg: number | null;
   weightDeltaToTargetKg: number | null;
 
-  // Metabolismo & Energia (padrão DietSystem)
+  // Metabolismo & Energia
   bmrMifflinKcal: number | null;
   bmrHarrisBenedictKcal: number | null;
   bmrKatchMcArdleKcal: number | null;
@@ -179,7 +179,7 @@ function calculateDeurenbergBodyFat(
 }
 
 /**
- * Gera o conjunto completo de índices clínicos nutricionais (padrão DietSystem)
+ * Gera o conjunto completo de índices clínicos nutricionais
  * a partir da anamnese e da análise opcional de fotos por IA.
  */
 export function buildClinicalNutritionReport(
