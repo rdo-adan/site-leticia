@@ -121,7 +121,7 @@ export function drawLetterheadPageNumbers(doc: jsPDF, note?: string): void {
 
 /**
  * Desenha o cabeçalho oficial de todos os documentos PDF da Dra. Letícia Cabeça:
- * faixa vinho #5A051D, brasão circular vetorial "LC" em creme #F2E5D3 e assinatura CRN.
+ * faixa vinho #5A051D, logo oficial em creme e assinatura CRN.
  */
 export function drawLeticiaPdfHeader(
   doc: jsPDF,
@@ -142,7 +142,7 @@ export function drawLeticiaPdfHeader(
 
   // Logo atual "LC" (creme sobre o vinho); sem a imagem, cai no emblema em texto
   if (brandAssets.logoCream) {
-    doc.addImage(brandAssets.logoCream, "PNG", 8, 9, 30, 14.85, "logo-lc-creme", "FAST");
+    doc.addImage(brandAssets.logoCream, "PNG", 8, 11, 30, 15.65, "logo-lc-creme", "FAST");
   } else {
     const cx = 24;
     const cy = 19;

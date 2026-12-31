@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
   CheckCircle2,
@@ -29,9 +30,25 @@ import {
   type MealPlanRecord,
 } from "@/lib/diet-pdf";
 import { MealIngredientsEditor } from "@/components/admin/MealIngredientsEditor";
+import { CustomFoodsPanel } from "@/components/admin/diet/CustomFoodsPanel";
+import { FoodSearchInput } from "@/components/admin/diet/FoodSearchInput";
+import { RestrictionsBanner } from "@/components/admin/diet/RestrictionsBanner";
+import { SwapPicker } from "@/components/admin/diet/SwapPicker";
+import { useFoodTable } from "@/components/admin/diet/useFoodTable";
+import {
+  applyItemPatch,
+  buildAutoShopping,
+  findPlanAlerts,
+  FOOD_SOURCE_LABEL,
+  selectFood,
+  type FoodRecord,
+  type MealAlert,
+  type PatientRestrictions,
+} from "@/lib/foods/food-table";
 import {
   loadDemoComments,
   loadDemoMealPlan,
+  loadDemoRestrictions,
   PORTAL_SYNC_CHANNEL,
   saveDemoComments,
   saveDemoMealPlan,
@@ -95,6 +112,17 @@ function createEmptyMeal(index: number): MealBlockRecord {
   };
 }
 
+/** Unidades da tabela primeiro, sem perder a que já está salva no item. */
+function unitOptions(item: MealItemRecord, food?: FoodRecord): string[] {
+  return Array.from(
+    new Set([
+      ...(food?.measures.map(([label]) => label) ?? []),
+      ...UNITS,
+      ...(item.unit ? [item.unit] : []),
+    ])
+  );
+}
+
 function formatStructuredQuantity(item: MealItemRecord): string {
   const parts: string[] = [];
   if (item.qty !== undefined && item.qty > 0 && item.unit) {
@@ -151,6 +179,34 @@ function findMissingField(plan: MealPlanRecord): string | null {
     return "pelo menos uma refeição com um alimento";
   }
   return null;
+}
+
+function ItemStatus({ item, alerts }: { item: MealItemRecord; alerts: MealAlert[] }) {
+  if (!item.foodRef && alerts.length === 0) return null;
+  return (
+    <div className="mt-2 space-y-1 text-[11px]">
+      {alerts.map((a, i) => (
+        <p
+          key={`${a.kind}-${a.label}-${i}`}
+          className={cn(
+            "flex items-start gap-1.5 rounded-xl px-2.5 py-1.5 font-semibold",
+            a.kind === "allergy" ? "bg-red-50 text-red-900" : "bg-amber-50 text-amber-900"
+          )}
+        >
+          <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+          {a.kind === "allergy"
+            ? `Confira: pode conter ${a.label} (${a.where}).`
+            : `O paciente disse que não gosta de ${a.label} (${a.where}).`}
+        </p>
+      ))}
+      {item.foodRef && (
+        <p className="text-ink-500">
+          Cálculo automático: {item.foodBase}
+          {item.foodRef.startsWith("own:") ? " (meus alimentos)" : " (TACO)"}
+        </p>
+      )}
+    </div>
+  );
 }
 
 interface AdminDietBuilderProps {
@@ -210,6 +266,19 @@ export function AdminDietBuilder({
   const [newShopCat, setNewShopCat] = useState("Proteínas");
   const [newShopItem, setNewShopItem] = useState("");
   const [newShopQty, setNewShopQty] = useState("");
+  const [shopDays, setShopDays] = useState(7);
+
+  const foodTable = useFoodTable();
+  const [restrictions, setRestrictions] = useState<PatientRestrictions | null>(null);
+  const [publishError, setPublishError] = useState("");
+  const [confirmAllergy, setConfirmAllergy] = useState(false);
+  const planAlerts = useMemo(
+    () => findPlanAlerts(mealPlan.meals, restrictions),
+    [mealPlan.meals, restrictions]
+  );
+
+  // Um aviso novo ou corrigido pede nova confirmação antes de publicar.
+  useEffect(() => setConfirmAllergy(false), [planAlerts]);
 
   /** `commentsOnly`: chegou mensagem nova; não mexe na dieta que está sendo editada. */
   const loadPatientPlanAndComments = useCallback(
@@ -217,6 +286,7 @@ export function AdminDietBuilder({
       if (!supabaseReady) {
         setMealPlan(loadDemoMealPlan(orderId));
         setComments(loadDemoComments(orderId));
+        setRestrictions(loadDemoRestrictions(orderId));
         setLoadedOrderId(orderId);
         return;
       }
@@ -225,12 +295,15 @@ export function AdminDietBuilder({
         requestedOrderRef.current = orderId;
         setLoadedOrderId("");
         setLoadFailed(false);
+        setRestrictions(null);
+        setPublishError("");
       }
       const res = await fetch(`/api/admin/meal-plan?orderId=${encodeURIComponent(orderId)}`, {
         cache: "no-store",
       }).catch(() => null);
       const data = (res?.ok ? await res.json().catch(() => null) : null) as {
         ok?: boolean;
+        restrictions?: PatientRestrictions | null;
         mealPlan?: MealPlanRecord | null;
         comments?: MealPlanCommentRecord[];
       } | null;
@@ -243,6 +316,7 @@ export function AdminDietBuilder({
       }
       setComments(data.comments ?? []);
       if (commentsOnly) return;
+      setRestrictions(data.restrictions ?? null);
       setMealPlan(
         data.mealPlan ?? createBlankMealPlan(orderId, selectedPatient?.fullName ?? "Paciente")
       );
@@ -433,7 +507,7 @@ export function AdminDietBuilder({
         if (m.id !== mealId) return m;
         const nextItems = m.items.map((it) => {
           if (it.id !== itemId) return it;
-          const merged = { ...it, ...patch };
+          const merged = applyItemPatch(it, patch, foodTable.byRef.get(it.foodRef ?? "")?.measures);
           // Atualiza texto amigável `quantity` sempre que mexer em qty/unit/weightGrams
           if (
             "qty" in patch ||
@@ -457,6 +531,20 @@ export function AdminDietBuilder({
     }));
   };
 
+  const handleSelectFood = (mealId: string, item: MealItemRecord, food: FoodRecord) => {
+    const next = selectFood(item, food);
+    setMealPlan((prev) => ({
+      ...prev,
+      meals: prev.meals.map((m) => {
+        if (m.id !== mealId) return m;
+        const items = m.items.map((it) =>
+          it.id === item.id ? { ...next, quantity: formatStructuredQuantity(next) } : it
+        );
+        return { ...m, items, kcal: Math.round(items.reduce((a, it) => a + (it.kcal ?? 0), 0)) };
+      }),
+    }));
+  };
+
   const handleSyncTargetsFromFoods = () => {
     if (liveTotals.kcal === 0) {
       onFlashError("Preencha as calorias dos alimentos antes de calcular as metas.");
@@ -473,31 +561,16 @@ export function AdminDietBuilder({
   };
 
   const handleAutoBuildShoppingList = () => {
-    const existing = new Set(
-      mealPlan.shoppingList.map((s) => s.item.toLowerCase().trim())
+    const next = buildAutoShopping(
+      mealPlan.meals,
+      mealPlan.shoppingList,
+      shopDays,
+      foodTable.foods
     );
-    const additions = mealPlan.meals.flatMap((m) =>
-      m.items
-        .filter((it) => it.food.trim() && !existing.has(it.food.toLowerCase().trim()))
-        .map((it) => {
-          existing.add(it.food.toLowerCase().trim());
-          return {
-            id: `s-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-            category: "Itens do Plano",
-            item: it.food.trim(),
-            quantity: it.quantity || `${it.weightGrams ?? 100} g / dia`,
-          };
-        })
+    setMealPlan((prev) => ({ ...prev, shoppingList: next }));
+    onFlashSuccess(
+      `Lista somada para ${shopDays} dia(s): ${next.filter((i) => i.auto).length} alimento(s) das refeições.`
     );
-    if (additions.length === 0) {
-      onFlashSuccess("Todos os alimentos já constam na lista de compras!");
-      return;
-    }
-    setMealPlan((prev) => ({
-      ...prev,
-      shoppingList: [...prev.shoppingList, ...additions],
-    }));
-    onFlashSuccess(`${additions.length} alimento(s) adicionados à lista de compras!`);
   };
 
   const handleAddShoppingItem = () => {
@@ -526,6 +599,13 @@ export function AdminDietBuilder({
       return;
     }
 
+    const allergyAlerts = planAlerts.filter((a) => a.kind === "allergy").length;
+    if (allergyAlerts > 0 && !confirmAllergy) {
+      setConfirmAllergy(true);
+      return;
+    }
+    setConfirmAllergy(false);
+    setPublishError("");
     setPublishing(true);
     const normalizedMeals = mealPlan.meals.map((m) => ({
       ...m,
@@ -569,7 +649,7 @@ export function AdminDietBuilder({
       } | null;
       if (!res?.ok || !data?.ok || !data.mealPlan) {
         setPublishing(false);
-        onFlashError(
+        setPublishError(
           `A dieta NÃO foi publicada. ${data?.error ?? "Sem resposta do servidor."} O que você montou continua nesta tela: tente de novo.`
         );
         return;
@@ -713,7 +793,11 @@ export function AdminDietBuilder({
               className="inline-flex items-center gap-1.5 rounded-full bg-wine-900 px-5 py-2 font-sans text-[10px] font-bold tracking-[0.12em] text-cream-50 uppercase shadow-soft hover:bg-wine-800 disabled:opacity-60"
             >
               <Save className="h-3.5 w-3.5" />
-              {publishing ? "Publicando..." : "Publicar Dieta ao Paciente"}
+              {publishing
+                ? "Publicando..."
+                : confirmAllergy
+                  ? "Publicar mesmo assim"
+                  : "Publicar Dieta ao Paciente"}
             </button>
           </div>
         </div>
@@ -737,6 +821,22 @@ export function AdminDietBuilder({
             </button>
           </div>
         )}
+        {(publishError || confirmAllergy) && (
+          <p
+            role="alert"
+            className="mt-4 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900"
+          >
+            {publishError ||
+              "Há alimentos que podem conflitar com a alergia ou intolerância do paciente. Confira os avisos abaixo. Se estiver tudo certo, clique em “Publicar mesmo assim”."}
+          </p>
+        )}
+
+        <RestrictionsBanner
+          loading={!isReady && !loadFailed && Boolean(selectedPatient)}
+          unavailable={loadFailed}
+          restrictions={restrictions}
+          alerts={planAlerts}
+        />
 
         {/* BARRA DE METAS VS SOMA AO VIVO DOS ALIMENTOS */}
         <div className={cn("mt-5 gap-3 sm:grid-cols-2 lg:grid-cols-6", isReady ? "grid" : "hidden")}>
@@ -880,6 +980,14 @@ export function AdminDietBuilder({
                 <p className="text-xs text-ink-500">
                   Escolha quantas refeições o paciente faz no dia ou adicione/remova caixas livremente.
                 </p>
+                <p className="mt-1 text-[11px] text-ink-500">
+                  Busque o alimento para calcular calorias e macros. Fonte: {FOOD_SOURCE_LABEL}.
+                </p>
+                {foodTable.error && (
+                  <p role="alert" className="mt-1 text-[11px] font-semibold text-red-800">
+                    {foodTable.error}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
@@ -946,6 +1054,10 @@ export function AdminDietBuilder({
           {/* CAIXAS INDIVIDUAIS DE REFEIÇÃO */}
           {mealPlan.meals.map((meal, mealIdx) => {
             const mealKcal = calcMealKcal(meal);
+            // Alimento sem calorias preenchidas fica fora da soma: melhor dizer.
+            const uncounted = meal.items.filter(
+              (it) => it.food.trim() && !it.kcal && !it.per100 && it.unit !== "à vontade"
+            ).length;
             return (
               <div
                 key={meal.id}
@@ -977,6 +1089,7 @@ export function AdminDietBuilder({
                     <span className="inline-flex items-center gap-1 rounded-full bg-cream-50/15 px-2.5 py-1 font-sans text-[10px] font-bold">
                       <Flame className="h-3 w-3 text-amber-300" />
                       {mealKcal} kcal · {meal.items.length} alimento(s)
+                      {uncounted > 0 && ` · ${uncounted} sem calorias`}
                     </span>
                   </div>
 
@@ -1045,16 +1158,14 @@ export function AdminDietBuilder({
                           <label className="text-[10px] font-semibold text-ink-500">
                             Alimento *
                           </label>
-                          <input
-                            type="text"
+                          <FoodSearchInput
                             value={item.food}
-                            onChange={(e) =>
-                              handleUpdateFoodItem(meal.id, item.id, {
-                                food: e.target.value,
-                              })
+                            foods={foodTable.foods}
+                            label={`Alimento ${itemIdx + 1} de ${meal.name}`}
+                            onChange={(food) =>
+                              handleUpdateFoodItem(meal.id, item.id, { food })
                             }
-                            placeholder="Ex.: Filé de frango grelhado"
-                            className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-3 py-2 text-xs font-semibold text-wine-900"
+                            onSelect={(food) => handleSelectFood(meal.id, item, food)}
                           />
                         </div>
 
@@ -1066,6 +1177,7 @@ export function AdminDietBuilder({
                             type="number"
                             step="0.5"
                             min={0}
+                            aria-label={`Quantidade do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.qty ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1082,6 +1194,7 @@ export function AdminDietBuilder({
                             Unidade
                           </label>
                           <select
+                            aria-label={`Unidade do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.unit ?? "porção"}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1090,7 +1203,7 @@ export function AdminDietBuilder({
                             }
                             className="mt-0.5 w-full rounded-xl border border-cream-300 bg-white px-2.5 py-2 text-xs text-ink-900"
                           >
-                            {UNITS.map((u) => (
+                            {unitOptions(item, foodTable.byRef.get(item.foodRef ?? "")).map((u) => (
                               <option key={u} value={u}>
                                 {u}
                               </option>
@@ -1105,6 +1218,7 @@ export function AdminDietBuilder({
                           <input
                             type="number"
                             min={0}
+                            aria-label={`Peso do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.weightGrams ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1126,6 +1240,7 @@ export function AdminDietBuilder({
                           <input
                             type="number"
                             min={0}
+                            aria-label={`Kcal do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.kcal ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1143,6 +1258,8 @@ export function AdminDietBuilder({
                           <input
                             type="number"
                             min={0}
+                            step="0.1"
+                            aria-label={`Proteína do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.proteinG ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1160,6 +1277,8 @@ export function AdminDietBuilder({
                           <input
                             type="number"
                             min={0}
+                            step="0.1"
+                            aria-label={`Carboidrato do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.carbsG ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1177,6 +1296,8 @@ export function AdminDietBuilder({
                           <input
                             type="number"
                             min={0}
+                            step="0.1"
+                            aria-label={`Gordura do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.fatG ?? ""}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1193,6 +1314,7 @@ export function AdminDietBuilder({
                           </label>
                           <input
                             type="text"
+                            aria-label={`Texto exibido do alimento ${itemIdx + 1} de ${meal.name}`}
                             value={item.quantity}
                             onChange={(e) =>
                               handleUpdateFoodItem(meal.id, item.id, {
@@ -1205,11 +1327,17 @@ export function AdminDietBuilder({
                         </div>
                       </div>
 
+                      <ItemStatus
+                        item={item}
+                        alerts={planAlerts.filter((a) => a.itemId === item.id)}
+                      />
+
                       {/* LINHA 3: SUBSTITUIÇÕES */}
                       <div className="mt-2">
                         <input
                           type="text"
-                          value={item.substitutions}
+                          aria-label={`Substituições do alimento ${itemIdx + 1} de ${meal.name}`}
+                            value={item.substitutions}
                           onChange={(e) =>
                             handleUpdateFoodItem(meal.id, item.id, {
                               substitutions: e.target.value,
@@ -1217,6 +1345,15 @@ export function AdminDietBuilder({
                           }
                           placeholder="Substituições equivalentes (ex.: 130 g de tilápia ou 150 g de tofu firme)"
                           className="w-full rounded-xl border border-cream-200 bg-white px-3 py-1.5 text-[11px] text-ink-700"
+                        />
+                        <SwapPicker
+                          item={item}
+                          source={foodTable.byRef.get(item.foodRef ?? "")}
+                          foods={foodTable.foods}
+                          restrictions={restrictions}
+                          onChange={(substitutions) =>
+                            handleUpdateFoodItem(meal.id, item.id, { substitutions })
+                          }
                         />
                       </div>
                     </div>
@@ -1261,6 +1398,8 @@ export function AdminDietBuilder({
             );
           })}
 
+          <CustomFoodsPanel table={foodTable} />
+
           {/* ORIENTAÇÕES GERAIS + LISTA DE COMPRAS */}
           <div className="rounded-[24px] bg-white p-5 shadow-card">
             <label className="text-xs font-bold text-wine-900">
@@ -1281,13 +1420,27 @@ export function AdminDietBuilder({
                   <ShoppingCart className="h-4 w-4 text-wine-700" />
                   Lista de Compras ({mealPlan.shoppingList.length} itens)
                 </h3>
+                <label className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-ink-700">
+                  Comprar para
+                  <select
+                    value={shopDays}
+                    onChange={(e) => setShopDays(Number(e.target.value))}
+                    className="rounded-xl border border-cream-300 bg-white px-2 py-1.5 text-xs"
+                  >
+                    {[1, 3, 7, 15, 30].map((d) => (
+                      <option key={d} value={d}>
+                        {d === 1 ? "1 dia" : `${d} dias`}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 <button
                   type="button"
                   onClick={handleAutoBuildShoppingList}
                   className="inline-flex items-center gap-1 rounded-full bg-cream-200 px-3 py-1.5 font-sans text-[10px] font-bold text-wine-900 uppercase hover:bg-cream-300"
                 >
                   <Sparkles className="h-3 w-3" />
-                  Importar Alimentos das Refeições
+                  Somar Alimentos das Refeições
                 </button>
               </div>
 

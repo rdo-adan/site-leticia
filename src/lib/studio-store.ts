@@ -307,6 +307,8 @@ export const DEFAULT_NEWS_FEED: NewsFeedState = {
       category: "material",
       badgeText: "Material Novo",
       theme: "emerald",
+      // Azul pedido pela Dra. Letícia; texto vinho para manter a leitura confortável.
+      customColors: { background: "#96a9d1", text: "#5a051d", button: "#5a051d" },
       effect: "ribbon",
       coverImageUrl: "/images/studio/materiais-tablet.webp",
       ctaLabel: "Explorar biblioteca",

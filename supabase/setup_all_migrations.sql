@@ -1168,3 +1168,65 @@ ALTER TABLE public.profiles ADD CONSTRAINT chk_profiles_personal_data
     AND length(coalesce(address_district, '')) <= 80
     AND length(coalesce(profession, '')) <= 120
   );
+
+
+-- ============================================================================
+-- PARTE 15 (0015): Alimentos próprios da Dra. Letícia (rótulos e receitas)
+-- ============================================================================
+
+CREATE TABLE IF NOT EXISTS public.custom_foods (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 2 AND 120),
+  swap_group text CHECK (
+    swap_group IS NULL OR swap_group IN (
+      'cereais', 'paes', 'leguminosas', 'proteinas',
+      'laticinios', 'frutas', 'vegetais', 'gorduras'
+    )
+  ),
+  kcal numeric(6, 1) NOT NULL CHECK (kcal BETWEEN 0 AND 900),
+  protein_g numeric(5, 1) NOT NULL CHECK (protein_g BETWEEN 0 AND 100),
+  carbs_g numeric(5, 1) NOT NULL CHECK (carbs_g BETWEEN 0 AND 100),
+  fat_g numeric(5, 1) NOT NULL CHECK (fat_g BETWEEN 0 AND 100),
+  unit_label text CHECK (unit_label IS NULL OR char_length(unit_label) BETWEEN 1 AND 30),
+  unit_grams numeric(6, 1) CHECK (unit_grams IS NULL OR unit_grams > 0),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT custom_foods_unit_complete CHECK ((unit_label IS NULL) = (unit_grams IS NULL))
+);
+
+-- RLS ligada e sem política: só a rota /api/admin/custom-foods (service role) acessa.
+ALTER TABLE public.custom_foods ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.custom_foods FROM anon, authenticated;
+
+
+-- ============================================================================
+-- PARTE 16 (0016): Acompanhamento do paciente (evolução semanal e retornos)
+-- ============================================================================
+
+-- Um registro por paciente e por dia. O paciente responde bem-estar e medidas;
+-- a Dra. Letícia pode lançar medidas da consulta.
+CREATE TABLE IF NOT EXISTS public.progress_entries (
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  recorded_on date NOT NULL,
+  weight_kg numeric(4, 1) CHECK (weight_kg BETWEEN 25 AND 350),
+  waist_cm numeric(4, 1) CHECK (waist_cm BETWEEN 40 AND 250),
+  hip_cm numeric(4, 1) CHECK (hip_cm BETWEEN 40 AND 250),
+  sleep smallint CHECK (sleep BETWEEN 1 AND 5),
+  energy smallint CHECK (energy BETWEEN 1 AND 5),
+  adherence smallint CHECK (adherence BETWEEN 1 AND 5),
+  note text CHECK (char_length(note) <= 500),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (user_id, recorded_on)
+);
+
+CREATE TABLE IF NOT EXISTS public.progress_settings (
+  user_id uuid PRIMARY KEY REFERENCES public.profiles(id) ON DELETE CASCADE,
+  hide_weight boolean NOT NULL DEFAULT false,
+  return_on date,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
+-- RLS ligada e sem política: só as rotas do servidor acessam. É a rota que
+-- retira o peso quando a Dra. Letícia ativa o modo sem peso.
+ALTER TABLE public.progress_entries ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.progress_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.progress_entries, public.progress_settings FROM anon, authenticated;

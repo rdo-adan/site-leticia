@@ -204,7 +204,7 @@ export function Navbar() {
           className="flex min-w-0 items-center gap-2 transition-opacity hover:opacity-85 sm:gap-2.5"
         >
           <span aria-hidden="true" className="hidden h-10 w-13 shrink-0 items-center justify-center rounded-xl min-[400px]:flex bg-cream-50 px-1 ring-1 ring-cream-200">
-            <LCMonogram tone="wine" className="h-8 w-11" />
+            <LCMonogram tone="wine" weight={10} className="h-8 w-11" />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="truncate font-display text-lg font-semibold leading-none tracking-tight text-wine-900 sm:text-xl">
