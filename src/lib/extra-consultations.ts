@@ -60,7 +60,7 @@ export const EXTRA_STATUS_LABEL: Record<ExtraConsultationStatus, string> = {
 export const EXTRA_STATUS_STYLE: Record<ExtraConsultationStatus, string> = {
   requested: "bg-amber-100 text-amber-900",
   approved: "bg-sky-100 text-sky-900",
-  scheduled: "bg-emerald-100 text-emerald-900",
+  scheduled: "bg-azul-100 text-azul-900",
   completed: "bg-cream-200 text-wine-900",
   declined: "bg-rose-100 text-rose-900",
   cancelled: "bg-cream-100 text-ink-700",

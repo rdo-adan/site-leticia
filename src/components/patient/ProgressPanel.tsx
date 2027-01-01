@@ -256,7 +256,7 @@ function CheckInForm({
   if (!editing) {
     return (
       <section className="pnl-card flex flex-wrap items-center gap-x-4 gap-y-3 p-6 sm:p-7">
-        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
+        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-azul-900">
           <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
           {ui.sent}
         </p>

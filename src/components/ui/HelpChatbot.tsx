@@ -963,7 +963,7 @@ function HelpChatbotWidget() {
                   {ui.headerTitle}
                 </p>
                 <p className="mt-0.5 flex items-center gap-1.5 font-sans text-[10px] text-cream-200/85">
-                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-azul-500" />
                   {ui.headerSub}
                 </p>
               </div>

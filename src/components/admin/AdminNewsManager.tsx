@@ -418,8 +418,8 @@ export function AdminNewsManager({ onFlashSuccess,
             </label>
           </div>
 
-          <div className="flex flex-col justify-center rounded-2xl border border-emerald-700/20 bg-emerald-50/60 p-3.5 text-xs">
-            <label className="flex items-start gap-2 font-semibold text-emerald-950">
+          <div className="flex flex-col justify-center rounded-2xl border border-azul-500/60 bg-azul-50/60 p-3.5 text-xs">
+            <label className="flex items-start gap-2 font-semibold text-azul-900">
               <input
                 type="checkbox"
                 checked={feed.config.autoIncludeMaterials}
@@ -432,7 +432,7 @@ export function AdminNewsManager({ onFlashSuccess,
                     },
                   }))
                 }
-                className="mt-0.5 h-4 w-4 accent-emerald-800"
+                className="mt-0.5 h-4 w-4 accent-azul-500"
               />
               <span>
                 Incluir automaticamente materiais novos criados na aba Materiais
@@ -751,16 +751,16 @@ export function AdminNewsManager({ onFlashSuccess,
           </div>
 
           {/* TRADUÇÃO AUTOMÁTICA MULTI-IDIOMA (PT -> EN & ES) */}
-          <div className="rounded-2xl border border-emerald-700/20 bg-emerald-50/40 p-4">
+          <div className="rounded-2xl border border-azul-500/60 bg-azul-50/40 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <label className="inline-flex items-center gap-2 text-xs font-bold text-emerald-950">
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-azul-900">
                 <input
                   type="checkbox"
                   checked={autoTranslate}
                   onChange={(e) => setAutoTranslate(e.target.checked)}
-                  className="h-4 w-4 accent-emerald-800"
+                  className="h-4 w-4 accent-azul-500"
                 />
-                <Globe className="h-4 w-4 text-emerald-700" />
+                <Globe className="h-4 w-4 text-azul-800" />
                 Traduzir automaticamente para Inglês (EN) e Espanhol (ES) ao publicar
               </label>
 
@@ -769,7 +769,7 @@ export function AdminNewsManager({ onFlashSuccess,
                   type="button"
                   disabled={translating || draft.title.trim().length < 2}
                   onClick={handleManualTranslateDraft}
-                  className="inline-flex items-center gap-1 rounded-full border border-emerald-800/30 bg-white px-3 py-1 font-sans text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-100 disabled:opacity-50"
+                  className="inline-flex items-center gap-1 rounded-full border border-azul-500/60 bg-white px-3 py-1 font-sans text-[10px] font-bold text-azul-900 uppercase hover:bg-azul-100 disabled:opacity-50"
                 >
                   <RefreshCw className={cn("h-3 w-3", translating && "animate-spin")} />
                   {translating ? "Traduzindo..." : "Pré-traduzir agora"}
@@ -787,7 +787,7 @@ export function AdminNewsManager({ onFlashSuccess,
             </div>
 
             {showTranslations && draft.translations && (
-              <div className="mt-3 grid gap-3 border-t border-emerald-700/15 pt-3 sm:grid-cols-2">
+              <div className="mt-3 grid gap-3 border-t border-azul-500/60 pt-3 sm:grid-cols-2">
                 {(["en-US", "es-ES"] as const).map((lang) => (
                   <div key={lang} className="space-y-1.5 rounded-xl bg-white p-3">
                     <p className="font-sans text-[10px] font-bold text-wine-900 uppercase">
@@ -921,7 +921,7 @@ export function AdminNewsManager({ onFlashSuccess,
                 type="button"
                 disabled={translating}
                 onClick={handleTranslateAllExisting}
-                className="inline-flex items-center gap-1 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-1 font-sans text-[9.5px] font-bold text-emerald-900 uppercase hover:bg-emerald-100 disabled:opacity-50"
+                className="inline-flex items-center gap-1 rounded-full border border-azul-500/60 bg-azul-50 px-3 py-1 font-sans text-[9.5px] font-bold text-azul-900 uppercase hover:bg-azul-100 disabled:opacity-50"
               >
                 <Globe className="h-3 w-3" />
                 {translating ? "Traduzindo..." : "Traduzir todas (EN/ES)"}
@@ -948,7 +948,7 @@ export function AdminNewsManager({ onFlashSuccess,
                         </span>
                         {item.translations?.["en-US"]?.title &&
                           item.translations?.["es-ES"]?.title && (
-                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[8.5px] font-bold text-emerald-900 uppercase">
+                            <span className="rounded bg-azul-100 px-1.5 py-0.5 text-[8.5px] font-bold text-azul-900 uppercase">
                               PT·EN·ES
                             </span>
                           )}

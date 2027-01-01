@@ -403,14 +403,14 @@ export function RichMaterialsShowcase() {
           >
             <div className="flex items-start justify-between gap-3">
               <div>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 font-sans text-[10px] font-bold text-emerald-900 uppercase">
+                <span className="inline-flex items-center gap-1 rounded-full bg-azul-100 px-3 py-1 font-sans text-[10px] font-bold text-azul-900 uppercase">
                   <ShoppingBag className="h-3 w-3" />
                   Checkout Seguro Asaas
                 </span>
                 <h3 className="mt-2 font-display text-2xl font-medium text-wine-900">
                   {buyMat.title}
                 </h3>
-                <p className="mt-0.5 font-display text-3xl font-semibold text-emerald-800">
+                <p className="mt-0.5 font-display text-3xl font-semibold text-azul-800">
                   {formatBRL(
                     buyMat.promoPriceCents && buyMat.promoPriceCents > 0
                       ? buyMat.promoPriceCents
@@ -429,7 +429,7 @@ export function RichMaterialsShowcase() {
 
             {checkoutResult ? (
               <div className="mt-5 space-y-4 text-center">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-800">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-azul-50 px-3.5 py-1 text-xs font-bold text-azul-800">
                   <CheckCircle2 className="h-4 w-4" />
                   Pedido {checkoutResult.purchaseCode} gerado!
                 </div>
@@ -485,7 +485,7 @@ export function RichMaterialsShowcase() {
                       href={checkoutResult.accessUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-700 py-3 text-xs font-bold text-white uppercase hover:bg-emerald-800"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-azul-500 py-3 text-xs font-bold text-wine-900 uppercase hover:bg-azul-600"
                     >
                       <Download className="h-4 w-4" />
                       Já paguei, abrir o material

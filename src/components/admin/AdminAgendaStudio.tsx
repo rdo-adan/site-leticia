@@ -42,7 +42,7 @@ const STATUS_BADGE: Record<
   ManualAgendaEntry["status"],
   { label: string; cls: string }
 > = {
-  scheduled: { label: "Agendada", cls: "bg-emerald-100 text-emerald-900" },
+  scheduled: { label: "Agendada", cls: "bg-azul-100 text-azul-900" },
   completed: { label: "Concluída", cls: "bg-wine-900/10 text-wine-900" },
   rescheduled: { label: "Reagendada", cls: "bg-amber-100 text-amber-900" },
   cancelled: { label: "Cancelada", cls: "bg-red-100 text-red-800" },

@@ -11,7 +11,7 @@ export const BRAND_RGB = {
   offWhite: [251, 242, 235] as const, // #FBF2EB
   ink: [42, 32, 34] as const,
   muted: [115, 96, 100] as const,
-  emerald: [16, 118, 78] as const,
+  azul: [150, 169, 209] as const, // #96A9D1
   amber: [186, 117, 14] as const,
   rose: [182, 46, 72] as const,
 };
@@ -225,8 +225,8 @@ export function drawBmiGauge(
     frac: number;
     rgb: [number, number, number];
   }> = [
-    { label: "<18,5", frac: 0.18, rgb: [120, 168, 210] },
-    { label: "18,5–24,9", frac: 0.34, rgb: [34, 139, 94] },
+    { label: "<18,5", frac: 0.18, rgb: [200, 174, 146] },
+    { label: "18,5–24,9", frac: 0.34, rgb: [...BRAND_RGB.azul] },
     { label: "25–29,9", frac: 0.24, rgb: [217, 152, 36] },
     { label: "30+", frac: 0.24, rgb: [176, 48, 72] },
   ];
@@ -303,7 +303,7 @@ export function drawMacrosBarChart(
   doc.setFillColor(194, 152, 104); // Carbo (dourado/creme escuro)
   doc.rect(x + pW, barY, cW, barH, "F");
 
-  doc.setFillColor(58, 122, 98); // Gordura (verde clínico)
+  doc.setFillColor(...BRAND_RGB.azul); // Gordura
   doc.rect(x + pW + cW, barY, fW, barH, "F");
 
   doc.setFont("helvetica", "normal");
@@ -340,7 +340,7 @@ export function drawCompositionBar(
   const leanFrac = Math.max(0.2, Math.min(0.95, (100 - bfPct) / 100));
   const leanW = width * leanFrac;
 
-  doc.setFillColor(34, 139, 94);
+  doc.setFillColor(...BRAND_RGB.azul);
   doc.rect(x, barY, leanW, barH, "F");
 
   doc.setFillColor(186, 117, 14);

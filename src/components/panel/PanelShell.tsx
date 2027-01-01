@@ -345,8 +345,8 @@ export function PanelShell<T extends string>({
 
       <div aria-live="polite" role="status">
         {saveNotice && (
-          <div className="pnl-toast flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-semibold text-emerald-900 shadow-2xl">
-            <Sparkles className="h-4 w-4 shrink-0 text-emerald-700" />
+          <div className="pnl-toast flex items-center gap-2 rounded-2xl border border-azul-300 bg-azul-50 px-4 py-3 text-[13px] font-semibold text-azul-900 shadow-2xl">
+            <Sparkles className="h-4 w-4 shrink-0 text-azul-800" />
             {saveNotice}
           </div>
         )}

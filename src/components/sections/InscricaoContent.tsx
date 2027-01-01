@@ -634,7 +634,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
 
     return (
       <div className="mx-auto max-w-2xl rounded-[30px] bg-white p-7 shadow-card sm:p-11">
-        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-4 py-1.5 font-sans text-[10px] font-semibold tracking-[0.14em] text-emerald-800 uppercase">
+        <div className="inline-flex items-center gap-2 rounded-full bg-azul-50 px-4 py-1.5 font-sans text-[10px] font-semibold tracking-[0.14em] text-azul-800 uppercase">
           <CheckCircle2 className="h-4 w-4" />
           {result.mode === "live"
             ? ui.successBadgeLive
@@ -666,7 +666,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                 {formatBRL(result.finalAmountCents)}
               </p>
               {result.couponCode && (
-                <p className="font-sans text-[10px] font-semibold text-emerald-700 uppercase">
+                <p className="font-sans text-[10px] font-semibold text-azul-800 uppercase">
                   {ui.couponApplied(result.couponCode)}
                 </p>
               )}
@@ -1105,10 +1105,10 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
             </label>
 
             {couponResult?.valid ? (
-              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
+              <div className="mt-2.5 flex items-center justify-between gap-2 rounded-2xl border border-azul-300 bg-azul-50 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-emerald-700" />
-                  <span className="font-sans text-xs font-bold text-emerald-900">
+                  <Sparkles className="h-4 w-4 text-azul-800" />
+                  <span className="font-sans text-xs font-bold text-azul-900">
                     {ui.couponApplied(couponResult.code)}
                   </span>
                 </div>
@@ -1116,7 +1116,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
                   type="button"
                   onClick={handleRemoveCoupon}
                   aria-label={ui.removeCoupon}
-                  className="rounded-full p-1 text-emerald-800 hover:bg-emerald-100"
+                  className="rounded-full p-1 text-azul-800 hover:bg-azul-100"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -1159,7 +1159,7 @@ function InscricaoFormInner({ plans }: { plans: PlanRecord[] }) {
               <span>{formatBRL(originalAmountCents)}</span>
             </div>
             {discountAmountCents > 0 && (
-              <div className="flex items-center justify-between font-medium text-emerald-700">
+              <div className="flex items-center justify-between font-medium text-azul-800">
                 <span>
                   {ui.discount} ({couponResult?.code})
                 </span>

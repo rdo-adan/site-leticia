@@ -203,7 +203,7 @@ export function ExtraConsultationPanel({
       )}
 
       {justRequested && (
-        <div className="mt-5 rounded-2xl border border-emerald-700/20 bg-emerald-50 p-4 text-xs text-emerald-900">
+        <div className="mt-5 rounded-2xl border border-azul-500/60 bg-azul-50 p-4 text-xs text-azul-900">
           <p className="font-semibold">Pedido enviado! A Dra. Letícia já recebeu o aviso.</p>
           <p className="mt-1">
             Se quiser, avise também pelo WhatsApp:{" "}
@@ -211,7 +211,7 @@ export function ExtraConsultationPanel({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               abrir conversa
@@ -360,8 +360,8 @@ export function ExtraConsultationPanel({
                 )}
 
                 {c.status === "scheduled" || c.status === "completed" ? (
-                  <div className="rounded-2xl border border-emerald-700/20 bg-white p-4">
-                    <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.12em] text-emerald-900 uppercase">
+                  <div className="rounded-2xl border border-azul-500/60 bg-white p-4">
+                    <p className="inline-flex items-center gap-1.5 font-sans text-[10px] font-bold tracking-[0.12em] text-azul-900 uppercase">
                       <Lock className="h-3 w-3" />
                       Registrada pela Dra. Letícia
                     </p>
@@ -378,7 +378,7 @@ export function ExtraConsultationPanel({
                         href={meetingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 font-sans text-[10.5px] font-bold text-white uppercase hover:bg-emerald-800"
+                        className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-4 py-2 font-sans text-[10.5px] font-bold text-wine-900 uppercase hover:bg-azul-600"
                       >
                         <Video className="h-3.5 w-3.5" />
                         Link da consulta

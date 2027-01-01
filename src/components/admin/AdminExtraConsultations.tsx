@@ -318,7 +318,7 @@ export function AdminExtraConsultations({
                 </p>
               )}
               {c.status === "scheduled" && (
-                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-900">
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-azul-50 px-3 py-1 text-xs font-semibold text-azul-900">
                   <CalendarClock className="h-3.5 w-3.5" />
                   {formatConsultationDate(c.scheduledAt)} · {c.durationMin} min
                 </p>
@@ -460,7 +460,7 @@ export function AdminExtraConsultations({
                         type="button"
                         disabled={busy}
                         onClick={() => schedule(c)}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 font-sans text-[10.5px] font-bold text-white uppercase hover:bg-emerald-800 disabled:opacity-60"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-4 py-2 font-sans text-[10.5px] font-bold text-wine-900 uppercase hover:bg-azul-600 disabled:opacity-60"
                       >
                         <CalendarCheck className="h-3.5 w-3.5" />
                         Salvar horário

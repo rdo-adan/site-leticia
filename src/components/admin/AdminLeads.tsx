@@ -112,7 +112,7 @@ export function AdminLeads({ leads, failed, onRetry, onSeen }: AdminLeadsProps) 
                   {lead.full_name}
                 </h2>
                 {new Date(lead.created_at).getTime() > seenBefore && (
-                  <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-bold text-emerald-900 uppercase">
+                  <span className="rounded-full bg-azul-100 px-2.5 py-0.5 text-[10px] font-bold text-azul-900 uppercase">
                     Novo
                   </span>
                 )}

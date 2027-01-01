@@ -1483,8 +1483,8 @@ export function AnamnesisWizard({
             {ui.backToPortal}
           </button>
 
-          <div className="mt-6 rounded-[26px] border border-emerald-200 bg-emerald-50/70 p-6 sm:p-8">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3 py-1 font-sans text-[10px] font-bold tracking-[0.12em] text-white uppercase">
+          <div className="mt-6 rounded-[26px] border border-azul-300 bg-azul-50/70 p-6 sm:p-8">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-3 py-1 font-sans text-[10px] font-bold tracking-[0.12em] text-wine-900 uppercase">
               <CheckCircle2 className="h-3.5 w-3.5" />
               {ui.submittedBadge}
             </span>
@@ -1551,7 +1551,7 @@ export function AnamnesisWizard({
               )}
             </div>
 
-            <p className="mt-3 text-[11px] text-emerald-900/80">{ui.zipHint}</p>
+            <p className="mt-3 text-[11px] text-azul-900/80">{ui.zipHint}</p>
           </div>
         </div>
 
@@ -1886,7 +1886,7 @@ export function AnamnesisWizard({
           className={cn(
             "mt-5 flex items-start gap-2 rounded-2xl px-4 py-3 text-xs font-medium",
             feedback.type === "success"
-              ? "border border-emerald-200 bg-emerald-50 text-emerald-900"
+              ? "border border-azul-300 bg-azul-50 text-azul-900"
               : "border border-red-200 bg-red-50 text-red-900"
           )}
         >
@@ -3225,11 +3225,11 @@ export function AnamnesisWizard({
             </div>
 
             {aiAnalysis && (
-              <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
-                <p className="font-bold text-emerald-950">
+              <div className="mt-4 rounded-2xl border border-azul-300 bg-azul-50/70 p-4 text-xs">
+                <p className="font-bold text-azul-900">
                   Resultado ({aiAnalysis.mode === "gemini-vision" ? "Medidas + leitura visual por IA" : "Pré-análise antropométrica"} · Confiança: {aiAnalysis.confidenceLevel})
                 </p>
-                <p className="mt-1 text-emerald-900">
+                <p className="mt-1 text-azul-900">
                   <strong>% Gordura estimada:</strong>{" "}
                   {aiAnalysis.estimatedBodyFatMin}% –{" "}
                   {aiAnalysis.estimatedBodyFatMax}% ·{" "}
@@ -3237,7 +3237,7 @@ export function AnamnesisWizard({
                   {aiAnalysis.fatDistributionPattern}
                 </p>
                 {aiAnalysis.estimatedWaistCm && aiAnalysis.estimatedHipCm && (
-                  <p className="mt-1 text-emerald-900">
+                  <p className="mt-1 text-azul-900">
                     <strong>Medidas usadas no cálculo:</strong> Cintura{" "}
                     {aiAnalysis.estimatedWaistCm} cm · Quadril{" "}
                     {aiAnalysis.estimatedHipCm} cm
@@ -3268,12 +3268,12 @@ export function AnamnesisWizard({
                     </ul>
                   </div>
                 )}
-                <ul className="mt-2 space-y-1 text-emerald-950/90">
+                <ul className="mt-2 space-y-1 text-azul-900/90">
                   {aiAnalysis.clinicalObservations.map((obs) => (
                     <li key={obs}>• {obs}</li>
                   ))}
                 </ul>
-                <p className="mt-2 text-[10.5px] italic text-emerald-900/75">
+                <p className="mt-2 text-[10.5px] italic text-azul-900/75">
                   {aiAnalysis.disclaimer}
                 </p>
               </div>

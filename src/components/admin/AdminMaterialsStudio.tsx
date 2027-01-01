@@ -768,9 +768,9 @@ export function AdminMaterialsStudio({
           </div>
 
           {/* BLOCO 2: MODELO DE ACESSO E VENDA NA PLATAFORMA */}
-          <div className="rounded-2xl border border-emerald-700/20 bg-emerald-50/40 p-4">
+          <div className="rounded-2xl border border-azul-500/60 bg-azul-50/40 p-4">
             <p className="flex items-center gap-1.5 font-sans text-xs font-bold text-wine-900 uppercase">
-              <ShoppingBag className="h-4 w-4 text-emerald-700" />
+              <ShoppingBag className="h-4 w-4 text-azul-800" />
               Modelo de Acesso & Monetização
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -836,7 +836,7 @@ export function AdminMaterialsStudio({
                     value={priceInput}
                     onChange={(e) => setPriceInput(e.target.value)}
                     placeholder="49,90"
-                    className="mt-1 w-full rounded-xl border border-emerald-700/30 bg-white px-3 py-2 text-sm font-bold text-emerald-900"
+                    className="mt-1 w-full rounded-xl border border-azul-500/60 bg-white px-3 py-2 text-sm font-bold text-azul-900"
                   />
                 </div>
                 <div>
@@ -1014,9 +1014,9 @@ export function AdminMaterialsStudio({
               )}
 
               {(draft.pdfStoragePath || draft.pdfDemoDataUrl || draft.pdfFileName) && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs text-emerald-950">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-azul-300 bg-azul-50 px-3.5 py-2 text-xs text-azul-900">
                   <span className="inline-flex items-center gap-1.5 font-semibold">
-                    <FileText className="h-4 w-4 text-emerald-700" />
+                    <FileText className="h-4 w-4 text-azul-800" />
                     PDF pronto anexado: <strong>{draft.pdfFileName || "material.pdf"}</strong>
                   </span>
                   <button
@@ -1433,7 +1433,7 @@ export function AdminMaterialsStudio({
                             </span>
                           )}
                           {hasOverride && (
-                            <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[8.5px] font-bold text-emerald-900 uppercase">
+                            <span className="rounded bg-azul-100 px-1.5 py-0.5 text-[8.5px] font-bold text-azul-900 uppercase">
                               Editado por você
                             </span>
                           )}

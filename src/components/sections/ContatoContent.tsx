@@ -344,8 +344,8 @@ export function ContatoContent() {
             </p>
 
             {submitted ? (
-              <div className="mt-7 rounded-[24px] border border-emerald-200 bg-white p-6 text-center">
-                <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-700" />
+              <div className="mt-7 rounded-[24px] border border-azul-300 bg-white p-6 text-center">
+                <CheckCircle2 className="mx-auto h-10 w-10 text-azul-800" />
                 <h3 className="mt-3 font-display text-3xl font-medium text-wine-900">
                   {f.successTitle}
                 </h3>
