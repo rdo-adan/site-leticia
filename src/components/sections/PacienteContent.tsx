@@ -1089,8 +1089,8 @@ export function PacienteContent() {
             </div>
 
             {magicSent ? (
-              <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-900">
-                <CheckCircle2 className="mb-2 h-6 w-6 text-emerald-700" />
+              <div className="mt-6 rounded-2xl border border-azul-300 bg-azul-50 p-5 text-sm text-azul-900">
+                <CheckCircle2 className="mb-2 h-6 w-6 text-azul-800" />
                 {ui.magicSent}
               </div>
             ) : (
@@ -1540,7 +1540,7 @@ export function PacienteContent() {
                         className={cn(
                           "mt-1 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-sans text-[10px] font-semibold uppercase",
                           isPaid
-                            ? "bg-emerald-100 text-emerald-800"
+                            ? "bg-azul-100 text-azul-800"
                             : "bg-amber-100 text-amber-800"
                         )}
                       >
@@ -1563,7 +1563,7 @@ export function PacienteContent() {
                           className={cn(
                             "rounded-[22px] border p-4 transition",
                             step.state === "done"
-                              ? "border-emerald-200 bg-emerald-50/70"
+                              ? "border-azul-300 bg-azul-50/70"
                               : step.state === "next"
                                 ? "border-wine-900 bg-cream-50 ring-1 ring-wine-900/20"
                                 : "border-dashed border-cream-300 bg-white"
@@ -1574,7 +1574,7 @@ export function PacienteContent() {
                               className={cn(
                                 "flex h-7 w-7 items-center justify-center rounded-full font-display text-sm font-semibold",
                                 step.state === "done"
-                                  ? "bg-emerald-700 text-white"
+                                  ? "bg-azul-500 text-wine-900"
                                   : step.state === "next"
                                     ? "bg-wine-900 text-cream-50"
                                     : "bg-cream-200 text-ink-500"
@@ -1586,7 +1586,7 @@ export function PacienteContent() {
                               className={cn(
                                 "font-sans text-[9.5px] font-semibold tracking-[0.1em] uppercase",
                                 step.state === "done"
-                                  ? "text-emerald-800"
+                                  ? "text-azul-800"
                                   : step.state === "next"
                                     ? "text-wine-900"
                                     : "text-ink-700"
@@ -1621,7 +1621,7 @@ export function PacienteContent() {
                           className={cn(
                             "rounded-full px-3 py-1 font-sans text-[9.5px] font-bold uppercase",
                             anamnesisDone
-                              ? "bg-emerald-100 text-emerald-900"
+                              ? "bg-azul-100 text-azul-900"
                               : "bg-amber-100 text-amber-900"
                           )}
                         >
@@ -1670,7 +1670,7 @@ export function PacienteContent() {
                             className={cn(
                               "rounded-full px-3 py-1 font-sans text-[9.5px] font-bold uppercase",
                               bookedCount > 0
-                                ? "bg-emerald-100 text-emerald-900"
+                                ? "bg-azul-100 text-azul-900"
                                 : "bg-cream-200 text-wine-900"
                             )}
                           >
@@ -1691,9 +1691,9 @@ export function PacienteContent() {
                       </p>
 
                       {nextScheduledAppt?.scheduledAt && (
-                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs text-emerald-900">
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-azul-300 bg-azul-50/70 px-3.5 py-2.5 text-xs text-azul-900">
                           <span className="inline-flex items-center gap-1.5 font-semibold">
-                            <CalendarCheck2 className="h-4 w-4 text-emerald-700" />
+                            <CalendarCheck2 className="h-4 w-4 text-azul-800" />
                             {new Date(
                               nextScheduledAppt.scheduledAt
                             ).toLocaleString(locale, {

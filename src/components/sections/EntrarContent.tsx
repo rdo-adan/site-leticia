@@ -672,8 +672,8 @@ export function EntrarContent() {
               )}
 
               {infoMessage && (
-                <div className="mt-5 flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-medium text-emerald-900">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+                <div className="mt-5 flex items-start gap-2 rounded-2xl border border-azul-300 bg-azul-50 p-4 text-xs font-medium text-azul-900">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-azul-800" />
                   <span>{infoMessage}</span>
                 </div>
               )}
@@ -767,7 +767,7 @@ export function EntrarContent() {
                         <span
                           className={
                             passwordStrength.checks.minLength
-                              ? "text-emerald-700"
+                              ? "text-azul-800"
                               : "text-ink-500"
                           }
                         >
@@ -777,7 +777,7 @@ export function EntrarContent() {
                         <span
                           className={
                             passwordStrength.checks.hasUpper
-                              ? "text-emerald-700"
+                              ? "text-azul-800"
                               : "text-ink-500"
                           }
                         >
@@ -787,7 +787,7 @@ export function EntrarContent() {
                         <span
                           className={
                             passwordStrength.checks.hasNumber
-                              ? "text-emerald-700"
+                              ? "text-azul-800"
                               : "text-ink-500"
                           }
                         >

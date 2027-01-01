@@ -743,7 +743,7 @@ export function AdminDietBuilder({
                 ))}
               </select>
               {selectedPatient && (
-                <span className="rounded-full bg-emerald-100 px-3 py-1 font-sans text-[10px] font-bold text-emerald-900 uppercase">
+                <span className="rounded-full bg-azul-100 px-3 py-1 font-sans text-[10px] font-bold text-azul-900 uppercase">
                   Plano {selectedPatient.planName} · {!isReady ? "..." : mealPlan.version > 0 ? `v${mealPlan.version}` : "dieta nova"}
                 </span>
               )}
@@ -860,7 +860,7 @@ export function AdminDietBuilder({
               <strong
                 className={
                   Math.abs(liveTotals.kcal - mealPlan.dailyKcalTarget) <= 120
-                    ? "text-emerald-700"
+                    ? "text-azul-800"
                     : "text-amber-700"
                 }
               >
@@ -1012,7 +1012,7 @@ export function AdminDietBuilder({
                 <button
                   type="button"
                   onClick={handleAddMeal}
-                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3.5 py-2 font-sans text-[10px] font-bold text-white uppercase hover:bg-emerald-800"
+                  className="ml-1 inline-flex items-center gap-1 rounded-full bg-azul-500 px-3.5 py-2 font-sans text-[10px] font-bold text-wine-900 uppercase hover:bg-azul-600"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   Nova Refeição
@@ -1522,8 +1522,8 @@ export function AdminDietBuilder({
                 className={cn(
                   "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-sans text-[9px] font-bold uppercase",
                   liveBadge
-                    ? "bg-emerald-600 text-white"
-                    : "bg-emerald-50 text-emerald-800"
+                    ? "bg-azul-500 text-wine-900"
+                    : "bg-azul-50 text-azul-800"
                 )}
               >
                 <span className="h-1.5 w-1.5 rounded-full bg-current" />
@@ -1545,7 +1545,7 @@ export function AdminDietBuilder({
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-2 font-sans text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-100"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-azul-500/60 bg-azul-50 px-3 py-2 font-sans text-[10px] font-bold text-azul-900 uppercase hover:bg-azul-100"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
                 Avisar no WhatsApp do Paciente
@@ -1589,7 +1589,7 @@ export function AdminDietBuilder({
                       )}
                       <p className="mt-1 leading-relaxed">{c.message}</p>
                       {!isNutri && c.resolved && (
-                        <p className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 uppercase">
+                        <p className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-azul-800 uppercase">
                           <CheckCircle2 className="h-3 w-3" />
                           Respondido
                         </p>

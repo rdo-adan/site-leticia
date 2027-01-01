@@ -45,8 +45,8 @@ function RecursiveBlockViewer({
           )}
 
           {blk.kind === "tip_box" && blk.text && (
-            <div className="flex gap-2.5 rounded-2xl border border-emerald-700/20 bg-emerald-50/70 p-3.5 text-xs text-emerald-950">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+            <div className="flex gap-2.5 rounded-2xl border border-azul-500/60 bg-azul-50/70 p-3.5 text-xs text-azul-900">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-azul-800" />
               <p className="leading-relaxed">{blk.text}</p>
             </div>
           )}

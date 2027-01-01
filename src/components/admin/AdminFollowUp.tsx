@@ -215,13 +215,13 @@ function PatientRow({
                 ? "bg-red-100 text-red-900"
                 : status.kind === "none"
                   ? "bg-cream-200 text-ink-900"
-                  : "bg-emerald-100 text-emerald-900"
+                  : "bg-azul-100 text-azul-900"
             )}
           >
             {returnLabel}
           </span>
           <span
-            className={cn(chip, silent ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-900")}
+            className={cn(chip, silent ? "bg-amber-100 text-amber-900" : "bg-azul-100 text-azul-900")}
           >
             {patient.lastAnswer
               ? `Respondeu ${daysAgo(daysBetween(patient.lastAnswer, today))}`
@@ -495,7 +495,7 @@ function PatientDetail({
 
       <p
         role="status"
-        className={cn("text-sm font-semibold", notice?.ok ? "text-emerald-900" : "text-red-900")}
+        className={cn("text-sm font-semibold", notice?.ok ? "text-azul-900" : "text-red-900")}
       >
         {notice?.text}
       </p>

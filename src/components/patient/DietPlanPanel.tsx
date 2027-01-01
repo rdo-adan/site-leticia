@@ -329,7 +329,7 @@ export function DietPlanPanel({
         </div>
 
         {livePulse && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3.5 py-1.5 font-sans text-[10.5px] font-bold text-emerald-900 uppercase">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-azul-100 px-3.5 py-1.5 font-sans text-[10.5px] font-bold text-azul-900 uppercase">
             <Sparkles className="h-3.5 w-3.5" />
             Atualizado agora pela Dra. Letícia!
           </span>
@@ -694,7 +694,7 @@ export function DietPlanPanel({
                         className={cn(
                           "rounded-full px-2.5 py-0.5 font-sans text-[9.5px] font-bold uppercase",
                           c.tag === "liked"
-                            ? "bg-emerald-100 text-emerald-900"
+                            ? "bg-azul-100 text-azul-900"
                             : c.tag === "swap_request"
                               ? "bg-amber-100 text-amber-900"
                               : c.tag === "nutritionist_reply"
@@ -719,7 +719,7 @@ export function DietPlanPanel({
                     {c.message}
                   </p>
                   {c.resolved && (
-                    <p className="mt-2 inline-flex items-center gap-1 font-sans text-[10px] font-bold text-emerald-700 uppercase">
+                    <p className="mt-2 inline-flex items-center gap-1 font-sans text-[10px] font-bold text-azul-800 uppercase">
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       Ajuste aplicado pela Dra. Letícia
                     </p>
@@ -771,7 +771,7 @@ export function DietPlanPanel({
                   className={cn(
                     "inline-flex items-center justify-center gap-1 rounded-xl border py-2 text-[10.5px] font-semibold",
                     commentTag === "liked"
-                      ? "border-emerald-700 bg-emerald-700 text-white"
+                      ? "border-azul-500 bg-azul-500 text-wine-900"
                       : "border-cream-300 bg-white text-ink-700"
                   )}
                 >

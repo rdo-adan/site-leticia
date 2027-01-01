@@ -42,7 +42,7 @@ const STATUS_BADGE: Record<
   ManualAgendaEntry["status"],
   { label: string; cls: string }
 > = {
-  scheduled: { label: "Agendada", cls: "bg-emerald-100 text-emerald-900" },
+  scheduled: { label: "Agendada", cls: "bg-azul-100 text-azul-900" },
   completed: { label: "Concluída", cls: "bg-wine-900/10 text-wine-900" },
   rescheduled: { label: "Reagendada", cls: "bg-amber-100 text-amber-900" },
   cancelled: { label: "Cancelada", cls: "bg-red-100 text-red-800" },
@@ -837,7 +837,7 @@ export function AdminAgendaStudio({
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1.5 text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-200"
+                        className="inline-flex items-center gap-1 rounded-full bg-azul-100 px-3 py-1.5 text-[10px] font-bold text-azul-900 uppercase hover:bg-azul-200"
                       >
                         <MessageCircle className="h-3 w-3" />
                         Lembrar

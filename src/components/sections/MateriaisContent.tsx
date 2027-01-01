@@ -737,7 +737,7 @@ export function MateriaisContent() {
 
             {isUnlocked(activeMaterial.slug) && activeGuide ? (
               <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-emerald-800 uppercase">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-azul-50 px-3.5 py-1 font-sans text-[10px] font-semibold tracking-[0.14em] text-azul-800 uppercase">
                   <Sparkles className="h-3.5 w-3.5" />
                   {ui.unlockedBadge}
                 </div>

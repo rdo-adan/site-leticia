@@ -1837,7 +1837,7 @@ export function AdminContent() {
                           ).replace("559181124178", pat.whatsapp)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-full bg-emerald-700 px-3.5 py-1.5 font-sans text-[10px] font-semibold text-white uppercase hover:bg-emerald-800"
+                          className="inline-flex items-center gap-1 rounded-full bg-azul-500 px-3.5 py-1.5 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-azul-600"
                         >
                           <MessageCircle className="h-3 w-3" />
                           WhatsApp
@@ -1965,7 +1965,7 @@ export function AdminContent() {
                         className="flex items-center justify-between rounded-xl bg-white/80 px-4 py-2.5 text-xs"
                       >
                         <span className="font-bold text-wine-900">{plan}</span>
-                        <span className="font-semibold text-emerald-800">
+                        <span className="font-semibold text-azul-800">
                           {formatBRL(cents)}
                         </span>
                       </div>
@@ -1984,7 +1984,7 @@ export function AdminContent() {
                   </h2>
                   <p className="mt-1 text-xs text-ink-600">
                     Confira os comprovantes e clique em <strong>Dar OK</strong>{" "}
-                    para liberar o selo verde ao paciente.
+                    para liberar o selo azul ao paciente.
                   </p>
                 </div>
 
@@ -2089,7 +2089,7 @@ export function AdminContent() {
                       className={cn(
                         "flex flex-col justify-between gap-4 rounded-[22px] border p-5 md:flex-row md:items-center",
                         isOk
-                          ? "border-emerald-200 bg-emerald-50/40"
+                          ? "border-azul-300 bg-azul-50/40"
                           : hasReceipt
                             ? "border-amber-300 bg-amber-50/50"
                             : "border-red-200 bg-white"
@@ -2108,7 +2108,7 @@ export function AdminContent() {
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-sans text-[10px] font-bold uppercase",
                               isOk
-                                ? "bg-emerald-600 text-white"
+                                ? "bg-azul-500 text-wine-900"
                                 : hasReceipt
                                   ? "bg-amber-500 text-white"
                                   : "bg-red-600 text-white"
@@ -2148,7 +2148,7 @@ export function AdminContent() {
                           "inline-flex shrink-0 items-center gap-1.5 rounded-full px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors",
                           isOk
                             ? "border border-wine-900/20 bg-white text-wine-900 hover:bg-cream-100"
-                            : "bg-emerald-700 text-white shadow-soft hover:bg-emerald-800"
+                            : "bg-azul-500 text-wine-900 shadow-soft hover:bg-azul-600"
                         )}
                       >
                         <CheckCircle2 className="h-4 w-4" />
@@ -2269,7 +2269,7 @@ export function AdminContent() {
                   <div>
                     <p className="font-display text-2xl font-semibold text-wine-900">
                       {c.code}{" "}
-                      <span className="text-sm text-emerald-700">
+                      <span className="text-sm text-azul-800">
                         ({c.discountPercent}% OFF)
                       </span>
                     </p>
@@ -2285,7 +2285,7 @@ export function AdminContent() {
                       className={cn(
                         "rounded-full px-3 py-1 font-sans text-[9.5px] font-bold uppercase",
                         c.isActive
-                          ? "bg-emerald-100 text-emerald-900"
+                          ? "bg-azul-100 text-azul-900"
                           : "bg-stone-200 text-stone-600"
                       )}
                     >

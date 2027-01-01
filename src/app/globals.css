@@ -9,6 +9,17 @@
   --color-wine-600: #9C2A49;
   --color-wine-100: #F4E1E6;
 
+  /* Azul pedido pela Dra. Letícia no lugar do verde. O 500 é a cor exata: nele o
+     texto vai em vinho (branco não tem contraste). 800 e 900 são para texto em fundo claro. */
+  --color-azul-50: #F1F4FA;
+  --color-azul-100: #DEE5F2;
+  --color-azul-200: #C3CEE6;
+  --color-azul-300: #AFBDDD;
+  --color-azul-500: #96A9D1;
+  --color-azul-600: #869BC8;
+  --color-azul-800: #3A4C78;
+  --color-azul-900: #2C3A5E;
+
   --color-pearl: #FFFBF7; /* branco perolado: levemente creme, no lugar do branco puro */
   --color-cream-50: #FBF2EB;
   --color-cream-100: #F7ECE0;

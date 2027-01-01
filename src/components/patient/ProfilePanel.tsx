@@ -450,7 +450,7 @@ function ProfileForm({
           role="status"
           className={cn(
             "text-sm font-semibold",
-            notice?.ok ? "text-emerald-900" : "text-red-900"
+            notice?.ok ? "text-azul-900" : "text-red-900"
           )}
         >
           {notice?.text}

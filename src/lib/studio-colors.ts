@@ -98,7 +98,7 @@ export const THEME_BASE_COLORS: Record<StudioThemeId, StudioCustomColors> = {
   wine: { background: "#531320", text: "#fbf2eb", button: "#fbf2eb" },
   champagne: { background: "#f5e6cc", text: "#5a051d", button: "#5a051d" },
   cream: { background: "#fbf8f3", text: "#5a051d", button: "#5a051d" },
-  emerald: { background: "#0f352c", text: "#ecfdf5", button: "#ecfdf5" },
+  emerald: { background: "#96a9d1", text: "#5a051d", button: "#5a051d" },
   obsidian: { background: "#2b2024", text: "#fbf2eb", button: "#fbf2eb" },
   terracotta: { background: "#7f3626", text: "#fbf2eb", button: "#fbf2eb" },
 };
@@ -118,9 +118,9 @@ export const ANNOUNCEMENT_TONES: Record<
     colors: { background: "#f3dfc1", text: "#5a051d", button: "#5a051d" },
   },
   emerald: {
-    label: "Esmeralda",
-    className: "bg-emerald-900 text-emerald-50",
-    colors: { background: "#004f3b", text: "#ecfdf5", button: "#ecfdf5" },
+    label: "Azul",
+    className: "bg-azul-500 text-wine-900",
+    colors: { background: "#96a9d1", text: "#5a051d", button: "#5a051d" },
   },
 };
 

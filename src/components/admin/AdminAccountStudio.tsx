@@ -652,7 +652,7 @@ export function AdminAccountStudio({
               <p
                 className={cn(
                   "mt-1 text-[10px] font-bold",
-                  strength.score >= 3 ? "text-emerald-700" : "text-amber-700"
+                  strength.score >= 3 ? "text-azul-800" : "text-amber-700"
                 )}
               >
                 Força:{" "}
@@ -699,11 +699,11 @@ export function AdminAccountStudio({
 
       {/* 4. AUTENTICAÇÃO EM 2 FATORES (2FA — GOOGLE AUTHENTICATOR / AUTHY) */}
       {supabaseReady && (
-        <div className="rounded-[26px] border border-emerald-700/25 bg-emerald-50/40 p-6 shadow-card">
+        <div className="rounded-[26px] border border-azul-500/60 bg-azul-50/40 p-6 shadow-card">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <h3 className="flex items-center gap-2 font-display text-2xl font-medium text-wine-900">
-                <Smartphone className="h-5 w-5 text-emerald-800" />
+                <Smartphone className="h-5 w-5 text-azul-800" />
                 Verificação em 2 Etapas (2FA — Google Authenticator / Authy)
               </h3>
               <p className="mt-1 max-w-2xl text-xs leading-relaxed text-ink-700">
@@ -712,7 +712,7 @@ export function AdminAccountStudio({
             </div>
 
             {mfaFactorId ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-1.5 font-sans text-[10px] font-bold text-white uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-4 py-1.5 font-sans text-[10px] font-bold text-wine-900 uppercase">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 2FA Ativo · Proteção Máxima
               </span>
@@ -721,7 +721,7 @@ export function AdminAccountStudio({
                 type="button"
                 disabled={mfaBusy}
                 onClick={handleStartEnroll2FA}
-                className="inline-flex items-center gap-2 rounded-full bg-emerald-800 px-5 py-2.5 font-sans text-[10.5px] font-bold tracking-[0.1em] text-white uppercase shadow-soft hover:bg-emerald-900 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-full bg-azul-500 px-5 py-2.5 font-sans text-[10.5px] font-bold tracking-[0.1em] text-wine-900 uppercase shadow-soft hover:bg-azul-600 disabled:opacity-60"
               >
                 <QrCode className="h-4 w-4" />
                 {mfaBusy ? "Gerando QR Code..." : "Ativar 2FA no Celular"}
@@ -738,7 +738,7 @@ export function AdminAccountStudio({
           {mfaEnrolling && (
             <form
               onSubmit={handleConfirmEnroll2FA}
-              className="mt-5 grid items-center gap-5 rounded-2xl border border-emerald-700/20 bg-white p-5 sm:grid-cols-12"
+              className="mt-5 grid items-center gap-5 rounded-2xl border border-azul-500/60 bg-white p-5 sm:grid-cols-12"
             >
               <div className="flex flex-col items-center sm:col-span-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -774,7 +774,7 @@ export function AdminAccountStudio({
                   <button
                     type="submit"
                     disabled={mfaBusy || mfaCode.length < 6}
-                    className="rounded-full bg-emerald-800 px-5 py-2.5 font-sans text-[11px] font-bold text-white uppercase hover:bg-emerald-900 disabled:opacity-50"
+                    className="rounded-full bg-azul-500 px-5 py-2.5 font-sans text-[11px] font-bold text-wine-900 uppercase hover:bg-azul-600 disabled:opacity-50"
                   >
                     Confirmar e Ativar 2FA
                   </button>

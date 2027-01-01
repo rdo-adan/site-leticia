@@ -389,8 +389,8 @@ export function SchedulePanel({
       </div>
 
       {mode === "whatsapp" ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950">
-          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-azul-300 bg-azul-50/70 px-4 py-3 text-xs leading-relaxed text-azul-900">
+          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-azul-800" />
           <div>
             <p className="font-sans font-bold">{ui.manualTitle}</p>
             <p className="mt-0.5">{ui.manualBody}</p>
@@ -401,8 +401,8 @@ export function SchedulePanel({
           </div>
         </div>
       ) : (
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs text-emerald-950">
-          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-azul-300 bg-azul-50/70 px-4 py-3 text-xs text-azul-900">
+          <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-azul-800" />
           <span>{ui.privacyBanner}</span>
         </div>
       )}
@@ -472,7 +472,7 @@ export function SchedulePanel({
               className={cn(
                 "flex flex-col justify-between rounded-[24px] border p-5 transition",
                 isScheduled
-                  ? "border-emerald-200 bg-emerald-50/50"
+                  ? "border-azul-300 bg-azul-50/50"
                   : isOpen
                     ? "border-wine-900 bg-cream-50 ring-1 ring-wine-900/20"
                     : "border-cream-200 bg-cream-50/40"
@@ -487,9 +487,9 @@ export function SchedulePanel({
                     className={cn(
                       "rounded-full px-2.5 py-0.5 font-sans text-[9.5px] font-bold uppercase",
                       isCompleted
-                        ? "bg-emerald-700 text-white"
+                        ? "bg-azul-500 text-wine-900"
                         : isScheduled
-                          ? "bg-emerald-100 text-emerald-900"
+                          ? "bg-azul-100 text-azul-900"
                           : "bg-cream-200 text-wine-900"
                     )}
                   >
@@ -508,8 +508,8 @@ export function SchedulePanel({
                 </h3>
 
                 {appt.scheduledAt && (
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-900">
-                    <CalendarCheck2 className="h-4 w-4 text-emerald-700" />
+                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-azul-900">
+                    <CalendarCheck2 className="h-4 w-4 text-azul-800" />
                     {formatDateTime(appt.scheduledAt)}
                   </p>
                 )}
@@ -545,7 +545,7 @@ export function SchedulePanel({
                     href={whatsappConfirmUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-2 font-sans text-[10px] font-semibold text-white uppercase hover:bg-emerald-800"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-3.5 py-2 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-azul-600"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     {ui.sendWhatsApp}
@@ -561,7 +561,7 @@ export function SchedulePanel({
                       "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors",
                       isScheduled
                         ? "border border-wine-900/20 bg-white text-wine-900 hover:bg-cream-100"
-                        : "bg-emerald-700 text-white hover:bg-emerald-800"
+                        : "bg-azul-500 text-wine-900 hover:bg-azul-600"
                     )}
                   >
                     {mode === "whatsapp" ? (
@@ -665,7 +665,7 @@ export function SchedulePanel({
                 </p>
                 <div className="flex flex-wrap items-center gap-3 font-sans text-[10.5px] font-medium text-ink-600">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-azul-500" />
                     {ui.legendAvailable}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -719,10 +719,10 @@ export function SchedulePanel({
                           "mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-[9px] font-semibold",
                           selected
                             ? "bg-white/15 text-cream-50"
-                            : "bg-emerald-50 text-emerald-800"
+                            : "bg-azul-50 text-azul-800"
                         )}
                       >
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-azul-500" />
                         {freeCount} livre(s)
                       </span>
                     </button>
@@ -754,7 +754,7 @@ export function SchedulePanel({
                             ? "cursor-not-allowed border-stone-200 bg-stone-100 text-stone-400 line-through"
                             : isSelected
                               ? "border-wine-900 bg-wine-900 text-cream-50 shadow-xs"
-                              : "border-emerald-200 bg-white text-wine-900 hover:border-wine-900"
+                              : "border-azul-300 bg-white text-wine-900 hover:border-wine-900"
                         )}
                       >
                         <span className="inline-flex items-center gap-1 text-xs font-bold">

@@ -67,15 +67,16 @@ export const STUDIO_THEMES: Record<StudioThemeId, StudioThemeSpec> = {
     textMutedClass: "text-ink-700",
     buttonClass: "bg-wine-900 text-cream-50 hover:bg-wine-800",
   },
+  // O id continua "emerald" porque já está gravado nos cards salvos; a cor é azul.
   emerald: {
     id: "emerald",
-    label: "Esmeralda Botânico",
+    label: "Azul Sereno",
     cardClass:
-      "bg-gradient-to-br from-[#124236] via-[#0F352C] to-[#08221C] text-emerald-50 border-emerald-200/15",
-    badgeClass: "bg-emerald-300/15 text-emerald-100 border-emerald-200/20",
-    accentDot: "#6EE7B7",
-    textMutedClass: "text-emerald-100/80",
-    buttonClass: "bg-emerald-50 text-emerald-950 hover:bg-emerald-100",
+      "bg-azul-500 text-wine-900 border-wine-900/15",
+    badgeClass: "bg-wine-900/8 text-wine-900 border-wine-900/35",
+    accentDot: "#96A9D1",
+    textMutedClass: "text-wine-900",
+    buttonClass: "bg-wine-900 text-cream-50 hover:bg-wine-800",
   },
   obsidian: {
     id: "obsidian",

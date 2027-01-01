@@ -248,12 +248,12 @@ export function InvoicesPanel({
             recebimento.
           </p>
         </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs">
-          <span className="inline-flex items-center gap-1 font-sans text-[10px] font-bold text-emerald-800 uppercase">
+        <div className="rounded-2xl border border-azul-300 bg-azul-50/70 p-3.5 text-xs">
+          <span className="inline-flex items-center gap-1 font-sans text-[10px] font-bold text-azul-800 uppercase">
             <CheckCircle2 className="h-3.5 w-3.5" />
             OK — Confirmado (2/2)
           </span>
-          <p className="mt-1 text-emerald-950/85">
+          <p className="mt-1 text-azul-900/85">
             Valor conferido pela Dra. Letícia! Comprovante oficial liberado em
             PDF.
           </p>
@@ -302,7 +302,7 @@ export function InvoicesPanel({
                     className={cn(
                       "rounded-[24px] border p-5 transition",
                       isOk
-                        ? "border-emerald-200 bg-emerald-50/40"
+                        ? "border-azul-300 bg-azul-50/40"
                         : isVerifying
                           ? "border-amber-200 bg-amber-50/40"
                           : "border-red-200 bg-white"
@@ -318,7 +318,7 @@ export function InvoicesPanel({
                             className={cn(
                               "inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-sans text-[10px] font-bold uppercase",
                               isOk
-                                ? "bg-emerald-700 text-white"
+                                ? "bg-azul-500 text-wine-900"
                                 : isVerifying
                                   ? "bg-amber-700 text-white"
                                   : "bg-red-600 text-white"
@@ -353,8 +353,8 @@ export function InvoicesPanel({
                         </p>
 
                         {inv.receiptFileName && (
-                          <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-emerald-900">
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
+                          <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-azul-900">
+                            <ShieldCheck className="h-3.5 w-3.5 text-azul-800" />
                             Comprovante armazenado: {inv.receiptFileName}
                           </p>
                         )}
@@ -414,7 +414,7 @@ export function InvoicesPanel({
                             href={whatsappReceiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 font-sans text-[10px] font-semibold text-white uppercase hover:bg-emerald-800"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-4 py-2 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-azul-600"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                             Enviar no WhatsApp

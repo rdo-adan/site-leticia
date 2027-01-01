@@ -55,7 +55,7 @@ export function PurchasedMaterial() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-10 sm:px-6 lg:px-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-emerald-200 bg-emerald-50 p-5 text-sm text-emerald-950">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-azul-300 bg-azul-50 p-5 text-sm text-azul-900">
         <p role="status">
           {loading
             ? "Conferindo seu pagamento..."
@@ -65,7 +65,7 @@ export function PurchasedMaterial() {
           <button
             type="button"
             onClick={() => (material ? setOpen(true) : void load(purchase))}
-            className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 font-sans text-xs font-bold text-white uppercase hover:bg-emerald-800"
+            className="inline-flex items-center gap-2 rounded-full bg-azul-500 px-5 py-2.5 font-sans text-xs font-bold text-wine-900 uppercase hover:bg-azul-600"
           >
             {material ? <BookOpen className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             {material ? "Abrir material" : "Conferir de novo"}
