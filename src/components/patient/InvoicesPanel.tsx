@@ -414,7 +414,7 @@ export function InvoicesPanel({
                             href={whatsappReceiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-4 py-2 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-azul-600"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 font-sans text-[10px] font-semibold text-white uppercase hover:bg-emerald-800"
                           >
                             <MessageCircle className="h-3.5 w-3.5" />
                             Enviar no WhatsApp

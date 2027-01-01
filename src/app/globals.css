@@ -9,7 +9,7 @@
   --color-wine-600: #9C2A49;
   --color-wine-100: #F4E1E6;
 
-  /* Azul pedido pela Dra. Letícia no lugar do verde. O 500 é a cor exata: nele o
+  /* Azul pedido pela Dra. Letícia no lugar do verde (que fica só no WhatsApp). O 500 é a cor exata: nele o
      texto vai em vinho (branco não tem contraste). 800 e 900 são para texto em fundo claro. */
   --color-azul-50: #F1F4FA;
   --color-azul-100: #DEE5F2;

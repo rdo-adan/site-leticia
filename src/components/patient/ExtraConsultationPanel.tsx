@@ -211,7 +211,7 @@ export function ExtraConsultationPanel({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-semibold underline"
+              className="inline-flex items-center gap-1 font-semibold text-emerald-800 underline"
             >
               <MessageCircle className="h-3.5 w-3.5" />
               abrir conversa

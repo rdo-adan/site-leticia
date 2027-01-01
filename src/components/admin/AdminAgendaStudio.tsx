@@ -837,7 +837,7 @@ export function AdminAgendaStudio({
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 rounded-full bg-azul-100 px-3 py-1.5 text-[10px] font-bold text-azul-900 uppercase hover:bg-azul-200"
+                        className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1.5 text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-200"
                       >
                         <MessageCircle className="h-3 w-3" />
                         Lembrar

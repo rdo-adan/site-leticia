@@ -280,7 +280,7 @@ export function AdminExtraConsultations({
                       href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-full border border-azul-500/60 bg-azul-50 px-3 py-1.5 font-sans text-[10px] font-bold text-azul-900 uppercase hover:bg-azul-100"
+                      className="inline-flex items-center gap-1 rounded-full border border-emerald-700/25 bg-emerald-50 px-3 py-1.5 font-sans text-[10px] font-bold text-emerald-900 uppercase hover:bg-emerald-100"
                     >
                       <MessageCircle className="h-3.5 w-3.5" />
                       WhatsApp

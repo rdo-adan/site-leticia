@@ -220,7 +220,7 @@ function AskForMaterial({ href, hint, label }: { href: string; hint: string; lab
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex items-center gap-2 rounded-full bg-azul-500 px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] text-wine-900 uppercase transition-colors hover:bg-azul-600"
+        className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-5 py-2.5 font-sans text-[11px] font-semibold tracking-[0.1em] text-white uppercase transition-colors hover:bg-emerald-800"
       >
         <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
         {label}

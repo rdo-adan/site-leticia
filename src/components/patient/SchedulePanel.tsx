@@ -389,8 +389,8 @@ export function SchedulePanel({
       </div>
 
       {mode === "whatsapp" ? (
-        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-azul-300 bg-azul-50/70 px-4 py-3 text-xs leading-relaxed text-azul-900">
-          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-azul-800" />
+        <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50/70 px-4 py-3 text-xs leading-relaxed text-emerald-950">
+          <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" />
           <div>
             <p className="font-sans font-bold">{ui.manualTitle}</p>
             <p className="mt-0.5">{ui.manualBody}</p>
@@ -545,7 +545,7 @@ export function SchedulePanel({
                     href={whatsappConfirmUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-azul-500 px-3.5 py-2 font-sans text-[10px] font-semibold text-wine-900 uppercase hover:bg-azul-600"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-emerald-700 px-3.5 py-2 font-sans text-[10px] font-semibold text-white uppercase hover:bg-emerald-800"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     {ui.sendWhatsApp}
@@ -561,7 +561,9 @@ export function SchedulePanel({
                       "inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-sans text-[10px] font-semibold tracking-[0.08em] uppercase transition-colors",
                       isScheduled
                         ? "border border-wine-900/20 bg-white text-wine-900 hover:bg-cream-100"
-                        : "bg-azul-500 text-wine-900 hover:bg-azul-600"
+                        : mode === "whatsapp"
+                          ? "bg-emerald-700 text-white hover:bg-emerald-800"
+                          : "bg-azul-500 text-wine-900 hover:bg-azul-600"
                     )}
                   >
                     {mode === "whatsapp" ? (

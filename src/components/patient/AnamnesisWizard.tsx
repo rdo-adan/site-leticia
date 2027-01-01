@@ -1502,7 +1502,7 @@ export function AnamnesisWizard({
                 href={whatsappDossierUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-azul-500 px-6 py-3 font-sans text-xs font-semibold tracking-[0.1em] text-wine-900 uppercase shadow-soft transition-colors hover:bg-azul-600"
+                className="inline-flex items-center gap-2 rounded-full bg-emerald-700 px-6 py-3 font-sans text-xs font-semibold tracking-[0.1em] text-white uppercase shadow-soft transition-colors hover:bg-emerald-800"
               >
                 <MessageCircle className="h-4 w-4" />
                 Enviar Resumo no WhatsApp da Dra. Letícia
